@@ -684,15 +684,15 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String beshTashtaBalance(int count) {
-    return '$count Беш Ташта';
+    return '$count нан';
   }
 
   @override
-  String get beshTashtaRule => '100 сом жардам = 1 Беш Ташта';
+  String get beshTashtaRule => '100 сом жардам = 1 нан';
 
   @override
   String beshTashtaEarned(int count) {
-    return '+$count Беш Ташта';
+    return '+$count нан';
   }
 
   @override
@@ -703,18 +703,18 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get partnersIntro =>
-      'Беш Таштаны фонддун өнөктөштөрүнөн арзандатууга алмаштырыңыз';
+      'Нанды фонддун өнөктөштөрүнөн арзандатууга алмаштырыңыз';
 
   @override
   String costBt(int count) {
-    return '$count БТ';
+    return '$count нан';
   }
 
   @override
   String get exchange => 'Алмаштыруу';
 
   @override
-  String get notEnough => 'Беш Ташта жетишпейт';
+  String get notEnough => 'Нан жетишпейт';
 
   @override
   String get yourCode => 'Арзандатуу кодуңуз';
@@ -725,7 +725,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String youHave(int count) {
-    return 'Сизде: $count Беш Ташта';
+    return 'Сизде: $count нан';
   }
 
   @override

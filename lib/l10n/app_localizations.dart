@@ -1352,19 +1352,19 @@ abstract class AppLocalizations {
   /// No description provided for @beshTashtaBalance.
   ///
   /// In ru, this message translates to:
-  /// **'{count} Беш Ташта'**
+  /// **'{count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}'**
   String beshTashtaBalance(int count);
 
   /// No description provided for @beshTashtaRule.
   ///
   /// In ru, this message translates to:
-  /// **'100 сом пожертвований = 1 Беш Ташта'**
+  /// **'100 сом пожертвований = 1 лепёшка'**
   String get beshTashtaRule;
 
   /// No description provided for @beshTashtaEarned.
   ///
   /// In ru, this message translates to:
-  /// **'+{count} Беш Ташта'**
+  /// **'{count, plural, one{+{count} лепёшка} few{+{count} лепёшки} other{+{count} лепёшек}}'**
   String beshTashtaEarned(int count);
 
   /// No description provided for @spendAtPartners.
@@ -1382,13 +1382,13 @@ abstract class AppLocalizations {
   /// No description provided for @partnersIntro.
   ///
   /// In ru, this message translates to:
-  /// **'Обменивайте Беш Ташта на скидки у партнёров фонда'**
+  /// **'Обменивайте лепёшки на скидки у партнёров фонда'**
   String get partnersIntro;
 
   /// No description provided for @costBt.
   ///
   /// In ru, this message translates to:
-  /// **'{count} БТ'**
+  /// **'{count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}'**
   String costBt(int count);
 
   /// No description provided for @exchange.
@@ -1400,7 +1400,7 @@ abstract class AppLocalizations {
   /// No description provided for @notEnough.
   ///
   /// In ru, this message translates to:
-  /// **'Не хватает Беш Ташта'**
+  /// **'Не хватает лепёшек'**
   String get notEnough;
 
   /// No description provided for @yourCode.
@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// No description provided for @youHave.
   ///
   /// In ru, this message translates to:
-  /// **'У вас: {count} Беш Ташта'**
+  /// **'У вас: {count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}'**
   String youHave(int count);
 
   /// No description provided for @access.

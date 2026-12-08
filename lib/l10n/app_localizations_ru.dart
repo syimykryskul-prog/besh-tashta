@@ -681,15 +681,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String beshTashtaBalance(int count) {
-    return '$count Беш Ташта';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лепёшек',
+      few: '$count лепёшки',
+      one: '$count лепёшка',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get beshTashtaRule => '100 сом пожертвований = 1 Беш Ташта';
+  String get beshTashtaRule => '100 сом пожертвований = 1 лепёшка';
 
   @override
   String beshTashtaEarned(int count) {
-    return '+$count Беш Ташта';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count лепёшек',
+      few: '+$count лепёшки',
+      one: '+$count лепёшка',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -699,19 +713,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get partners => 'Партнёры';
 
   @override
-  String get partnersIntro =>
-      'Обменивайте Беш Ташта на скидки у партнёров фонда';
+  String get partnersIntro => 'Обменивайте лепёшки на скидки у партнёров фонда';
 
   @override
   String costBt(int count) {
-    return '$count БТ';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лепёшек',
+      few: '$count лепёшки',
+      one: '$count лепёшка',
+    );
+    return '$_temp0';
   }
 
   @override
   String get exchange => 'Обменять';
 
   @override
-  String get notEnough => 'Не хватает Беш Ташта';
+  String get notEnough => 'Не хватает лепёшек';
 
   @override
   String get yourCode => 'Ваш код скидки';
@@ -722,7 +742,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String youHave(int count) {
-    return 'У вас: $count Беш Ташта';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лепёшек',
+      few: '$count лепёшки',
+      one: '$count лепёшка',
+    );
+    return 'У вас: $_temp0';
   }
 
   @override

@@ -215,7 +215,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          // Партнёры: обмен Беш Ташта на скидки.
+          // Партнёры: обмен лепёшек (нан) на скидки.
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
             child: Card(

@@ -327,7 +327,7 @@
   "notifications": "Уведомления",
   "noNotifications": "Пока нет уведомлений",
   "aiThanks": "Слова благодарности от ИИ",
-  "beshTashtaBalance": "{count} Беш Ташта",
+  "beshTashtaBalance": "{count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}",
   "@beshTashtaBalance": {
     "placeholders": {
       "count": {
@@ -335,8 +335,8 @@
       }
     }
   },
-  "beshTashtaRule": "100 сом пожертвований = 1 Беш Ташта",
-  "beshTashtaEarned": "+{count} Беш Ташта",
+  "beshTashtaRule": "100 сом пожертвований = 1 лепёшка",
+  "beshTashtaEarned": "{count, plural, one{+{count} лепёшка} few{+{count} лепёшки} other{+{count} лепёшек}}",
   "@beshTashtaEarned": {
     "placeholders": {
       "count": {
@@ -346,8 +346,8 @@
   },
   "spendAtPartners": "Обменять у партнёров",
   "partners": "Партнёры",
-  "partnersIntro": "Обменивайте Беш Ташта на скидки у партнёров фонда",
-  "costBt": "{count} БТ",
+  "partnersIntro": "Обменивайте лепёшки на скидки у партнёров фонда",
+  "costBt": "{count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}",
   "@costBt": {
     "placeholders": {
       "count": {
@@ -356,10 +356,10 @@
     }
   },
   "exchange": "Обменять",
-  "notEnough": "Не хватает Беш Ташта",
+  "notEnough": "Не хватает лепёшек",
   "yourCode": "Ваш код скидки",
   "showCashier": "Покажите код кассиру партнёра. Код действует 24 часа.",
-  "youHave": "У вас: {count} Беш Ташта",
+  "youHave": "У вас: {count, plural, one{{count} лепёшка} few{{count} лепёшки} other{{count} лепёшек}}",
   "@youHave": {
     "placeholders": {
       "count": {

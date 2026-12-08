@@ -9,7 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// Партнёры фонда: Беш Ташта меняются на скидки.
+/// Партнёры фонда: лепёшки (нан) меняются на скидки.
 class PartnersScreen extends StatelessWidget {
   const PartnersScreen({super.key});
 
