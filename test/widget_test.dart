@@ -11,6 +11,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   appLocale.value = const Locale('ru');
   Session.reset();
+  Session.demoOwner();
   await tester.pumpWidget(const BeshTashtaApp(skipWelcome: true));
   await tester.pumpAndSettle();
 }
@@ -34,7 +35,7 @@ void main() {
     await _pumpApp(tester);
     expect(find.text('Беш Ташта'), findsWidgets);
     expect(find.text('Срочные сборы'), findsOneWidget);
-    expect(find.text('жертвователей'), findsOneWidget);
+    expect(find.text('благотворителей'), findsOneWidget);
   });
 
   testWidgets('Переход по вкладкам и смена языка на кыргызский', (
@@ -131,10 +132,12 @@ void main() {
       await tester.enterText(find.byKey(const Key('appAmount')), '150000');
       await tester.enterText(find.byKey(const Key('appStory')), 'А' * 120);
       await tester.pumpAndSettle();
-      final list = find.descendant(
-        of: find.byKey(const Key('appList')),
-        matching: find.byType(Scrollable),
-      ).first;
+      final list = find
+          .descendant(
+            of: find.byKey(const Key('appList')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       for (final k in ['photos', 'photos', 'photos', 'video', 'docs', 'id']) {
         final f = find.byKey(Key('add_$k'));
         await tester.scrollUntilVisible(f, 150, scrollable: list);
@@ -153,7 +156,9 @@ void main() {
       expect(find.text('Заявка отправлена'), findsWidgets);
       expect(Session.application.value?.photos, 3);
 
-      // Админ видит новую заявку первой.
+      // Админ видит новую заявку первой (входим как владелец).
+      Session.demoOwner();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('На главную'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Кабинет').last);
@@ -182,6 +187,7 @@ void _smoke(String lang) {
     addTearDown(tester.view.reset);
     appLocale.value = Locale(lang);
     Session.reset();
+    Session.demoOwner();
     await tester.pumpWidget(const BeshTashtaApp(skipWelcome: true));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'home');

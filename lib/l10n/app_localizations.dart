@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @statDonors.
   ///
   /// In ru, this message translates to:
-  /// **'жертвователей'**
+  /// **'благотворителей'**
   String get statDonors;
 
   /// No description provided for @statVolunteers.
@@ -200,7 +200,7 @@ abstract class AppLocalizations {
   /// No description provided for @topDonorsMonth.
   ///
   /// In ru, this message translates to:
-  /// **'Топ жертвователей месяца'**
+  /// **'Топ благотворителей месяца'**
   String get topDonorsMonth;
 
   /// No description provided for @fundNews.
@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @donors.
   ///
   /// In ru, this message translates to:
-  /// **'Жертвователи'**
+  /// **'Благотворители'**
   String get donors;
 
   /// No description provided for @volunteers.
@@ -530,7 +530,7 @@ abstract class AppLocalizations {
   /// No description provided for @donorAndVolunteer.
   ///
   /// In ru, this message translates to:
-  /// **'жертвователь и волонтёр'**
+  /// **'благотворитель и волонтёр'**
   String get donorAndVolunteer;
 
   /// No description provided for @sinceDate.
@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @donorLeft.
   ///
   /// In ru, this message translates to:
-  /// **'Жертвователь: ещё {amount} сом'**
+  /// **'Благотворитель: ещё {amount} сом'**
   String donorLeft(String amount);
 
   /// No description provided for @volunteerLeft.
@@ -584,7 +584,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleDonor.
   ///
   /// In ru, this message translates to:
-  /// **'Жертвователь'**
+  /// **'Благотворитель'**
   String get roleDonor;
 
   /// No description provided for @roleDonorHint.
@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @donorsCount.
   ///
   /// In ru, this message translates to:
-  /// **'{count} жертвователей'**
+  /// **'{count} благотворителей'**
   String donorsCount(int count);
 
   /// No description provided for @adminRule.
@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeText.
   ///
   /// In ru, this message translates to:
-  /// **'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с жертвователями и волонтёрами.'**
+  /// **'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с благотворителями и волонтёрами.'**
   String get welcomeText;
 
   /// No description provided for @signInPhone.
@@ -1204,6 +1204,330 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Чтобы подать заявку, войдите по номеру телефона'**
   String get signInToApply;
+
+  /// No description provided for @statusKrasavitsa.
+  ///
+  /// In ru, this message translates to:
+  /// **'Красавица'**
+  String get statusKrasavitsa;
+
+  /// No description provided for @gender.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пол'**
+  String get gender;
+
+  /// No description provided for @male.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мужчина'**
+  String get male;
+
+  /// No description provided for @female.
+  ///
+  /// In ru, this message translates to:
+  /// **'Женщина'**
+  String get female;
+
+  /// No description provided for @company.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания'**
+  String get company;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить фото'**
+  String get changePhoto;
+
+  /// No description provided for @aboutMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'О себе'**
+  String get aboutMe;
+
+  /// No description provided for @aboutHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара слов о себе: чем занимаетесь, почему помогаете'**
+  String get aboutHint;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать профиль'**
+  String get editProfile;
+
+  /// No description provided for @save.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get save;
+
+  /// No description provided for @ratingAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий'**
+  String get ratingAll;
+
+  /// No description provided for @ratingMen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мужчины'**
+  String get ratingMen;
+
+  /// No description provided for @ratingWomen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Женщины'**
+  String get ratingWomen;
+
+  /// No description provided for @ratingCompanies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компании'**
+  String get ratingCompanies;
+
+  /// No description provided for @activeTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные'**
+  String get activeTab;
+
+  /// No description provided for @closedTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытые'**
+  String get closedTab;
+
+  /// No description provided for @closedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сюда автоматически попадают сборы, где собрана вся сумма или которые закрыл администратор'**
+  String get closedNote;
+
+  /// No description provided for @fundClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбор закрыт'**
+  String get fundClosed;
+
+  /// No description provided for @fullyCollected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрано 100%. Спасибо всем!'**
+  String get fullyCollected;
+
+  /// No description provided for @closeFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть сбор'**
+  String get closeFundraiser;
+
+  /// No description provided for @notifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get notifications;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет уведомлений'**
+  String get noNotifications;
+
+  /// No description provided for @aiThanks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слова благодарности от ИИ'**
+  String get aiThanks;
+
+  /// No description provided for @beshTashtaBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} Беш Ташта'**
+  String beshTashtaBalance(int count);
+
+  /// No description provided for @beshTashtaRule.
+  ///
+  /// In ru, this message translates to:
+  /// **'100 сом пожертвований = 1 Беш Ташта'**
+  String get beshTashtaRule;
+
+  /// No description provided for @beshTashtaEarned.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{count} Беш Ташта'**
+  String beshTashtaEarned(int count);
+
+  /// No description provided for @spendAtPartners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обменять у партнёров'**
+  String get spendAtPartners;
+
+  /// No description provided for @partners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёры'**
+  String get partners;
+
+  /// No description provided for @partnersIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обменивайте Беш Ташта на скидки у партнёров фонда'**
+  String get partnersIntro;
+
+  /// No description provided for @costBt.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} БТ'**
+  String costBt(int count);
+
+  /// No description provided for @exchange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обменять'**
+  String get exchange;
+
+  /// No description provided for @notEnough.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не хватает Беш Ташта'**
+  String get notEnough;
+
+  /// No description provided for @yourCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш код скидки'**
+  String get yourCode;
+
+  /// No description provided for @showCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покажите код кассиру партнёра. Код действует 24 часа.'**
+  String get showCashier;
+
+  /// No description provided for @youHave.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас: {count} Беш Ташта'**
+  String youHave(int count);
+
+  /// No description provided for @access.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ'**
+  String get access;
+
+  /// No description provided for @accessIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кабинет администратора видят только владелец и те, кому он дал доступ'**
+  String get accessIntro;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get roleOwner;
+
+  /// No description provided for @roleEditor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение'**
+  String get roleEditor;
+
+  /// No description provided for @roleViewer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только просмотр'**
+  String get roleViewer;
+
+  /// No description provided for @addAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дать доступ'**
+  String get addAdmin;
+
+  /// No description provided for @removeAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать доступ'**
+  String get removeAccess;
+
+  /// No description provided for @viewOnlyBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас права «Только просмотр»: изменять ничего нельзя'**
+  String get viewOnlyBanner;
+
+  /// No description provided for @openFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть сбор'**
+  String get openFundraiser;
+
+  /// No description provided for @newFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый сбор'**
+  String get newFundraiser;
+
+  /// No description provided for @title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название или имя'**
+  String get title;
+
+  /// No description provided for @goalSom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель, сом'**
+  String get goalSom;
+
+  /// No description provided for @urgentLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срочный сбор'**
+  String get urgentLabel;
+
+  /// No description provided for @publishAndNotify.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликовать и уведомить всех'**
+  String get publishAndNotify;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заголовок'**
+  String get newsTitle;
+
+  /// No description provided for @newsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст новости'**
+  String get newsText;
+
+  /// No description provided for @demoOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо: войти как владелец фонда'**
+  String get demoOwner;
+
+  /// No description provided for @phoneOrName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get phoneOrName;
 }
 
 class _AppLocalizationsDelegate

@@ -53,45 +53,119 @@ class MockData {
       donors: 6,
       story: 'Сирота, учится на медсестру. Сбор на оплату учёбы за семестр.',
     ),
+    Fundraiser(
+      id: 'naryn',
+      name: 'Продукты для Нарына',
+      city: 'Нарын',
+      category: Category.food,
+      collected: 152400,
+      goal: 150000,
+      donors: 96,
+      story: 'Продуктовые наборы для 120 семей в сёлах Нарынской области.',
+    ),
+    Fundraiser(
+      id: 'nuria',
+      name: 'Нурия, 5 лет',
+      city: 'Жалал-Абад',
+      category: Category.treatment,
+      collected: 95000,
+      goal: 95000,
+      donors: 57,
+      story: 'Слуховой аппарат для Нурии. Сумма собрана полностью, аппарат куплен.',
+    ),
   ];
 
+  static final notifications = <AppNotification>[
+    AppNotification(
+      NotificationKind.fundraiser,
+      'Новый сбор: Студентка Элиза',
+      'Помогите Элизе оплатить учёбу на медсестру.',
+      DateTime(2026, 12, 7, 18, 30),
+    ),
+    AppNotification(
+      NotificationKind.news,
+      'Раздали 120 продуктовых наборов в Нарыне',
+      'Спасибо всем благотворителям и волонтёрам!',
+      DateTime(2026, 12, 5, 12, 0),
+    ),
+  ];
+
+  static const partners = <Partner>[
+    Partner('coffee', 'Кофейня «Тоо»', 'Кафе', 'Скидка 10% на заказ', 5),
+    Partner(
+      'pharmacy',
+      'Аптека «Дарыгер»',
+      'Аптека',
+      'Скидка 7% на лекарства',
+      8,
+    ),
+    Partner('books', 'Книжный «Китеп»', 'Книги', 'Скидка 15% на книги', 10),
+    Partner('fitness', 'Фитнес-клуб «Күч»', 'Спорт', 'Бесплатное занятие', 20),
+    Partner('taxi', 'Такси «Жолдо»', 'Такси', 'Скидка 100 сом на поездку', 3),
+  ];
+
+  static const admins = <AdminAccess>[
+    AdminAccess('Сыймык Р.', '+996 700 000 001', AdminRole.owner),
+    AdminAccess('Айжан К.', '+996 555 123 456', AdminRole.editor),
+    AdminAccess('Эльмира (бухгалтер)', '+996 777 654 321', AdminRole.viewer),
+  ];
+
+  // Рейтинг благотворителей: сумма в сомах. M — мужчина, F — женщина, C — компания.
   static const donorsMonth = <RatingEntry>[
-    RatingEntry('Нурлан А.', 85000, Status.semetei),
-    RatingEntry('Аноним', 60000, Status.semetei),
-    RatingEntry('Гулзат М.', 42500, Status.seitek),
-    RatingEntry('Тимур К.', 30000, Status.seitek),
-    RatingEntry('Асель Б.', 21000, Status.krasavchik),
+    RatingEntry('ОсОО «Ала-Тоо Строй»', 150000, Gender.company),
+    RatingEntry('Нурлан А.', 85000, Gender.male),
+    RatingEntry('Аноним', 60000, Gender.male),
+    RatingEntry('Гулзат М.', 42500, Gender.female),
+    RatingEntry('Аптека «Дарыгер»', 40000, Gender.company),
+    RatingEntry('Тимур К.', 30000, Gender.male),
+    RatingEntry('Асель Б.', 21000, Gender.female),
+    RatingEntry('Жылдыз Т.', 18000, Gender.female),
+    RatingEntry('Кафе «Боорсок»', 15000, Gender.company),
+    RatingEntry('Айгерим С.', 9000, Gender.female),
   ];
 
   static const donorsAll = <RatingEntry>[
-    RatingEntry('Компания «Ала-Тоо»', 1250000, Status.manas),
-    RatingEntry('Нурлан А.', 640000, Status.semetei),
-    RatingEntry('Аноним', 410000, Status.semetei),
-    RatingEntry('Жылдыз Т.', 275000, Status.semetei),
-    RatingEntry('Гулзат М.', 198000, Status.seitek),
+    RatingEntry('ОсОО «Ала-Тоо Строй»', 1250000, Gender.company),
+    RatingEntry('Нурлан А.', 640000, Gender.male),
+    RatingEntry('Аноним', 410000, Gender.male),
+    RatingEntry('Жылдыз Т.', 275000, Gender.female),
+    RatingEntry('Аптека «Дарыгер»', 230000, Gender.company),
+    RatingEntry('Гулзат М.', 198000, Gender.female),
+    RatingEntry('Тимур К.', 120000, Gender.male),
+    RatingEntry('Асель Б.', 64000, Gender.female),
+    RatingEntry('Кафе «Боорсок»', 52000, Gender.company),
+    RatingEntry('Айгерим С.', 31000, Gender.female),
   ];
 
+  /// Статус благотворителя по сумме за всё время.
+  static Status donorStatusOf(RatingEntry e) => donorStatus(
+    donorsAll.firstWhere((a) => a.name == e.name, orElse: () => e).value,
+  );
+
+  // Рейтинг волонтёров: число проектов.
   static const volunteersMonth = <RatingEntry>[
-    RatingEntry('Бакыт С.', 6, Status.semetei),
-    RatingEntry('Айпери Ж.', 5, Status.semetei),
-    RatingEntry('Данияр О.', 4, Status.seitek),
-    RatingEntry('Мээрим К.', 3, Status.seitek),
-    RatingEntry('Эрлан Т.', 2, Status.krasavchik),
+    RatingEntry('Бакыт С.', 6, Gender.male),
+    RatingEntry('Айпери Ж.', 5, Gender.female),
+    RatingEntry('Данияр О.', 4, Gender.male),
+    RatingEntry('Мээрим К.', 3, Gender.female),
+    RatingEntry('Эрлан Т.', 2, Gender.male),
+    RatingEntry('Нуриза А.', 2, Gender.female),
   ];
 
   static const volunteersAll = <RatingEntry>[
-    RatingEntry('Айпери Ж.', 74, Status.semetei),
-    RatingEntry('Бакыт С.', 61, Status.semetei),
-    RatingEntry('Канат М.', 45, Status.seitek),
-    RatingEntry('Данияр О.', 38, Status.seitek),
-    RatingEntry('Мээрим К.', 27, Status.seitek),
+    RatingEntry('Айпери Ж.', 74, Gender.female),
+    RatingEntry('Бакыт С.', 61, Gender.male),
+    RatingEntry('Канат М.', 45, Gender.male),
+    RatingEntry('Данияр О.', 38, Gender.male),
+    RatingEntry('Мээрим К.', 27, Gender.female),
+    RatingEntry('Нуриза А.', 8, Gender.female),
   ];
 
   static final news = <NewsItem>[
     NewsItem(
       DateTime(2026, 12, 5),
       'Раздали 120 продуктовых наборов в Нарыне',
-      'Спасибо всем жертвователям и 18 волонтёрам, которые помогли собрать и развезти наборы по сёлам.',
+      'Спасибо всем благотворителям и 18 волонтёрам, которые помогли собрать и развезти наборы по сёлам.',
     ),
     NewsItem(
       DateTime(2026, 12, 1),
@@ -101,7 +175,7 @@ class MockData {
     NewsItem(
       DateTime(2026, 11, 24),
       'Айбек успешно прошёл первый этап лечения',
-      'Благодаря 48 жертвователям собрано 62% суммы. Сбор продолжается.',
+      'Благодаря 48 благотворителям собрано 62% суммы. Сбор продолжается.',
     ),
   ];
 
@@ -190,6 +264,7 @@ class MockData {
     FundReport('Айбек, 7 лет', true, 300000, 186000, 120000, 48),
     FundReport('Семья Токтогуловых', true, 200000, 70000, 70000, 21),
     FundReport('Продукты для Нарына', false, 150000, 152400, 152400, 96),
+    FundReport('Нурия, 5 лет', false, 95000, 95000, 95000, 57),
   ];
 
   /// Собрано по месяцам (июль–декабрь), сом.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../data/models.dart';
 import '../data/session.dart';
+import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -15,8 +16,14 @@ class AdminScreen extends StatefulWidget {
   State<AdminScreen> createState() => _AdminScreenState();
 }
 
+enum _View { dash, queue, access }
+
 class _AdminScreenState extends State<AdminScreen> {
-  bool _dash = true;
+  _View _view = _View.dash;
+
+  /// Владелец и «Изменение» могут менять, «Только просмотр» — нет.
+  bool get _canEdit => Session.adminRole != AdminRole.viewer;
+  bool get _isOwner => Session.adminRole == AdminRole.owner;
   ReviewKind _tab = ReviewKind.request;
 
   /// id → решение администратора.
@@ -57,24 +64,51 @@ class _AdminScreenState extends State<AdminScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          SegmentedButton<bool>(
+          if (!_canEdit)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.urgentBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.visibility_outlined,
+                    color: AppColors.urgent,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l.viewOnlyBanner)),
+                ],
+              ),
+            ),
+          SegmentedButton<_View>(
             segments: [
-              ButtonSegment(value: true, label: Text(l.dashboard)),
-              ButtonSegment(value: false, label: Text(l.review(pending))),
+              ButtonSegment(value: _View.dash, label: Text(l.dashboard)),
+              ButtonSegment(value: _View.queue, label: Text(l.review(pending))),
+              if (_isOwner)
+                ButtonSegment(value: _View.access, label: Text(l.access)),
             ],
-            selected: {_dash},
+            selected: {_view},
             showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _dash = s.first),
+            onSelectionChanged: (s) => setState(() => _view = s.first),
           ),
           const SizedBox(height: 14),
-          if (_dash) ..._dashboard(l, pending) else ..._queue(l),
+          ...switch (_view) {
+            _View.dash => _dashboard(l, pending),
+            _View.queue => _queue(l),
+            _View.access => _access(l),
+          },
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {},
-        icon: const Icon(Icons.edit),
-        label: Text(l.writeNews),
-      ),
+      floatingActionButton: _canEdit
+          ? FloatingActionButton.extended(
+              onPressed: () => _createMenu(context),
+              icon: const Icon(Icons.add),
+              label: Text(l.openFundraiser),
+            )
+          : null,
     );
   }
 
@@ -175,7 +209,7 @@ class _AdminScreenState extends State<AdminScreen> {
       Card(
         color: AppColors.urgentBg,
         child: ListTile(
-          onTap: () => setState(() => _dash = false),
+          onTap: () => setState(() => _view = _View.queue),
           leading: const Icon(Icons.pending_actions, color: AppColors.urgent),
           title: Text(
             l.awaitingReview,
@@ -410,9 +444,11 @@ class _AdminScreenState extends State<AdminScreen> {
                       runSpacing: 8,
                       children: [
                         FilledButton(
-                          onPressed: () => setState(
-                            () => _decisions[it.id] = _Decision.approved,
-                          ),
+                          onPressed: !_canEdit
+                              ? null
+                              : () => setState(
+                                  () => _decisions[it.id] = _Decision.approved,
+                                ),
                           child: Text(
                             it.kind == ReviewKind.receipt ||
                                     it.kind == ReviewKind.volunteer
@@ -422,13 +458,17 @@ class _AdminScreenState extends State<AdminScreen> {
                         ),
                         if (it.kind == ReviewKind.request)
                           OutlinedButton(
-                            onPressed: () => _askMore(context, it),
+                            onPressed: !_canEdit
+                                ? null
+                                : () => _askMore(context, it),
                             child: Text(l.requestMore),
                           ),
                         OutlinedButton(
-                          onPressed: () => setState(
-                            () => _decisions[it.id] = _Decision.rejected,
-                          ),
+                          onPressed: !_canEdit
+                              ? null
+                              : () => setState(
+                                  () => _decisions[it.id] = _Decision.rejected,
+                                ),
                           child: Text(l.reject),
                         ),
                       ],
@@ -555,6 +595,404 @@ class _AdminScreenState extends State<AdminScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _access(AppLocalizations l) {
+    String roleLabel(AdminRole r) => switch (r) {
+      AdminRole.owner => l.roleOwner,
+      AdminRole.editor => l.roleEditor,
+      AdminRole.viewer => l.roleViewer,
+    };
+    return [
+      Text(l.accessIntro, style: const TextStyle(color: AppColors.muted)),
+      const SizedBox(height: 12),
+      for (final a in Store.admins.value)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  UserAvatar(name: a.name, radius: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          a.name,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          a.phone,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (a.role == AdminRole.owner)
+                    Pill(
+                      roleLabel(a.role),
+                      bg: AppColors.tint,
+                      fg: AppColors.primary,
+                    )
+                  else
+                    PopupMenuButton<String>(
+                      tooltip: roleLabel(a.role),
+                      onSelected: (v) => setState(() {
+                        final r = switch (v) {
+                          'editor' => AdminRole.editor,
+                          'viewer' => AdminRole.viewer,
+                          _ => null,
+                        };
+                        Store.admins.value = [
+                          for (final x in Store.admins.value)
+                            if (x.phone != a.phone)
+                              x
+                            else if (r != null)
+                              AdminAccess(x.name, x.phone, r),
+                        ];
+                      }),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'editor',
+                          child: Text(l.roleEditor),
+                        ),
+                        PopupMenuItem(
+                          value: 'viewer',
+                          child: Text(l.roleViewer),
+                        ),
+                        PopupMenuItem(
+                          value: 'remove',
+                          child: Text(l.removeAccess),
+                        ),
+                      ],
+                      child: Pill(
+                        '${roleLabel(a.role)} ▾',
+                        bg: a.role == AdminRole.editor
+                            ? AppColors.successBg
+                            : AppColors.urgentBg,
+                        fg: a.role == AdminRole.editor
+                            ? AppColors.success
+                            : AppColors.urgent,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      OutlinedButton.icon(
+        onPressed: () => _addAdmin(context),
+        icon: const Icon(Icons.person_add_alt),
+        label: Text(l.addAdmin),
+      ),
+    ];
+  }
+
+  Future<void> _addAdmin(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
+    final name = TextEditingController();
+    final phone = TextEditingController(text: '+996 ');
+    var role = AdminRole.viewer;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            24 + MediaQuery.of(ctx).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.addAdmin,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: name,
+                decoration: InputDecoration(
+                  labelText: l.phoneOrName,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: phone,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: l.phoneLabel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SegmentedButton<AdminRole>(
+                segments: [
+                  ButtonSegment(
+                    value: AdminRole.editor,
+                    label: Text(l.roleEditor),
+                  ),
+                  ButtonSegment(
+                    value: AdminRole.viewer,
+                    label: Text(l.roleViewer),
+                  ),
+                ],
+                selected: {role},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setSheet(() => role = s.first),
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.addAdmin),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok == true && name.text.trim().isNotEmpty) {
+      setState(() {
+        Store.admins.value = [
+          ...Store.admins.value,
+          AdminAccess(name.text.trim(), phone.text.trim(), role),
+        ];
+      });
+    }
+  }
+
+  void _createMenu(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.volunteer_activism_outlined),
+              title: Text(l.openFundraiser),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const NewFundraiserScreen(),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.campaign_outlined),
+              title: Text(l.writeNews),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NewNewsScreen()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Администратор открывает сбор сам; все получают уведомление.
+class NewFundraiserScreen extends StatefulWidget {
+  const NewFundraiserScreen({super.key});
+
+  @override
+  State<NewFundraiserScreen> createState() => _NewFundraiserScreenState();
+}
+
+class _NewFundraiserScreenState extends State<NewFundraiserScreen> {
+  final _name = TextEditingController();
+  final _city = TextEditingController();
+  final _goal = TextEditingController();
+  final _story = TextEditingController();
+  Category _category = Category.treatment;
+  bool _urgent = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _city, _goal, _story]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  bool get _valid =>
+      _name.text.trim().isNotEmpty &&
+      (int.tryParse(_goal.text) ?? 0) > 0 &&
+      _story.text.trim().isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    InputDecoration deco(String label) => InputDecoration(
+      labelText: label,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.newFundraiser)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          TextField(
+            key: const Key('fName'),
+            controller: _name,
+            onChanged: (_) => setState(() {}),
+            decoration: deco(l.title),
+          ),
+          const SizedBox(height: 12),
+          TextField(controller: _city, decoration: deco(l.city)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in Category.values)
+                ChoiceChip(
+                  label: Text(categoryLabel(l, c)),
+                  selected: _category == c,
+                  onSelected: (_) => setState(() => _category = c),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('fGoal'),
+            controller: _goal,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            decoration: deco(l.goalSom),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('fStory'),
+            controller: _story,
+            minLines: 3,
+            maxLines: 6,
+            onChanged: (_) => setState(() {}),
+            decoration: deco(l.story),
+          ),
+          SwitchListTile(
+            value: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+            title: Text(l.urgentLabel),
+            contentPadding: EdgeInsets.zero,
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: !_valid
+                ? null
+                : () {
+                    Store.addFundraiser(
+                      Fundraiser(
+                        id: 'new_${DateTime.now().microsecondsSinceEpoch}',
+                        name: _name.text.trim(),
+                        city: _city.text.trim(),
+                        category: _category,
+                        collected: 0,
+                        goal: int.parse(_goal.text),
+                        donors: 0,
+                        story: _story.text.trim(),
+                        urgent: _urgent,
+                      ),
+                    );
+                    Navigator.pop(context);
+                  },
+            child: Text(l.publishAndNotify),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Новость фонда; все получают уведомление.
+class NewNewsScreen extends StatefulWidget {
+  const NewNewsScreen({super.key});
+
+  @override
+  State<NewNewsScreen> createState() => _NewNewsScreenState();
+}
+
+class _NewNewsScreenState extends State<NewNewsScreen> {
+  final _title = TextEditingController();
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    InputDecoration deco(String label) => InputDecoration(
+      labelText: label,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.writeNews)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          TextField(
+            controller: _title,
+            onChanged: (_) => setState(() {}),
+            decoration: deco(l.newsTitle),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _text,
+            minLines: 4,
+            maxLines: 8,
+            onChanged: (_) => setState(() {}),
+            decoration: deco(l.newsText),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _title.text.trim().isEmpty
+                ? null
+                : () {
+                    Store.addNews(
+                      NewsItem(
+                        DateTime.now(),
+                        _title.text.trim(),
+                        _text.text.trim(),
+                      ),
+                    );
+                    Navigator.pop(context);
+                  },
+            child: Text(l.publishAndNotify),
+          ),
+        ],
       ),
     );
   }

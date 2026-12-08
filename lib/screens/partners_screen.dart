@@ -1,0 +1,191 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../data/mock_data.dart';
+import '../data/models.dart';
+import '../data/store.dart';
+import '../l10n/app_localizations.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+
+/// Партнёры фонда: Беш Ташта меняются на скидки.
+class PartnersScreen extends StatelessWidget {
+  const PartnersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          l.partners,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([Store.donated, Store.spent]),
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.tint,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BeshTashtaBadge(Store.beshTashta, large: true),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.beshTashtaRule,
+                    style: const TextStyle(color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(l.partnersIntro),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            for (final p in MockData.partners)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor: AppColors.tint,
+                          foregroundColor: AppColors.primary,
+                          child: Text(
+                            p.name
+                                .replaceAll(
+                                  RegExp(r'[^А-Яа-яЁёA-Za-zҮүӨөҢң]'),
+                                  '',
+                                )
+                                .characters
+                                .first,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                p.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                p.kind,
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(p.offer),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          children: [
+                            Text(
+                              l.costBt(p.cost),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            FilledButton(
+                              key: Key('redeem_${p.id}'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(44, 40),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                              ),
+                              onPressed: Store.beshTashta >= p.cost
+                                  ? () => _redeem(context, p)
+                                  : null,
+                              child: Text(l.exchange),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            Text(
+              l.prototypeNote,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _redeem(BuildContext context, Partner p) {
+    final l = AppLocalizations.of(context)!;
+    if (!Store.redeem(p)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.notEnough)));
+      return;
+    }
+    final code = 'BT-${1000 + Random().nextInt(9000)}';
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              p.name,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            Text(p.offer),
+            const SizedBox(height: 16),
+            Text(l.yourCode, style: const TextStyle(color: AppColors.muted)),
+            Text(
+              code,
+              style: const TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(l.showCashier, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              l.youHave(Store.beshTashta),
+              style: const TextStyle(color: AppColors.muted),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

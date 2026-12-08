@@ -607,4 +607,180 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get signInToApply => 'Арыз берүү үчүн телефон номери менен кириңиз';
+
+  @override
+  String get statusKrasavitsa => 'Красавица';
+
+  @override
+  String get gender => 'Жынысы';
+
+  @override
+  String get male => 'Эркек';
+
+  @override
+  String get female => 'Аял';
+
+  @override
+  String get company => 'Компания';
+
+  @override
+  String get addPhoto => 'Сүрөт кошуу';
+
+  @override
+  String get changePhoto => 'Сүрөттү алмаштыруу';
+
+  @override
+  String get aboutMe => 'Өзүм жөнүндө';
+
+  @override
+  String get aboutHint =>
+      'Өзүңүз жөнүндө бир-эки сөз: эмне менен алектенесиз, эмне үчүн жардам бересиз';
+
+  @override
+  String get editProfile => 'Профилди оңдоо';
+
+  @override
+  String get save => 'Сактоо';
+
+  @override
+  String get ratingAll => 'Жалпы';
+
+  @override
+  String get ratingMen => 'Эркектер';
+
+  @override
+  String get ratingWomen => 'Аялдар';
+
+  @override
+  String get ratingCompanies => 'Компаниялар';
+
+  @override
+  String get activeTab => 'Активдүү';
+
+  @override
+  String get closedTab => 'Жабылган';
+
+  @override
+  String get closedNote =>
+      'Бул жерге толук суммасы чогулган же администратор жапкан чогултуулар автоматтык түрдө түшөт';
+
+  @override
+  String get fundClosed => 'Чогултуу жабылды';
+
+  @override
+  String get fullyCollected => '100% чогулду. Баарыңызга рахмат!';
+
+  @override
+  String get closeFundraiser => 'Чогултууну жабуу';
+
+  @override
+  String get notifications => 'Билдирмелер';
+
+  @override
+  String get noNotifications => 'Азырынча билдирмелер жок';
+
+  @override
+  String get aiThanks => 'ЖИден ыраазычылык сөздөрү';
+
+  @override
+  String beshTashtaBalance(int count) {
+    return '$count Беш Ташта';
+  }
+
+  @override
+  String get beshTashtaRule => '100 сом жардам = 1 Беш Ташта';
+
+  @override
+  String beshTashtaEarned(int count) {
+    return '+$count Беш Ташта';
+  }
+
+  @override
+  String get spendAtPartners => 'Өнөктөштөрдөн алмаштыруу';
+
+  @override
+  String get partners => 'Өнөктөштөр';
+
+  @override
+  String get partnersIntro =>
+      'Беш Таштаны фонддун өнөктөштөрүнөн арзандатууга алмаштырыңыз';
+
+  @override
+  String costBt(int count) {
+    return '$count БТ';
+  }
+
+  @override
+  String get exchange => 'Алмаштыруу';
+
+  @override
+  String get notEnough => 'Беш Ташта жетишпейт';
+
+  @override
+  String get yourCode => 'Арзандатуу кодуңуз';
+
+  @override
+  String get showCashier =>
+      'Кодду өнөктөштүн кассирине көрсөтүңүз. Код 24 саат жарактуу.';
+
+  @override
+  String youHave(int count) {
+    return 'Сизде: $count Беш Ташта';
+  }
+
+  @override
+  String get access => 'Мүмкүнчүлүк';
+
+  @override
+  String get accessIntro =>
+      'Администратордун кабинетин ээси жана ал уруксат берген адамдар гана көрөт';
+
+  @override
+  String get roleOwner => 'Ээси';
+
+  @override
+  String get roleEditor => 'Өзгөртүү';
+
+  @override
+  String get roleViewer => 'Көрүү гана';
+
+  @override
+  String get addAdmin => 'Мүмкүнчүлүк берүү';
+
+  @override
+  String get removeAccess => 'Мүмкүнчүлүктү алуу';
+
+  @override
+  String get viewOnlyBanner =>
+      'Сизде «Көрүү гана» укугу бар: эч нерсени өзгөртүүгө болбойт';
+
+  @override
+  String get openFundraiser => 'Чогултуу ачуу';
+
+  @override
+  String get newFundraiser => 'Жаңы чогултуу';
+
+  @override
+  String get title => 'Аталышы же аты';
+
+  @override
+  String get goalSom => 'Максат, сом';
+
+  @override
+  String get urgentLabel => 'Шашылыш чогултуу';
+
+  @override
+  String get publishAndNotify => 'Жарыялап, баарына билдирүү';
+
+  @override
+  String get newsTitle => 'Аталышы';
+
+  @override
+  String get newsText => 'Жаңылыктын тексти';
+
+  @override
+  String get demoOwner => 'Демо: фонддун ээси катары кирүү';
+
+  @override
+  String get phoneOrName => 'Аты';
 }

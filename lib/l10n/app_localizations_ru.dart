@@ -46,7 +46,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get whomToHelp => 'Кому помочь';
 
   @override
-  String get statDonors => 'жертвователей';
+  String get statDonors => 'благотворителей';
 
   @override
   String get statVolunteers => 'волонтёров';
@@ -61,7 +61,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get all => 'Все';
 
   @override
-  String get topDonorsMonth => 'Топ жертвователей месяца';
+  String get topDonorsMonth => 'Топ благотворителей месяца';
 
   @override
   String get fundNews => 'Новости фонда';
@@ -188,7 +188,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myDonations => 'Мои пожертвования';
 
   @override
-  String get donors => 'Жертвователи';
+  String get donors => 'Благотворители';
 
   @override
   String get volunteers => 'Волонтёры';
@@ -245,7 +245,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusManas => 'Манас';
 
   @override
-  String get donorAndVolunteer => 'жертвователь и волонтёр';
+  String get donorAndVolunteer => 'благотворитель и волонтёр';
 
   @override
   String get sinceDate => 'с ноября 2026';
@@ -264,7 +264,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String donorLeft(String amount) {
-    return 'Жертвователь: ещё $amount сом';
+    return 'Благотворитель: ещё $amount сом';
   }
 
   @override
@@ -276,7 +276,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myRoles => 'Мои роли';
 
   @override
-  String get roleDonor => 'Жертвователь';
+  String get roleDonor => 'Благотворитель';
 
   @override
   String get roleDonorHint => 'Помогаю деньгами и вещами';
@@ -360,7 +360,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String donorsCount(int count) {
-    return '$count жертвователей';
+    return '$count благотворителей';
   }
 
   @override
@@ -405,7 +405,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get welcomeText =>
-      'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с жертвователями и волонтёрами.';
+      'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с благотворителями и волонтёрами.';
 
   @override
   String get signInPhone => 'Войти по номеру телефона';
@@ -605,4 +605,179 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signInToApply => 'Чтобы подать заявку, войдите по номеру телефона';
+
+  @override
+  String get statusKrasavitsa => 'Красавица';
+
+  @override
+  String get gender => 'Пол';
+
+  @override
+  String get male => 'Мужчина';
+
+  @override
+  String get female => 'Женщина';
+
+  @override
+  String get company => 'Компания';
+
+  @override
+  String get addPhoto => 'Добавить фото';
+
+  @override
+  String get changePhoto => 'Сменить фото';
+
+  @override
+  String get aboutMe => 'О себе';
+
+  @override
+  String get aboutHint => 'Пара слов о себе: чем занимаетесь, почему помогаете';
+
+  @override
+  String get editProfile => 'Редактировать профиль';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get ratingAll => 'Общий';
+
+  @override
+  String get ratingMen => 'Мужчины';
+
+  @override
+  String get ratingWomen => 'Женщины';
+
+  @override
+  String get ratingCompanies => 'Компании';
+
+  @override
+  String get activeTab => 'Активные';
+
+  @override
+  String get closedTab => 'Закрытые';
+
+  @override
+  String get closedNote =>
+      'Сюда автоматически попадают сборы, где собрана вся сумма или которые закрыл администратор';
+
+  @override
+  String get fundClosed => 'Сбор закрыт';
+
+  @override
+  String get fullyCollected => 'Собрано 100%. Спасибо всем!';
+
+  @override
+  String get closeFundraiser => 'Закрыть сбор';
+
+  @override
+  String get notifications => 'Уведомления';
+
+  @override
+  String get noNotifications => 'Пока нет уведомлений';
+
+  @override
+  String get aiThanks => 'Слова благодарности от ИИ';
+
+  @override
+  String beshTashtaBalance(int count) {
+    return '$count Беш Ташта';
+  }
+
+  @override
+  String get beshTashtaRule => '100 сом пожертвований = 1 Беш Ташта';
+
+  @override
+  String beshTashtaEarned(int count) {
+    return '+$count Беш Ташта';
+  }
+
+  @override
+  String get spendAtPartners => 'Обменять у партнёров';
+
+  @override
+  String get partners => 'Партнёры';
+
+  @override
+  String get partnersIntro =>
+      'Обменивайте Беш Ташта на скидки у партнёров фонда';
+
+  @override
+  String costBt(int count) {
+    return '$count БТ';
+  }
+
+  @override
+  String get exchange => 'Обменять';
+
+  @override
+  String get notEnough => 'Не хватает Беш Ташта';
+
+  @override
+  String get yourCode => 'Ваш код скидки';
+
+  @override
+  String get showCashier =>
+      'Покажите код кассиру партнёра. Код действует 24 часа.';
+
+  @override
+  String youHave(int count) {
+    return 'У вас: $count Беш Ташта';
+  }
+
+  @override
+  String get access => 'Доступ';
+
+  @override
+  String get accessIntro =>
+      'Кабинет администратора видят только владелец и те, кому он дал доступ';
+
+  @override
+  String get roleOwner => 'Владелец';
+
+  @override
+  String get roleEditor => 'Изменение';
+
+  @override
+  String get roleViewer => 'Только просмотр';
+
+  @override
+  String get addAdmin => 'Дать доступ';
+
+  @override
+  String get removeAccess => 'Забрать доступ';
+
+  @override
+  String get viewOnlyBanner =>
+      'У вас права «Только просмотр»: изменять ничего нельзя';
+
+  @override
+  String get openFundraiser => 'Открыть сбор';
+
+  @override
+  String get newFundraiser => 'Новый сбор';
+
+  @override
+  String get title => 'Название или имя';
+
+  @override
+  String get goalSom => 'Цель, сом';
+
+  @override
+  String get urgentLabel => 'Срочный сбор';
+
+  @override
+  String get publishAndNotify => 'Опубликовать и уведомить всех';
+
+  @override
+  String get newsTitle => 'Заголовок';
+
+  @override
+  String get newsText => 'Текст новости';
+
+  @override
+  String get demoOwner => 'Демо: войти как владелец фонда';
+
+  @override
+  String get phoneOrName => 'Имя';
 }

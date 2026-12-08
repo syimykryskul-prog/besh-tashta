@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -15,12 +17,14 @@ String fmt(int n) {
   return b.toString();
 }
 
-String statusLabel(AppLocalizations l, Status s) => switch (s) {
-  Status.krasavchik => l.statusKrasavchik,
-  Status.seitek => l.statusSeitek,
-  Status.semetei => l.statusSemetei,
-  Status.manas => l.statusManas,
-};
+String statusLabel(AppLocalizations l, Status s, [Gender g = Gender.male]) =>
+    switch (s) {
+      Status.krasavchik =>
+        g == Gender.female ? l.statusKrasavitsa : l.statusKrasavchik,
+      Status.seitek => l.statusSeitek,
+      Status.semetei => l.statusSemetei,
+      Status.manas => l.statusManas,
+    };
 
 String categoryLabel(AppLocalizations l, Category c) => switch (c) {
   Category.treatment => l.catTreatment,
@@ -31,8 +35,9 @@ String categoryLabel(AppLocalizations l, Category c) => switch (c) {
 
 /// Значок статуса (цвета как в макете рейтинга).
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
+  const StatusChip(this.status, {super.key, this.gender = Gender.male});
   final Status status;
+  final Gender gender;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,7 @@ class StatusChip extends StatelessWidget {
       Status.manas => (AppColors.urgentBg, AppColors.urgent),
     };
     return Pill(
-      statusLabel(AppLocalizations.of(context)!, status),
+      statusLabel(AppLocalizations.of(context)!, status, gender),
       bg: bg,
       fg: fg,
     );
@@ -208,7 +213,13 @@ class FundCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  if (f.urgent)
+                  if (f.isClosed)
+                    Pill(
+                      l.fundClosed,
+                      bg: AppColors.successBg,
+                      fg: AppColors.success,
+                    )
+                  else if (f.urgent)
                     Pill(
                       l.urgent,
                       bg: AppColors.urgentBg,
@@ -252,4 +263,78 @@ class Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Image.asset('assets/images/logo.png', height: size, width: size * 1.2);
+}
+
+/// Фото пользователя или инициалы.
+class UserAvatar extends StatelessWidget {
+  const UserAvatar({
+    super.key,
+    required this.name,
+    this.photo,
+    this.radius = 28,
+  });
+  final String name;
+  final Uint8List? photo;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = name
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.tint,
+      foregroundColor: AppColors.primary,
+      backgroundImage: photo == null ? null : MemoryImage(photo!),
+      child: photo == null
+          ? Text(
+              initials,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: radius * 0.6,
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+/// Значок «Беш Ташта» с количеством.
+class BeshTashtaBadge extends StatelessWidget {
+  const BeshTashtaBadge(this.count, {super.key, this.large = false});
+  final int count;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: Logo(size: large ? 28 : 18),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            l.beshTashtaBalance(count),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: large ? 22 : 14,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

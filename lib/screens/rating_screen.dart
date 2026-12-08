@@ -17,12 +17,42 @@ class _RatingScreenState extends State<RatingScreen> {
   bool _donors = true;
   bool _month = true;
 
+  /// null — общий рейтинг, иначе только мужчины / женщины / компании.
+  Gender? _group;
+
+  /// Статус считается по сумме (проектам) за всё время.
+  Status _statusOf(RatingEntry e) {
+    final all = _donors ? MockData.donorsAll : MockData.volunteersAll;
+    final total = all
+        .firstWhere((a) => a.name == e.name, orElse: () => e)
+        .value;
+    return _donors ? donorStatus(total) : volunteerStatus(total);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final rows = _donors
+    if (!_donors && _group == Gender.company) _group = null;
+    final source = _donors
         ? (_month ? MockData.donorsMonth : MockData.donorsAll)
         : (_month ? MockData.volunteersMonth : MockData.volunteersAll);
+    final rows =
+        source.where((e) => _group == null || e.gender == _group).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    Widget groupChip(String label, Gender? g) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: _group == g,
+        showCheckmark: false,
+        selectedColor: AppColors.primary,
+        labelStyle: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: _group == g ? Colors.white : AppColors.inkSoft,
+        ),
+        onSelected: (_) => setState(() => _group = g),
+      ),
+    );
     String value(RatingEntry e) =>
         _donors ? l.som(fmt(e.value)) : l.projects(e.value);
     final legend = _donors
@@ -68,6 +98,18 @@ class _RatingScreenState extends State<RatingScreen> {
             showSelectedIcon: false,
             onSelectionChanged: (s) => setState(() => _month = s.first),
           ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                groupChip(l.ratingAll, null),
+                groupChip(l.ratingMen, Gender.male),
+                groupChip(l.ratingWomen, Gender.female),
+                if (_donors) groupChip(l.ratingCompanies, Gender.company),
+              ],
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
             _month ? l.monthNote : l.allTimeNote,
@@ -97,7 +139,10 @@ class _RatingScreenState extends State<RatingScreen> {
                     ),
                     subtitle: Align(
                       alignment: Alignment.centerLeft,
-                      child: StatusChip(rows[i].status),
+                      child: StatusChip(
+                        _statusOf(rows[i]),
+                        gender: rows[i].gender,
+                      ),
                     ),
                     trailing: Text(
                       value(rows[i]),
@@ -156,12 +201,25 @@ class _RatingScreenState extends State<RatingScreen> {
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 96,
+                            width: 104,
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: StatusChip(s),
+                              child: s == Status.krasavchik
+                                  ? const Wrap(
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      children: [
+                                        StatusChip(Status.krasavchik),
+                                        StatusChip(
+                                          Status.krasavchik,
+                                          gender: Gender.female,
+                                        ),
+                                      ],
+                                    )
+                                  : StatusChip(s),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(child: Text(rule)),
                         ],
                       ),

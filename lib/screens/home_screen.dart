@@ -1,25 +1,35 @@
 import 'package:flutter/material.dart';
 
 import '../data/mock_data.dart';
+import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'needy_detail_screen.dart';
+import 'notifications_screen.dart';
+import 'partners_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  void _open(BuildContext context, int i) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => NeedyDetailScreen(MockData.fundraisers[i]),
-    ),
-  );
+  void _open(BuildContext context, String id) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => NeedyDetailScreen(id)));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([Store.fundraisers, Store.news, Store.unread]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final urgent = MockData.fundraisers.where((f) => f.urgent).toList();
+    final active = Store.fundraisers.value.where((f) => !f.isClosed).toList();
+    final urgent = [
+      ...active.where((f) => f.urgent),
+      ...active.where((f) => !f.urgent),
+    ].take(4).toList();
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -40,9 +50,17 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: l.navNews,
-                  onPressed: () => AppShell.goTo(context, 3),
-                  icon: const Icon(Icons.notifications_none),
+                  tooltip: l.notifications,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  ),
+                  icon: Badge(
+                    isLabelVisible: Store.unread.value > 0,
+                    label: Text('${Store.unread.value}'),
+                    child: const Icon(Icons.notifications_none),
+                  ),
                 ),
               ],
             ),
@@ -84,7 +102,7 @@ class HomeScreen extends StatelessWidget {
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        onPressed: () => _open(context, 0),
+                        onPressed: () => _open(context, urgent.first.id),
                         child: Text(l.helpFund, textAlign: TextAlign.center),
                       ),
                     ),
@@ -148,11 +166,7 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 12),
                     child: SizedBox(
                       width: 230,
-                      child: FundCard(
-                        f,
-                        onTap: () =>
-                            _open(context, MockData.fundraisers.indexOf(f)),
-                      ),
+                      child: FundCard(f, onTap: () => _open(context, f.id)),
                     ),
                   ),
               ],
@@ -187,7 +201,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                       subtitle: Align(
                         alignment: Alignment.centerLeft,
-                        child: StatusChip(MockData.donorsMonth[i].status),
+                        child: StatusChip(
+                          MockData.donorStatusOf(MockData.donorsMonth[i]),
+                          gender: MockData.donorsMonth[i].gender,
+                        ),
                       ),
                       trailing: Text(
                         l.som(fmt(MockData.donorsMonth[i].value)),
@@ -198,8 +215,31 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
+          // Партнёры: обмен Беш Ташта на скидки.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+            child: Card(
+              color: AppColors.tint,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PartnersScreen()),
+                ),
+                leading: const Logo(size: 34),
+                title: Text(
+                  l.partners,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(l.beshTashtaRule),
+                trailing: const Icon(Icons.chevron_right),
+              ),
+            ),
+          ),
           SectionHeader(l.fundNews, onAll: () => AppShell.goTo(context, 3)),
-          for (final n in MockData.news.take(2))
+          for (final n in Store.news.value.take(2))
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Card(

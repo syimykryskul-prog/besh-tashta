@@ -6,9 +6,11 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../data/session.dart';
+import '../data/store.dart';
 import 'admin_screen.dart';
 import 'application_screen.dart';
 import 'auth_screen.dart';
+import 'partners_screen.dart';
 
 class CabinetScreen extends StatefulWidget {
   const CabinetScreen({super.key});
@@ -21,10 +23,23 @@ class _CabinetScreenState extends State<CabinetScreen> {
   final Map<String, bool> _roles = {'don': true, 'vol': true, 'need': false};
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      Session.user,
+      Store.donated,
+      Store.spent,
+      Store.admins,
+    ]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    const donated = 3500;
+    final user = Session.user.value;
+    final donated = Store.donated.value;
     const projects = 4;
+    final gender = user?.gender ?? Gender.male;
+    final adminRole = Session.adminRole;
 
     Widget stat(String v, String label) => Expanded(
       child: Column(
@@ -63,19 +78,14 @@ class _CabinetScreenState extends State<CabinetScreen> {
                 children: [
                   Row(
                     children: [
-                      const CircleAvatar(
-                        radius: 28,
-                        backgroundColor: AppColors.tint,
-                        foregroundColor: AppColors.primary,
-                        child: Icon(Icons.person),
-                      ),
+                      UserAvatar(name: user?.name ?? '?', photo: user?.photo),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              Session.user.value?.name ?? 'Сыймык Р.',
+                              user?.name ?? l.browseAsGuest,
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
@@ -86,8 +96,14 @@ class _CabinetScreenState extends State<CabinetScreen> {
                               spacing: 6,
                               runSpacing: 4,
                               children: [
-                                StatusChip(donorStatus(donated)),
-                                StatusChip(volunteerStatus(projects)),
+                                StatusChip(
+                                  donorStatus(donated),
+                                  gender: gender,
+                                ),
+                                StatusChip(
+                                  volunteerStatus(projects),
+                                  gender: gender,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -103,6 +119,42 @@ class _CabinetScreenState extends State<CabinetScreen> {
                       ),
                     ],
                   ),
+                  if (user != null && user.about.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        user.about,
+                        style: const TextStyle(height: 1.4),
+                      ),
+                    ),
+                  ],
+                  if (user != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const EditProfileScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: Text(l.editProfile),
+                      ),
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const PhoneScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.login, size: 18),
+                        label: Text(l.signInPhone),
+                      ),
+                    ),
                   const Divider(height: 28),
                   Row(
                     children: [
@@ -110,6 +162,32 @@ class _CabinetScreenState extends State<CabinetScreen> {
                       stat('$projects', l.projectsAsVolunteer),
                       stat('27', l.placeInRating),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            color: AppColors.tint,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BeshTashtaBadge(Store.beshTashta, large: true),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.beshTashtaRule,
+                    style: const TextStyle(color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PartnersScreen()),
+                    ),
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: Text(l.spendAtPartners),
                   ),
                 ],
               ),
@@ -129,7 +207,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                         '${l.untilStatus} ',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      const StatusChip(Status.seitek),
+                      StatusChip(Status.seitek, gender: gender),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -207,40 +285,44 @@ class _CabinetScreenState extends State<CabinetScreen> {
               label: Text(app == null ? l.applyForHelp : l.myApplication),
             ),
           ),
-          const SizedBox(height: 20),
-          // В настоящем приложении виден только администраторам.
-          Card(
-            color: AppColors.ink,
-            child: ListTile(
-              onTap: () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => const AdminScreen())),
-              leading: const Icon(
-                Icons.admin_panel_settings,
-                color: Colors.white,
-              ),
-              title: Text(
-                l.adminCabinet,
-                style: const TextStyle(
+          // Виден только владельцу и тем, кому он дал доступ.
+          if (adminRole != null) ...[
+            const SizedBox(height: 20),
+            Card(
+              color: AppColors.ink,
+              child: ListTile(
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AdminScreen())),
+                leading: const Icon(
+                  Icons.admin_panel_settings,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                ),
+                title: Text(
+                  l.adminCabinet,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                subtitle: Text(
+                  '${l.adminOnly} · ${adminRoleLabel(l, adminRole)}',
+                  style: const TextStyle(color: Color(0xFFB8C4D3)),
+                ),
+                trailing: Badge(
+                  label: Text('${MockData.reviewQueue.length}'),
+                  child: const Icon(Icons.chevron_right, color: Colors.white),
                 ),
               ),
-              subtitle: Text(
-                l.adminOnly,
-                style: const TextStyle(color: Color(0xFFB8C4D3)),
-              ),
-              trailing: Badge(
-                label: Text('${MockData.reviewQueue.length}'),
-                child: const Icon(Icons.chevron_right, color: Colors.white),
-              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
-          TextButton.icon(
-            onPressed: Session.reset,
-            icon: const Icon(Icons.logout),
-            label: Text(l.logout),
-          ),
+          if (user != null)
+            TextButton.icon(
+              onPressed: Session.reset,
+              icon: const Icon(Icons.logout),
+              label: Text(l.logout),
+            ),
           Center(
             child: Text(
               l.prototypeNote,
@@ -258,4 +340,84 @@ class _CabinetScreenState extends State<CabinetScreen> {
     title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Text(hint),
   );
+}
+
+String adminRoleLabel(AppLocalizations l, AdminRole r) => switch (r) {
+  AdminRole.owner => l.roleOwner,
+  AdminRole.editor => l.roleEditor,
+  AdminRole.viewer => l.roleViewer,
+};
+
+/// Фото, имя, пол и «О себе».
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key});
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  late final UserProfile _u = Session.user.value!;
+  late final _name = TextEditingController(text: _u.name);
+  late final _about = TextEditingController(text: _u.about);
+  late Gender _gender = _u.gender;
+  late var _photo = _u.photo;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _about.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    InputDecoration deco(String label) => InputDecoration(
+      labelText: label,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.editProfile)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        children: [
+          Center(
+            child: PhotoPicker(
+              name: _name.text,
+              photo: _photo,
+              onPicked: (b) => setState(() => _photo = b),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(controller: _name, decoration: deco(l.fullName)),
+          const SizedBox(height: 12),
+          GenderPicker(
+            value: _gender,
+            onChanged: (g) => setState(() => _gender = g),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _about,
+            minLines: 3,
+            maxLines: 6,
+            decoration: deco(l.aboutMe).copyWith(hintText: l.aboutHint),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () {
+              Session.user.value = _u.copyWith(
+                name: _name.text.trim().isEmpty ? _u.name : _name.text.trim(),
+                about: _about.text.trim(),
+                photo: _photo,
+                gender: _gender,
+              );
+              Navigator.pop(context);
+            },
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+  }
 }

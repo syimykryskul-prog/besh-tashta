@@ -12,12 +12,12 @@
   "heroSubtitle": "Помогите тем, кому сейчас трудно",
   "helpFund": "Помочь фонду",
   "whomToHelp": "Кому помочь",
-  "statDonors": "жертвователей",
+  "statDonors": "благотворителей",
   "statVolunteers": "волонтёров",
   "statNeedy": "нуждающихся",
   "urgentFundraisers": "Срочные сборы",
   "all": "Все",
-  "topDonorsMonth": "Топ жертвователей месяца",
+  "topDonorsMonth": "Топ благотворителей месяца",
   "fundNews": "Новости фонда",
   "urgent": "Срочно",
   "collected": "собрано",
@@ -90,7 +90,7 @@
   "thanks": "Рахмат! Спасибо!",
   "thanksHint": "Ваше пожертвование появится в кабинете и в рейтинге.",
   "myDonations": "Мои пожертвования",
-  "donors": "Жертвователи",
+  "donors": "Благотворители",
   "volunteers": "Волонтёры",
   "thisMonth": "Этот месяц",
   "allTime": "За всё время",
@@ -128,13 +128,13 @@
   "statusSeitek": "Сейтек",
   "statusSemetei": "Семетей",
   "statusManas": "Манас",
-  "donorAndVolunteer": "жертвователь и волонтёр",
+  "donorAndVolunteer": "благотворитель и волонтёр",
   "sinceDate": "с ноября 2026",
   "somDonated": "сом пожертвовано",
   "projectsAsVolunteer": "проекта волонтёром",
   "placeInRating": "место в рейтинге",
   "untilStatus": "До статуса",
-  "donorLeft": "Жертвователь: ещё {amount} сом",
+  "donorLeft": "Благотворитель: ещё {amount} сом",
   "@donorLeft": {
     "placeholders": {
       "amount": {
@@ -151,7 +151,7 @@
     }
   },
   "myRoles": "Мои роли",
-  "roleDonor": "Жертвователь",
+  "roleDonor": "Благотворитель",
   "roleDonorHint": "Помогаю деньгами и вещами",
   "roleVolunteer": "Волонтёр",
   "roleVolunteerHint": "Участвую в проектах фонда",
@@ -185,7 +185,7 @@
   "closed": "Закрыт",
   "need": "Нужно",
   "paidOut": "Передано",
-  "donorsCount": "{count} жертвователей",
+  "donorsCount": "{count} благотворителей",
   "@donorsCount": {
     "placeholders": {
       "count": {
@@ -206,7 +206,7 @@
   "photoPlaceholder": "Фото",
   "prototypeNote": "Прототип: данные примерные",
   "welcomeTitle": "Бирге жардам берели",
-  "welcomeText": "Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с жертвователями и волонтёрами.",
+  "welcomeText": "Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с благотворителями и волонтёрами.",
   "signInPhone": "Войти по номеру телефона",
   "browseAsGuest": "Смотреть без входа",
   "phoneTitle": "Ваш номер телефона",
@@ -302,5 +302,87 @@
   "requestMoreHint": "Что нужно добавить?",
   "send": "Отправить",
   "logout": "Выйти",
-  "signInToApply": "Чтобы подать заявку, войдите по номеру телефона"
+  "signInToApply": "Чтобы подать заявку, войдите по номеру телефона",
+  "statusKrasavitsa": "Красавица",
+  "gender": "Пол",
+  "male": "Мужчина",
+  "female": "Женщина",
+  "company": "Компания",
+  "addPhoto": "Добавить фото",
+  "changePhoto": "Сменить фото",
+  "aboutMe": "О себе",
+  "aboutHint": "Пара слов о себе: чем занимаетесь, почему помогаете",
+  "editProfile": "Редактировать профиль",
+  "save": "Сохранить",
+  "ratingAll": "Общий",
+  "ratingMen": "Мужчины",
+  "ratingWomen": "Женщины",
+  "ratingCompanies": "Компании",
+  "activeTab": "Активные",
+  "closedTab": "Закрытые",
+  "closedNote": "Сюда автоматически попадают сборы, где собрана вся сумма или которые закрыл администратор",
+  "fundClosed": "Сбор закрыт",
+  "fullyCollected": "Собрано 100%. Спасибо всем!",
+  "closeFundraiser": "Закрыть сбор",
+  "notifications": "Уведомления",
+  "noNotifications": "Пока нет уведомлений",
+  "aiThanks": "Слова благодарности от ИИ",
+  "beshTashtaBalance": "{count} Беш Ташта",
+  "@beshTashtaBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "beshTashtaRule": "100 сом пожертвований = 1 Беш Ташта",
+  "beshTashtaEarned": "+{count} Беш Ташта",
+  "@beshTashtaEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spendAtPartners": "Обменять у партнёров",
+  "partners": "Партнёры",
+  "partnersIntro": "Обменивайте Беш Ташта на скидки у партнёров фонда",
+  "costBt": "{count} БТ",
+  "@costBt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exchange": "Обменять",
+  "notEnough": "Не хватает Беш Ташта",
+  "yourCode": "Ваш код скидки",
+  "showCashier": "Покажите код кассиру партнёра. Код действует 24 часа.",
+  "youHave": "У вас: {count} Беш Ташта",
+  "@youHave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "access": "Доступ",
+  "accessIntro": "Кабинет администратора видят только владелец и те, кому он дал доступ",
+  "roleOwner": "Владелец",
+  "roleEditor": "Изменение",
+  "roleViewer": "Только просмотр",
+  "addAdmin": "Дать доступ",
+  "removeAccess": "Забрать доступ",
+  "viewOnlyBanner": "У вас права «Только просмотр»: изменять ничего нельзя",
+  "openFundraiser": "Открыть сбор",
+  "newFundraiser": "Новый сбор",
+  "title": "Название или имя",
+  "goalSom": "Цель, сом",
+  "urgentLabel": "Срочный сбор",
+  "publishAndNotify": "Опубликовать и уведомить всех",
+  "newsTitle": "Заголовок",
+  "newsText": "Текст новости",
+  "demoOwner": "Демо: войти как владелец фонда",
+  "phoneOrName": "Имя"
 }

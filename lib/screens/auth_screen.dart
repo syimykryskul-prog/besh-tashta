@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../data/models.dart';
 
 import '../data/session.dart';
 import '../l10n/app_localizations.dart';
@@ -64,6 +67,10 @@ class WelcomeScreen extends StatelessWidget {
               OutlinedButton(
                 onPressed: () => Session.started.value = true,
                 child: Text(l.browseAsGuest),
+              ),
+              TextButton(
+                onPressed: Session.demoOwner,
+                child: Text(l.demoOwner),
               ),
             ],
           ),
@@ -235,11 +242,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   bool _needy = false;
   bool _showName = true;
   bool _agree = false;
+  Gender _gender = Gender.male;
+  Uint8List? _photo;
+  final _about = TextEditingController();
 
   @override
   void dispose() {
     _name.dispose();
     _city.dispose();
+    _about.dispose();
     super.dispose();
   }
 
@@ -253,6 +264,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       phone: widget.phone,
       name: _name.text.trim(),
       city: _city.text.trim(),
+      gender: _gender,
+      about: _about.text.trim(),
+      photo: _photo,
       isDonor: _donor,
       isVolunteer: _volunteer,
       isNeedy: _needy,
@@ -293,7 +307,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             l.profileTitle,
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          Center(
+            child: PhotoPicker(
+              name: _name.text,
+              photo: _photo,
+              onPicked: (b) => setState(() => _photo = b),
+            ),
+          ),
+          const SizedBox(height: 16),
           TextField(
             key: const Key('name'),
             controller: _name,
@@ -302,6 +324,18 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           ),
           const SizedBox(height: 12),
           TextField(controller: _city, decoration: deco(l.city)),
+          const SizedBox(height: 12),
+          GenderPicker(
+            value: _gender,
+            onChanged: (g) => setState(() => _gender = g),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _about,
+            minLines: 2,
+            maxLines: 4,
+            decoration: deco(l.aboutMe).copyWith(hintText: l.aboutHint),
+          ),
           const SizedBox(height: 20),
           Text(
             l.whoAreYou,
@@ -363,6 +397,89 @@ class LanguageSwitch extends StatelessWidget {
       selected: {lang},
       showSelectedIcon: false,
       onSelectionChanged: (s) => appLocale.value = Locale(s.first),
+    );
+  }
+}
+
+/// Фото профиля: нажать — выбрать из галереи (на телефоне) или файл (в браузере).
+class PhotoPicker extends StatelessWidget {
+  const PhotoPicker({
+    super.key,
+    required this.name,
+    required this.photo,
+    required this.onPicked,
+  });
+  final String name;
+  final Uint8List? photo;
+  final ValueChanged<Uint8List> onPicked;
+
+  Future<void> _pick() async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 800,
+      imageQuality: 85,
+    );
+    if (file != null) onPicked(await file.readAsBytes());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        InkWell(
+          onTap: _pick,
+          customBorder: const CircleBorder(),
+          child: Stack(
+            children: [
+              UserAvatar(
+                name: name.isEmpty ? '?' : name,
+                photo: photo,
+                radius: 44,
+              ),
+              const Positioned(
+                right: 0,
+                bottom: 0,
+                child: CircleAvatar(
+                  radius: 14,
+                  backgroundColor: AppColors.primary,
+                  child: Icon(
+                    Icons.photo_camera,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: _pick,
+          child: Text(photo == null ? l.addPhoto : l.changePhoto),
+        ),
+      ],
+    );
+  }
+}
+
+/// Мужчина / Женщина / Компания (от этого зависит «Красавчик» или «Красавица»).
+class GenderPicker extends StatelessWidget {
+  const GenderPicker({super.key, required this.value, required this.onChanged});
+  final Gender value;
+  final ValueChanged<Gender> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return SegmentedButton<Gender>(
+      segments: [
+        ButtonSegment(value: Gender.male, label: Text(l.male)),
+        ButtonSegment(value: Gender.female, label: Text(l.female)),
+        ButtonSegment(value: Gender.company, label: Text(l.company)),
+      ],
+      selected: {value},
+      showSelectedIcon: false,
+      onSelectionChanged: (s) => onChanged(s.first),
     );
   }
 }

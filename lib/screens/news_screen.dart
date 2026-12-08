@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
+import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -9,7 +9,12 @@ class NewsScreen extends StatelessWidget {
   const NewsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Store.news,
+    builder: (context, _, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final ml = MaterialLocalizations.of(context);
     return Scaffold(
@@ -21,10 +26,10 @@ class NewsScreen extends StatelessWidget {
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        itemCount: MockData.news.length,
+        itemCount: Store.news.value.length,
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, i) {
-          final n = MockData.news[i];
+          final n = Store.news.value[i];
           return Card(
             child: Padding(
               padding: const EdgeInsets.all(12),

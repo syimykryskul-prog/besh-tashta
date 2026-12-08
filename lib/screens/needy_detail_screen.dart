@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 
+import '../data/ai_thanks.dart';
 import '../data/models.dart';
+import '../data/session.dart';
+import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
 /// Карточка сбора: история, реквизиты, оплата через ELQR или чек.
 class NeedyDetailScreen extends StatelessWidget {
-  const NeedyDetailScreen(this.f, {super.key});
-  final Fundraiser f;
+  const NeedyDetailScreen(this.id, {super.key});
+  final String id;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Store.fundraisers,
+    builder: (context, all, _) =>
+        _build(context, all.firstWhere((f) => f.id == id)),
+  );
+
+  Widget _build(BuildContext context, Fundraiser f) {
     final l = AppLocalizations.of(context)!;
+    final role = Session.adminRole;
+    final canEdit = role == AdminRole.owner || role == AdminRole.editor;
     return Scaffold(
       appBar: AppBar(title: Text(l.fundraiser)),
       body: ListView(
@@ -24,7 +35,13 @@ class NeedyDetailScreen extends StatelessWidget {
             spacing: 6,
             runSpacing: 4,
             children: [
-              if (f.urgent)
+              if (f.isClosed)
+                Pill(
+                  l.fundClosed,
+                  bg: AppColors.successBg,
+                  fg: AppColors.success,
+                )
+              else if (f.urgent)
                 Pill(l.urgent, bg: AppColors.urgentBg, fg: AppColors.urgent),
               Pill(
                 categoryLabel(l, f.category),
@@ -111,30 +128,73 @@ class NeedyDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          FilledButton.icon(
-            onPressed: () => _showPay(context),
-            icon: const Icon(Icons.qr_code_2),
-            label: Text(l.donateElqr),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => _showReceipt(context),
-            icon: const Icon(Icons.receipt_long),
-            label: Text(l.iTransferred),
-          ),
+          if (f.isClosed)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.successBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle, color: AppColors.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      f.collected >= f.goal ? l.fullyCollected : l.fundClosed,
+                      style: const TextStyle(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            FilledButton.icon(
+              onPressed: () => _showPay(context, f),
+              icon: const Icon(Icons.qr_code_2),
+              label: Text(l.donateElqr),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => _showReceipt(context),
+              icon: const Icon(Icons.receipt_long),
+              label: Text(l.iTransferred),
+            ),
+            if (canEdit) ...[
+              const SizedBox(height: 10),
+              TextButton.icon(
+                onPressed: () => Store.closeFundraiser(f.id),
+                icon: const Icon(Icons.lock_outline),
+                label: Text(l.closeFundraiser),
+              ),
+            ],
+          ],
         ],
       ),
     );
   }
 
-  Future<void> _showPay(BuildContext context) async {
-    final ok = await showModalBottomSheet<bool>(
+  Future<void> _showPay(BuildContext context, Fundraiser f) async {
+    final amount = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => const _PaySheet(),
     );
-    if (ok == true && context.mounted) _showThanks(context);
+    if (amount == null || !context.mounted) return;
+    final bt = beshTashtaFor(amount);
+    final text = AiThanks.generate(
+      lang: Localizations.localeOf(context).languageCode,
+      name: Session.user.value?.name,
+      amount: amount,
+      target: f.name,
+      beshTashta: bt,
+    );
+    Store.donate(f.id, amount, text);
+    _showThanks(context, aiText: text, earned: bt);
   }
 
   Future<void> _showReceipt(BuildContext context) async {
@@ -147,11 +207,12 @@ class NeedyDetailScreen extends StatelessWidget {
     if (ok == true && context.mounted) _showThanks(context);
   }
 
-  void _showThanks(BuildContext context) {
+  void _showThanks(BuildContext context, {String? aiText, int earned = 0}) {
     final l = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
         child: Column(
@@ -165,6 +226,62 @@ class NeedyDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(l.thanksHint, textAlign: TextAlign.center),
+            if (aiText != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.tint,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l.aiThanks,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(aiText, style: const TextStyle(height: 1.4)),
+                  ],
+                ),
+              ),
+            ],
+            if (earned > 0) ...[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Logo(size: 22),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      l.beshTashtaEarned(earned),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
@@ -247,7 +364,7 @@ class _PaySheetState extends State<_PaySheet> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(context, _amount),
             child: Text(l.pay(l.som(fmt(_amount)))),
           ),
           TextButton(

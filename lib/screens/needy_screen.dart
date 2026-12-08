@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
+import '../data/store.dart';
 import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -18,12 +18,19 @@ class NeedyScreen extends StatefulWidget {
 class _NeedyScreenState extends State<NeedyScreen> {
   Category? _cat;
   String _query = '';
+  bool _closed = false;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Store.fundraisers,
+    builder: (context, all, _) => _build(context, all),
+  );
+
+  Widget _build(BuildContext context, List<Fundraiser> all) {
     final l = AppLocalizations.of(context)!;
     final q = _query.trim().toLowerCase();
-    final list = MockData.fundraisers
+    final list = all
+        .where((f) => f.isClosed == _closed)
         .where((f) => _cat == null || f.category == _cat)
         .where(
           (f) =>
@@ -58,6 +65,24 @@ class _NeedyScreenState extends State<NeedyScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(l.activeTab)),
+              ButtonSegment(value: true, label: Text(l.closedTab)),
+            ],
+            selected: {_closed},
+            showSelectedIcon: false,
+            onSelectionChanged: (s) => setState(() => _closed = s.first),
+          ),
+          if (_closed)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l.closedNote,
+                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
+            ),
+          const SizedBox(height: 12),
           TextField(
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
@@ -113,9 +138,9 @@ class _NeedyScreenState extends State<NeedyScreen> {
               child: FundCard(
                 f,
                 showCity: true,
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => NeedyDetailScreen(f))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => NeedyDetailScreen(f.id)),
+                ),
               ),
             ),
           OutlinedButton.icon(
