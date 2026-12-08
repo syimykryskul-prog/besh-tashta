@@ -1,17 +1,71 @@
-# besh_tashta
+# Беш Ташта
 
-A new Flutter project.
+Мобильное приложение благотворительного фонда «Беш Ташта» (Android + iOS, языки: кыргызский и русский).
 
-## Getting Started
+Сейчас это **кликабельный прототип**: все экраны и сценарии работают на тестовых данных, сервера ещё нет.
 
-This project is a starting point for a Flutter application.
+- Спецификация: https://claude.ai/artifact/3XBX5ePFmG4KximyVVynqR
+- Макеты: https://claude.ai/artifact/NZS2szFN8Tfhn3ojHagTkM
+- Веб-версия прототипа: https://claude.ai/artifact/MumzsRGv7PPHdXzMpjLjhY
 
-A few resources to get you started if this is your first Flutter project:
+## Запуск
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Нужен Flutter 3.47 или новее.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter pub get
+flutter run
+flutter test
+```
+
+Тексты лежат в `lib/l10n/app_ru.arb` и `app_ky.arb`. После правки запустите `flutter gen-l10n`.
+
+## Структура
+
+- `lib/main.dart`: запуск, нижнее меню из 5 вкладок.
+- `lib/theme.dart`: цвета и шрифт (Manrope; буква «ң» берётся из `KyrgyzExtra.ttf`, потому что в Manrope её нет).
+- `lib/data/`:
+  - `models.dart`: модели и правила статусов;
+  - `mock_data.dart`: тестовые данные;
+  - `store.dart`, `session.dart`: состояние приложения через `ValueNotifier`;
+  - `ai_thanks.dart`: шаблоны благодарностей.
+- `lib/screens/`: экраны:
+  - вход и профиль;
+  - заявка нуждающегося;
+  - главная;
+  - нуждающиеся (активные и закрытые сборы);
+  - рейтинг;
+  - новости и уведомления;
+  - партнёры;
+  - кабинет;
+  - кабинет администратора.
+- `lib/widgets/common.dart`: общие виджеты.
+
+## Что уже сделано в прототипе
+
+- Вход по номеру телефона (код любой), профиль с фото, полом, «о себе» и ролями (благотворитель, волонтёр, нуждающийся).
+- Заявка нуждающегося с фото, видео и документами.
+- Статусы:
+  - благотворители: Красавчик / Красавица, Сейтек (от 50 000 сом), Семетей (от 200 000), Манас (от 1 000 000);
+  - волонтёры: Красавчик / Красавица, Сейтек (от 10 проектов), Семетей (от 50), Манас (от 200).
+- Рейтинг за месяц и за всё время, в разрезах: общий, мужчины, женщины, компании.
+- Сборы: активные и закрытые; собранный сбор закрывается автоматически.
+- Оплата ELQR (заглушка), благодарность от «ИИ», баллы: 100 сом = 1 лепёшка (кырг. «нан»).
+- Раздел «Партнёры»: обмен лепёшек на скидки.
+- Уведомления о новых сборах и новостях.
+- Кабинет администратора:
+  - дашборд и проверка заявок;
+  - открытие сборов и новостей;
+  - доступ сотрудников: владелец, «изменение», «только просмотр».
+
+## Что нужно сделать для запуска
+
+1. Бэкенд, предложен Supabase:
+   - вход по SMS;
+   - база данных;
+   - хранение фото и видео;
+   - права доступа.
+2. Оплата ELQR через Элдик Банк (API банка). На iOS оплату открывать в браузере, по правилам App Store.
+3. Push-уведомления (FCM).
+4. Настоящий ИИ для благодарностей: вызывать с сервера (Edge Function), ключ хранить только на сервере.
+5. Публикация в Google Play и App Store.
