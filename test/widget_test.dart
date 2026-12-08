@@ -44,7 +44,7 @@ void main() {
     await tester.tap(find.text('Кыргызча'));
     await tester.pumpAndSettle();
     expect(find.text('Башкы'), findsOneWidget);
-    expect(find.text('Жаңылыктар'), findsOneWidget);
+    expect(find.text('Кабарлар'), findsOneWidget);
   });
 
   testWidgets('Карточка сбора: оплата через ELQR и «Рахмат»', (tester) async {

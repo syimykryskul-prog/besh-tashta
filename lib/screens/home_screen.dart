@@ -58,13 +58,13 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Row(children: [
                   Expanded(
-                    child: FilledButton.icon(
+                    child: FilledButton(
                       style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary),
+                          foregroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(horizontal: 8)),
                       onPressed: () => _open(context, 0),
-                      icon: const Icon(Icons.favorite, size: 18),
-                      label: Text(l.helpFund),
+                      child: Text(l.helpFund, textAlign: TextAlign.center),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -72,9 +72,10 @@ class HomeScreen extends StatelessWidget {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                           side: const BorderSide(color: Color(0x99FFFFFF), width: 1.5)),
                       onPressed: () => AppShell.goTo(context, 1),
-                      child: Text(l.whomToHelp),
+                      child: Text(l.whomToHelp, textAlign: TextAlign.center),
                     ),
                   ),
                 ]),
@@ -96,18 +97,22 @@ class HomeScreen extends StatelessWidget {
             ]),
           ),
           SectionHeader(l.urgentFundraisers, onAll: () => AppShell.goTo(context, 1)),
-          SizedBox(
-            height: 340,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: urgent.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => SizedBox(
-                width: 230,
-                child: FundCard(urgent[i],
-                    onTap: () => _open(context, MockData.fundraisers.indexOf(urgent[i]))),
-              ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final f in urgent)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: SizedBox(
+                      width: 230,
+                      child: FundCard(f,
+                          onTap: () => _open(context, MockData.fundraisers.indexOf(f))),
+                    ),
+                  ),
+              ],
             ),
           ),
           SectionHeader(l.topDonorsMonth, onAll: () => AppShell.goTo(context, 2)),

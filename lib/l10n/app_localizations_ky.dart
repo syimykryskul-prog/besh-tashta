@@ -28,7 +28,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get navRating => 'Рейтинг';
 
   @override
-  String get navNews => 'Жаңылыктар';
+  String get navNews => 'Кабарлар';
 
   @override
   String get navCabinet => 'Кабинет';

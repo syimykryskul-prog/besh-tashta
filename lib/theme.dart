@@ -46,7 +46,11 @@ ThemeData buildTheme() {
         backgroundColor: AppColors.primary,
         minimumSize: const Size(48, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        textStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['KyrgyzExtra'],
+            fontWeight: FontWeight.w700,
+            fontSize: 16),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -55,7 +59,11 @@ ThemeData buildTheme() {
         minimumSize: const Size(48, 52),
         side: const BorderSide(color: AppColors.line, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        textStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['KyrgyzExtra'],
+            fontWeight: FontWeight.w700,
+            fontSize: 16),
       ),
     ),
     cardTheme: CardThemeData(
