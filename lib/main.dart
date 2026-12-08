@@ -2,79 +2,102 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/app_localizations.dart';
+import 'screens/cabinet_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/needy_screen.dart';
+import 'screens/news_screen.dart';
+import 'screens/rating_screen.dart';
+import 'theme.dart';
 
 /// Основной цвет приложения «Беш Ташта».
-const Color kPrimaryColor = Color(0xFF1F6FB2);
+const Color kPrimaryColor = AppColors.primary;
+
+/// Текущий язык приложения. null — язык телефона.
+final ValueNotifier<Locale?> appLocale = ValueNotifier(const Locale('ru'));
 
 void main() {
   runApp(const BeshTashtaApp());
 }
 
-class BeshTashtaApp extends StatefulWidget {
+class BeshTashtaApp extends StatelessWidget {
   const BeshTashtaApp({super.key});
 
   @override
-  State<BeshTashtaApp> createState() => _BeshTashtaAppState();
-}
-
-class _BeshTashtaAppState extends State<BeshTashtaApp> {
-  /// null — язык берётся из настроек телефона.
-  Locale? _locale;
-
-  void _setLocale(Locale locale) => setState(() => _locale = locale);
-
-  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      debugShowCheckedModeBanner: false,
-      locale: _locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: kPrimaryColor),
-        useMaterial3: true,
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) => MaterialApp(
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+        debugShowCheckedModeBanner: false,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: buildTheme(),
+        home: const AppShell(),
       ),
-      home: HomePage(onLocaleChanged: _setLocale),
     );
   }
 }
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.onLocaleChanged});
+/// Нижнее меню с пятью разделами.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
 
-  final ValueChanged<Locale> onLocaleChanged;
+  /// Переключить вкладку из любого экрана.
+  static void goTo(BuildContext context, int index) =>
+      context.findAncestorStateOfType<_AppShellState>()?.select(index);
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _index = 0;
+
+  void select(int i) => setState(() => _index = i);
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l = AppLocalizations.of(context)!;
+    const pages = [
+      HomeScreen(),
+      NeedyScreen(),
+      RatingScreen(),
+      NewsScreen(),
+      CabinetScreen(),
+    ];
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: kPrimaryColor,
-        foregroundColor: Colors.white,
-        title: Text(l10n.appTitle),
-        actions: [
-          PopupMenuButton<Locale>(
-            icon: const Icon(Icons.language),
-            tooltip: l10n.language,
-            onSelected: onLocaleChanged,
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: Locale('ky'), child: Text('Кыргызча')),
-              PopupMenuItem(value: Locale('ru'), child: Text('Русский')),
-            ],
-          ),
+      body: IndexedStack(index: _index, children: pages),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: select,
+        destinations: [
+          NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: l.navHome),
+          NavigationDestination(
+              icon: const Icon(Icons.volunteer_activism_outlined),
+              selectedIcon: const Icon(Icons.volunteer_activism),
+              label: l.navNeedy),
+          NavigationDestination(
+              icon: const Icon(Icons.emoji_events_outlined),
+              selectedIcon: const Icon(Icons.emoji_events),
+              label: l.navRating),
+          NavigationDestination(
+              icon: const Icon(Icons.newspaper_outlined),
+              selectedIcon: const Icon(Icons.newspaper),
+              label: l.navNews),
+          NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l.navCabinet),
         ],
-      ),
-      body: Center(
-        child: Text(
-          l10n.welcome,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
       ),
     );
   }

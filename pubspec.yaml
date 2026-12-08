@@ -37,7 +37,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -60,6 +59,24 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    # Manrope (OFL, assets/fonts/OFL.txt) — шрифт из макетов.
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-400.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-700.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-800.ttf
+          weight: 800
+    # В Manrope нет кыргызской буквы «ң»: берём её из Noto Sans (OFL).
+    - family: KyrgyzExtra
+      fonts:
+        - asset: assets/fonts/KyrgyzExtra.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

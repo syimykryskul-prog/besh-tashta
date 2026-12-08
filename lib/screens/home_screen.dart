@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+
+import '../data/mock_data.dart';
+import '../l10n/app_localizations.dart';
+import '../main.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import 'needy_detail_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  void _open(BuildContext context, int i) => Navigator.of(context).push(
+      MaterialPageRoute(
+          builder: (_) => NeedyDetailScreen(MockData.fundraisers[i])));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final urgent = MockData.fundraisers.where((f) => f.urgent).toList();
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+            child: Row(children: [
+              const Logo(),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(l.appTitle,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              ),
+              IconButton(
+                tooltip: l.navNews,
+                onPressed: () => AppShell.goTo(context, 3),
+                icon: const Icon(Icons.notifications_none),
+              ),
+            ]),
+          ),
+          // Приветствие и две главные кнопки.
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.heroTitle,
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(l.heroSubtitle,
+                    style: const TextStyle(color: Color(0xFFDCE9F5), fontSize: 14)),
+                const SizedBox(height: 16),
+                Row(children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.primary),
+                      onPressed: () => _open(context, 0),
+                      icon: const Icon(Icons.favorite, size: 18),
+                      label: Text(l.helpFund),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0x99FFFFFF), width: 1.5)),
+                      onPressed: () => AppShell.goTo(context, 1),
+                      child: Text(l.whomToHelp),
+                    ),
+                  ),
+                ]),
+              ],
+            ),
+          ),
+          // Публичные счётчики.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(children: [
+              _Counter(fmt(MockData.donorsCount), l.statDonors,
+                  () => AppShell.goTo(context, 2)),
+              const SizedBox(width: 8),
+              _Counter(fmt(MockData.volunteersCount), l.statVolunteers,
+                  () => AppShell.goTo(context, 2)),
+              const SizedBox(width: 8),
+              _Counter(fmt(MockData.needyCount), l.statNeedy,
+                  () => AppShell.goTo(context, 1)),
+            ]),
+          ),
+          SectionHeader(l.urgentFundraisers, onAll: () => AppShell.goTo(context, 1)),
+          SizedBox(
+            height: 340,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: urgent.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => SizedBox(
+                width: 230,
+                child: FundCard(urgent[i],
+                    onTap: () => _open(context, MockData.fundraisers.indexOf(urgent[i]))),
+              ),
+            ),
+          ),
+          SectionHeader(l.topDonorsMonth, onAll: () => AppShell.goTo(context, 2)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              child: Column(children: [
+                for (var i = 0; i < 3; i++)
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: i == 0 ? AppColors.primary : AppColors.tint,
+                      foregroundColor: i == 0 ? Colors.white : AppColors.primary,
+                      child: Text('${i + 1}',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                    title: Text(MockData.donorsMonth[i].name,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Align(
+                        alignment: Alignment.centerLeft,
+                        child: StatusChip(MockData.donorsMonth[i].status)),
+                    trailing: Text(l.som(fmt(MockData.donorsMonth[i].value)),
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+              ]),
+            ),
+          ),
+          SectionHeader(l.fundNews, onAll: () => AppShell.goTo(context, 3)),
+          for (final n in MockData.news.take(2))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Card(
+                child: ListTile(
+                  onTap: () => AppShell.goTo(context, 3),
+                  leading: const Icon(Icons.campaign_outlined, color: AppColors.primary),
+                  title: Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(MaterialLocalizations.of(context).formatMediumDate(n.date)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Counter extends StatelessWidget {
+  const _Counter(this.value, this.label, this.onTap);
+  final String value;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+            child: Column(children: [
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primary)),
+              Text(label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

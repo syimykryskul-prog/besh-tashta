@@ -1,15 +1,208 @@
 {
   "@@locale": "ru",
   "appTitle": "Беш Ташта",
-  "@appTitle": {
-    "description": "Название приложения"
-  },
   "welcome": "Добро пожаловать!",
-  "@welcome": {
-    "description": "Приветствие на главном экране"
-  },
   "language": "Язык",
-  "@language": {
-    "description": "Подпись переключателя языка"
-  }
+  "navHome": "Главная",
+  "navNeedy": "Нуждаются",
+  "navRating": "Рейтинг",
+  "navNews": "Новости",
+  "navCabinet": "Кабинет",
+  "heroTitle": "Салам! Бирге жардам берели",
+  "heroSubtitle": "Помогите тем, кому сейчас трудно",
+  "helpFund": "Помочь фонду",
+  "whomToHelp": "Кому помочь",
+  "statDonors": "жертвователей",
+  "statVolunteers": "волонтёров",
+  "statNeedy": "нуждающихся",
+  "urgentFundraisers": "Срочные сборы",
+  "all": "Все",
+  "topDonorsMonth": "Топ жертвователей месяца",
+  "fundNews": "Новости фонда",
+  "urgent": "Срочно",
+  "collected": "собрано",
+  "ofGoal": "из {goal}",
+  "@ofGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "som": "{amount} сом",
+  "@som": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "needyTitle": "Нуждаются в помощи",
+  "searchHint": "Поиск по имени или городу",
+  "catAll": "Все",
+  "catTreatment": "Лечение",
+  "catHousing": "Жильё",
+  "catFood": "Продукты",
+  "catStudy": "Учёба",
+  "verifiedByAdmin": "Все заявки проверены администратором фонда",
+  "applyForHelp": "Подать заявку на помощь",
+  "nothingFound": "Ничего не найдено",
+  "fundraiser": "Сбор",
+  "verifiedDetails": "Заявка и реквизиты проверены фондом",
+  "helpedPeople": "Помогли {count} человек",
+  "@helpedPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "story": "История",
+  "transferDetails": "Реквизиты для перевода",
+  "fundAccount": "Счёт фонда «Беш Ташта», назначение: {name}",
+  "@fundAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPlaceholder": "[номер счёта фонда]",
+  "donateElqr": "Пожертвовать через ELQR",
+  "iTransferred": "Я перевёл сам — прислать чек",
+  "donationAmount": "Сумма пожертвования",
+  "elqrHint": "Отсканируйте QR в приложении своего банка или нажмите «Оплатить». Сумма сразу попадёт в рейтинг.",
+  "pay": "Оплатить {amount}",
+  "@pay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Закрыть",
+  "sendReceipt": "Прислать чек",
+  "receiptHint": "Администратор проверит чек. После одобрения сумма засчитается в рейтинг.",
+  "amountSom": "Сумма, сом",
+  "attachReceipt": "Прикрепить скриншот чека",
+  "receiptAttached": "Скриншот прикреплён",
+  "sendForReview": "Отправить на проверку",
+  "thanks": "Рахмат! Спасибо!",
+  "thanksHint": "Ваше пожертвование появится в кабинете и в рейтинге.",
+  "myDonations": "Мои пожертвования",
+  "donors": "Жертвователи",
+  "volunteers": "Волонтёры",
+  "thisMonth": "Этот месяц",
+  "allTime": "За всё время",
+  "monthNote": "Рейтинг месяца начинается заново 1-го числа",
+  "allTimeNote": "Общий рейтинг с момента открытия фонда",
+  "projects": "{count} проектов",
+  "@projects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statuses": "Статусы",
+  "statusesVisible": "Статусы видны всем пользователям",
+  "afterRegistration": "после регистрации",
+  "moreThanSom": "более {amount} сом",
+  "@moreThanSom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moreThanProjects": "более {count} проектов",
+  "@moreThanProjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "youInRating": "Вы в рейтинге месяца",
+  "statusKrasavchik": "Красавчик",
+  "statusSeitek": "Сейтек",
+  "statusSemetei": "Семетей",
+  "statusManas": "Манас",
+  "donorAndVolunteer": "жертвователь и волонтёр",
+  "sinceDate": "с ноября 2026",
+  "somDonated": "сом пожертвовано",
+  "projectsAsVolunteer": "проекта волонтёром",
+  "placeInRating": "место в рейтинге",
+  "untilStatus": "До статуса",
+  "donorLeft": "Жертвователь: ещё {amount} сом",
+  "@donorLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "volunteerLeft": "Волонтёр: ещё {count} проектов",
+  "@volunteerLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myRoles": "Мои роли",
+  "roleDonor": "Жертвователь",
+  "roleDonorHint": "Помогаю деньгами и вещами",
+  "roleVolunteer": "Волонтёр",
+  "roleVolunteerHint": "Участвую в проектах фонда",
+  "roleNeedy": "Нуждающийся",
+  "roleNeedyHint": "Нужна помощь: заявка проверяется фондом",
+  "stateCounted": "Зачтено",
+  "statePending": "На проверке",
+  "adminCabinet": "Кабинет администратора",
+  "adminOnly": "Виден только администраторам",
+  "admin": "Администратор",
+  "dashboard": "Дашборд",
+  "review": "Проверка · {count}",
+  "@review": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectedThisMonth": "Собрано в этом месяце",
+  "vsLastMonth": "+18% к прошлому месяцу",
+  "activeFundraisers": "Активных сборов",
+  "closedFundraisers": "Закрытых сборов",
+  "viaElqr": "Через ELQR",
+  "byReceipts": "26% по чекам",
+  "newMembers": "Новых участников",
+  "awaitingReview": "Ждут проверки",
+  "monthlyChart": "Собрано по месяцам",
+  "reports": "Отчёты по сборам",
+  "open": "Идёт сбор",
+  "closed": "Закрыт",
+  "need": "Нужно",
+  "paidOut": "Передано",
+  "donorsCount": "{count} жертвователей",
+  "@donorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminRule": "Ничего не публикуется и не засчитывается без вашего одобрения. Реквизиты нуждающийся может прикрепить только после вашего разрешения.",
+  "tabRequests": "Заявки",
+  "tabDetails": "Реквизиты",
+  "tabReceipts": "Чеки",
+  "tabVolunteers": "Волонтёры",
+  "approve": "Одобрить",
+  "reject": "Отклонить",
+  "approved": "Готово: одобрено",
+  "rejected": "Отклонено, автор получит причину",
+  "writeNews": "Написать новость",
+  "photoPlaceholder": "Фото",
+  "prototypeNote": "Прототип: данные примерные"
 }
