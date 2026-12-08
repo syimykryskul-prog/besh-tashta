@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -265,6 +266,55 @@ class Logo extends StatelessWidget {
       Image.asset('assets/images/logo.png', height: size, width: size * 1.2);
 }
 
+/// Значок баллов «Беш Ташта» — круглая лепёшка (нан).
+class NanIcon extends StatelessWidget {
+  const NanIcon({super.key, this.size = 24});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _NanPainter());
+}
+
+class _NanPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    // Румяный край.
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: const [Color(0xFFE9A94F), Color(0xFFB8692A)],
+          stops: const [0.55, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    // Середина светлее.
+    canvas.drawCircle(c, r * 0.6, Paint()..color = const Color(0xFFF3CF8E));
+    // Узор-штамп (точки по кругу и в центре).
+    final dot = Paint()..color = const Color(0xFFB8692A);
+    final d = r * 0.075;
+    canvas.drawCircle(c, d, dot);
+    for (var ring = 1; ring <= 2; ring++) {
+      final rr = r * 0.22 * ring;
+      final n = ring * 6;
+      for (var i = 0; i < n; i++) {
+        final a = 2 * math.pi * i / n;
+        canvas.drawCircle(
+          c + Offset(math.cos(a) * rr, math.sin(a) * rr),
+          d,
+          dot,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 /// Фото пользователя или инициалы.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
@@ -315,14 +365,7 @@ class BeshTashtaBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.all(3),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-          child: Logo(size: large ? 28 : 18),
-        ),
+        NanIcon(size: large ? 32 : 20),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

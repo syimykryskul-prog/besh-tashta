@@ -228,7 +228,7 @@ class HomeScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const PartnersScreen()),
                 ),
-                leading: const Logo(size: 34),
+                leading: const NanIcon(size: 34),
                 title: Text(
                   l.partners,
                   style: const TextStyle(fontWeight: FontWeight.w800),

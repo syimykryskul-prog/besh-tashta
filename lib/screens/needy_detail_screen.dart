@@ -268,7 +268,7 @@ class NeedyDetailScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Logo(size: 22),
+                  const NanIcon(size: 24),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
