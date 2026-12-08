@@ -820,6 +820,390 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Прототип: данные примерные'**
   String get prototypeNote;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бирге жардам берели'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с жертвователями и волонтёрами.'**
+  String get welcomeText;
+
+  /// No description provided for @signInPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по номеру телефона'**
+  String get signInPhone;
+
+  /// No description provided for @browseAsGuest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть без входа'**
+  String get browseAsGuest;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш номер телефона'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы отправим SMS с кодом подтверждения'**
+  String get phoneHint;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get phoneLabel;
+
+  /// No description provided for @getCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код'**
+  String get getCode;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код из SMS'**
+  String get codeTitle;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код отправлен на {phone}'**
+  String codeSent(String phone);
+
+  /// No description provided for @codeDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'В прототипе подойдёт любой код из 4 цифр'**
+  String get codeDemo;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get confirm;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код ещё раз'**
+  String get resendCode;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расскажите о себе'**
+  String get profileTitle;
+
+  /// No description provided for @fullName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя и фамилия'**
+  String get fullName;
+
+  /// No description provided for @city.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город или село'**
+  String get city;
+
+  /// No description provided for @whoAreYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем вы хотите быть в фонде? Можно выбрать несколько'**
+  String get whoAreYou;
+
+  /// No description provided for @showNameInRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать моё имя в рейтинге (иначе «Аноним»)'**
+  String get showNameInRating;
+
+  /// No description provided for @agreeRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я согласен с правилами фонда и обработкой данных'**
+  String get agreeRules;
+
+  /// No description provided for @finish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get finish;
+
+  /// No description provided for @next.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get next;
+
+  /// No description provided for @applicationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка на помощь'**
+  String get applicationTitle;
+
+  /// No description provided for @applicationIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Администратор проверит заявку и документы. Только после одобрения она появится в приложении.'**
+  String get applicationIntro;
+
+  /// No description provided for @forWhom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому нужна помощь'**
+  String get forWhom;
+
+  /// No description provided for @forMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне'**
+  String get forMe;
+
+  /// No description provided for @forRelative.
+  ///
+  /// In ru, this message translates to:
+  /// **'Родственнику или знакомому'**
+  String get forRelative;
+
+  /// No description provided for @needyName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя нуждающегося'**
+  String get needyName;
+
+  /// No description provided for @age.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возраст'**
+  String get age;
+
+  /// No description provided for @category.
+  ///
+  /// In ru, this message translates to:
+  /// **'На что нужна помощь'**
+  String get category;
+
+  /// No description provided for @amountNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужная сумма, сом'**
+  String get amountNeeded;
+
+  /// No description provided for @storyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'История: что случилось и как помогут деньги'**
+  String get storyLabel;
+
+  /// No description provided for @storyMin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не меньше 100 знаков: {count}/100'**
+  String storyMin(int count);
+
+  /// No description provided for @evidence.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доказательства'**
+  String get evidence;
+
+  /// No description provided for @evidenceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без фото, видео и документов заявку не примут. Лица детей в приложении будут размыты по вашему желанию.'**
+  String get evidenceHint;
+
+  /// No description provided for @evPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото нуждающегося и ситуации'**
+  String get evPhotos;
+
+  /// No description provided for @evPhotosHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 3 фото: человек, жильё, проблема'**
+  String get evPhotosHint;
+
+  /// No description provided for @evVideo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видеообращение'**
+  String get evVideo;
+
+  /// No description provided for @evVideoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'До 2 минут: кто вы и что случилось'**
+  String get evVideoHint;
+
+  /// No description provided for @evDocs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждающие документы'**
+  String get evDocs;
+
+  /// No description provided for @evDocsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка из больницы, акт о пожаре, счёт за лечение и т.п.'**
+  String get evDocsHint;
+
+  /// No description provided for @evId.
+  ///
+  /// In ru, this message translates to:
+  /// **'Паспорт или свидетельство о рождении'**
+  String get evId;
+
+  /// No description provided for @evIdHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видит только администратор, никому не показывается'**
+  String get evIdHint;
+
+  /// No description provided for @required.
+  ///
+  /// In ru, this message translates to:
+  /// **'обязательно'**
+  String get required;
+
+  /// No description provided for @add.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get add;
+
+  /// No description provided for @addedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено: {count}'**
+  String addedCount(int count);
+
+  /// No description provided for @demoFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'В прототипе файлы имитируются'**
+  String get demoFiles;
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить заявку'**
+  String get submitApplication;
+
+  /// No description provided for @fillRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните обязательные пункты'**
+  String get fillRequired;
+
+  /// No description provided for @applicationSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отправлена'**
+  String get applicationSent;
+
+  /// No description provided for @applicationSentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно проверка занимает 1–3 дня. Мы напишем вам в приложении. Администратор может попросить дополнительные фото или документы.'**
+  String get applicationSentHint;
+
+  /// No description provided for @stepSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отправлена'**
+  String get stepSent;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка администратором'**
+  String get stepReview;
+
+  /// No description provided for @stepApproved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка одобрена и опубликована'**
+  String get stepApproved;
+
+  /// No description provided for @stepDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешение прикрепить реквизиты'**
+  String get stepDetails;
+
+  /// No description provided for @toHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главную'**
+  String get toHome;
+
+  /// No description provided for @myApplication.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя заявка'**
+  String get myApplication;
+
+  /// No description provided for @attachments.
+  ///
+  /// In ru, this message translates to:
+  /// **'{photos} фото · {videos} видео · {docs} док.'**
+  String attachments(int photos, int videos, int docs);
+
+  /// No description provided for @viewEvidence.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть доказательства'**
+  String get viewEvidence;
+
+  /// No description provided for @requestMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запросить ещё'**
+  String get requestMore;
+
+  /// No description provided for @requestedMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрошены доп. материалы'**
+  String get requestedMore;
+
+  /// No description provided for @requestMoreHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно добавить?'**
+  String get requestMoreHint;
+
+  /// No description provided for @send.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get send;
+
+  /// No description provided for @logout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get logout;
+
+  /// No description provided for @signInToApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы подать заявку, войдите по номеру телефона'**
+  String get signInToApply;
 }
 
 class _AppLocalizationsDelegate

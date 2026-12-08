@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:besh_tashta/data/models.dart';
+import 'package:besh_tashta/data/session.dart';
 import 'package:besh_tashta/main.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
@@ -9,7 +10,8 @@ Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   appLocale.value = const Locale('ru');
-  await tester.pumpWidget(const BeshTashtaApp());
+  Session.reset();
+  await tester.pumpWidget(const BeshTashtaApp(skipWelcome: true));
   await tester.pumpAndSettle();
 }
 
@@ -35,12 +37,17 @@ void main() {
     expect(find.text('жертвователей'), findsOneWidget);
   });
 
-  testWidgets('Переход по вкладкам и смена языка на кыргызский', (tester) async {
+  testWidgets('Переход по вкладкам и смена языка на кыргызский', (
+    tester,
+  ) async {
     await _pumpApp(tester);
     await tester.tap(find.text('Кабинет').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Кыргызча'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Кыргызча'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Кыргызча'));
     await tester.pumpAndSettle();
     expect(find.text('Башкы'), findsOneWidget);
@@ -53,8 +60,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Айбек, 7 лет').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Пожертвовать через ELQR'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Пожертвовать через ELQR'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Пожертвовать через ELQR'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Оплатить 1 000 сом'));
@@ -66,8 +76,11 @@ void main() {
     await _pumpApp(tester);
     await tester.tap(find.text('Кабинет').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Кабинет администратора'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Кабинет администратора'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Кабинет администратора'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Проверка · 9'));
@@ -77,16 +90,99 @@ void main() {
     expect(find.text('Готово: одобрено'), findsOneWidget);
     expect(find.text('Проверка · 8'), findsOneWidget);
   });
+
+  testWidgets(
+    'Регистрация нуждающегося → заявка с доказательствами → админ видит',
+    (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      appLocale.value = const Locale('ru');
+      Session.reset();
+      await tester.pumpWidget(const BeshTashtaApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Войти по номеру телефона'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('phone')), '700123456');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Получить код'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('code')), '1234');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Подтвердить'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('name')), 'Айгуль Т.');
+      await tester.ensureVisible(find.text('Нуждающийся'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Нуждающийся'));
+      await tester.ensureVisible(find.byKey(const Key('agree')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('agree')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Далее'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Далее'));
+      await tester.pumpAndSettle();
+      expect(find.text('Заявка на помощь'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('appCity')), 'Талас');
+      await tester.enterText(find.byKey(const Key('appAmount')), '150000');
+      await tester.enterText(find.byKey(const Key('appStory')), 'А' * 120);
+      await tester.pumpAndSettle();
+      final list = find.descendant(
+        of: find.byKey(const Key('appList')),
+        matching: find.byType(Scrollable),
+      ).first;
+      for (final k in ['photos', 'photos', 'photos', 'video', 'docs', 'id']) {
+        final f = find.byKey(Key('add_$k'));
+        await tester.scrollUntilVisible(f, 150, scrollable: list);
+        await tester.pumpAndSettle();
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+      await tester.scrollUntilVisible(
+        find.text('Отправить заявку'),
+        150,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Отправить заявку'));
+      await tester.pumpAndSettle();
+      expect(find.text('Заявка отправлена'), findsWidgets);
+      expect(Session.application.value?.photos, 3);
+
+      // Админ видит новую заявку первой.
+      await tester.tap(find.text('На главную'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Кабинет').last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Кабинет администратора'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('Кабинет администратора'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Проверка · 10'));
+      await tester.pumpAndSettle();
+      expect(find.text('Айгуль Т.'), findsOneWidget);
+      expect(find.text('3 фото · 1 видео · 2 док.'), findsOneWidget);
+    },
+  );
 }
 
 void _smoke(String lang) {
-  testWidgets('Все экраны открываются без ошибок ($lang, узкий экран)',
-      (tester) async {
+  testWidgets('Все экраны открываются без ошибок ($lang, узкий экран)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2220); // 360×740
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     appLocale.value = Locale(lang);
-    await tester.pumpWidget(const BeshTashtaApp());
+    Session.reset();
+    await tester.pumpWidget(const BeshTashtaApp(skipWelcome: true));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'home');
     for (var i = 0; i < 5; i++) {
@@ -98,8 +194,10 @@ void _smoke(String lang) {
     }
     // Админ (листаем вниз до кнопки).
     await tester.scrollUntilVisible(
-        find.byIcon(Icons.admin_panel_settings), 300,
-        scrollable: find.byType(Scrollable).last);
+      find.byIcon(Icons.admin_panel_settings),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byIcon(Icons.admin_panel_settings));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
@@ -107,4 +205,3 @@ void _smoke(String lang) {
     expect(tester.takeException(), isNull);
   });
 }
-

@@ -399,4 +399,210 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prototypeNote => 'Прототип: данные примерные';
+
+  @override
+  String get welcomeTitle => 'Бирге жардам берели';
+
+  @override
+  String get welcomeText =>
+      'Фонд «Беш Ташта» соединяет тех, кому нужна помощь, с жертвователями и волонтёрами.';
+
+  @override
+  String get signInPhone => 'Войти по номеру телефона';
+
+  @override
+  String get browseAsGuest => 'Смотреть без входа';
+
+  @override
+  String get phoneTitle => 'Ваш номер телефона';
+
+  @override
+  String get phoneHint => 'Мы отправим SMS с кодом подтверждения';
+
+  @override
+  String get phoneLabel => 'Номер телефона';
+
+  @override
+  String get getCode => 'Получить код';
+
+  @override
+  String get codeTitle => 'Код из SMS';
+
+  @override
+  String codeSent(String phone) {
+    return 'Код отправлен на $phone';
+  }
+
+  @override
+  String get codeDemo => 'В прототипе подойдёт любой код из 4 цифр';
+
+  @override
+  String get confirm => 'Подтвердить';
+
+  @override
+  String get resendCode => 'Отправить код ещё раз';
+
+  @override
+  String get profileTitle => 'Расскажите о себе';
+
+  @override
+  String get fullName => 'Имя и фамилия';
+
+  @override
+  String get city => 'Город или село';
+
+  @override
+  String get whoAreYou => 'Кем вы хотите быть в фонде? Можно выбрать несколько';
+
+  @override
+  String get showNameInRating =>
+      'Показывать моё имя в рейтинге (иначе «Аноним»)';
+
+  @override
+  String get agreeRules => 'Я согласен с правилами фонда и обработкой данных';
+
+  @override
+  String get finish => 'Готово';
+
+  @override
+  String get next => 'Далее';
+
+  @override
+  String get applicationTitle => 'Заявка на помощь';
+
+  @override
+  String get applicationIntro =>
+      'Администратор проверит заявку и документы. Только после одобрения она появится в приложении.';
+
+  @override
+  String get forWhom => 'Кому нужна помощь';
+
+  @override
+  String get forMe => 'Мне';
+
+  @override
+  String get forRelative => 'Родственнику или знакомому';
+
+  @override
+  String get needyName => 'Имя нуждающегося';
+
+  @override
+  String get age => 'Возраст';
+
+  @override
+  String get category => 'На что нужна помощь';
+
+  @override
+  String get amountNeeded => 'Нужная сумма, сом';
+
+  @override
+  String get storyLabel => 'История: что случилось и как помогут деньги';
+
+  @override
+  String storyMin(int count) {
+    return 'Не меньше 100 знаков: $count/100';
+  }
+
+  @override
+  String get evidence => 'Доказательства';
+
+  @override
+  String get evidenceHint =>
+      'Без фото, видео и документов заявку не примут. Лица детей в приложении будут размыты по вашему желанию.';
+
+  @override
+  String get evPhotos => 'Фото нуждающегося и ситуации';
+
+  @override
+  String get evPhotosHint => 'Минимум 3 фото: человек, жильё, проблема';
+
+  @override
+  String get evVideo => 'Видеообращение';
+
+  @override
+  String get evVideoHint => 'До 2 минут: кто вы и что случилось';
+
+  @override
+  String get evDocs => 'Подтверждающие документы';
+
+  @override
+  String get evDocsHint =>
+      'Справка из больницы, акт о пожаре, счёт за лечение и т.п.';
+
+  @override
+  String get evId => 'Паспорт или свидетельство о рождении';
+
+  @override
+  String get evIdHint => 'Видит только администратор, никому не показывается';
+
+  @override
+  String get required => 'обязательно';
+
+  @override
+  String get add => 'Добавить';
+
+  @override
+  String addedCount(int count) {
+    return 'Добавлено: $count';
+  }
+
+  @override
+  String get demoFiles => 'В прототипе файлы имитируются';
+
+  @override
+  String get submitApplication => 'Отправить заявку';
+
+  @override
+  String get fillRequired => 'Заполните обязательные пункты';
+
+  @override
+  String get applicationSent => 'Заявка отправлена';
+
+  @override
+  String get applicationSentHint =>
+      'Обычно проверка занимает 1–3 дня. Мы напишем вам в приложении. Администратор может попросить дополнительные фото или документы.';
+
+  @override
+  String get stepSent => 'Заявка отправлена';
+
+  @override
+  String get stepReview => 'Проверка администратором';
+
+  @override
+  String get stepApproved => 'Заявка одобрена и опубликована';
+
+  @override
+  String get stepDetails => 'Разрешение прикрепить реквизиты';
+
+  @override
+  String get toHome => 'На главную';
+
+  @override
+  String get myApplication => 'Моя заявка';
+
+  @override
+  String attachments(int photos, int videos, int docs) {
+    return '$photos фото · $videos видео · $docs док.';
+  }
+
+  @override
+  String get viewEvidence => 'Смотреть доказательства';
+
+  @override
+  String get requestMore => 'Запросить ещё';
+
+  @override
+  String get requestedMore => 'Запрошены доп. материалы';
+
+  @override
+  String get requestMoreHint => 'Что нужно добавить?';
+
+  @override
+  String get send => 'Отправить';
+
+  @override
+  String get logout => 'Выйти';
+
+  @override
+  String get signInToApply => 'Чтобы подать заявку, войдите по номеру телефона';
 }

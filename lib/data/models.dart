@@ -76,17 +76,39 @@ class Donation {
 enum ReviewKind { request, details, receipt, volunteer }
 
 class ReviewItem {
-  const ReviewItem(this.id, this.kind, this.title, this.sub, this.note);
+  const ReviewItem(
+    this.id,
+    this.kind,
+    this.title,
+    this.sub,
+    this.note, {
+    this.photos = 0,
+    this.videos = 0,
+    this.docs = 0,
+  });
   final String id;
   final ReviewKind kind;
   final String title;
   final String sub;
   final String note;
+
+  /// Вложения заявки: фото, видеообращения, документы.
+  final int photos;
+  final int videos;
+  final int docs;
+
+  bool get hasEvidence => photos + videos + docs > 0;
 }
 
 class FundReport {
   const FundReport(
-      this.name, this.open, this.goal, this.collected, this.paidOut, this.donors);
+    this.name,
+    this.open,
+    this.goal,
+    this.collected,
+    this.paidOut,
+    this.donors,
+  );
   final String name;
   final bool open;
   final int goal;

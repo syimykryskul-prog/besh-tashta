@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'data/session.dart';
 import 'l10n/app_localizations.dart';
+import 'screens/auth_screen.dart';
 import 'screens/cabinet_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/needy_screen.dart';
@@ -20,7 +22,10 @@ void main() {
 }
 
 class BeshTashtaApp extends StatelessWidget {
-  const BeshTashtaApp({super.key});
+  const BeshTashtaApp({super.key, this.skipWelcome = false});
+
+  /// Для тестов: сразу открыть приложение без экрана входа.
+  final bool skipWelcome;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,11 @@ class BeshTashtaApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: buildTheme(),
-        home: const AppShell(),
+        home: ValueListenableBuilder<bool>(
+          valueListenable: Session.started,
+          builder: (context, started, _) =>
+              started || skipWelcome ? const AppShell() : const WelcomeScreen(),
+        ),
       ),
     );
   }
@@ -78,25 +87,30 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: select,
         destinations: [
           NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l.navHome),
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l.navHome,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.volunteer_activism_outlined),
-              selectedIcon: const Icon(Icons.volunteer_activism),
-              label: l.navNeedy),
+            icon: const Icon(Icons.volunteer_activism_outlined),
+            selectedIcon: const Icon(Icons.volunteer_activism),
+            label: l.navNeedy,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.emoji_events_outlined),
-              selectedIcon: const Icon(Icons.emoji_events),
-              label: l.navRating),
+            icon: const Icon(Icons.emoji_events_outlined),
+            selectedIcon: const Icon(Icons.emoji_events),
+            label: l.navRating,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.newspaper_outlined),
-              selectedIcon: const Icon(Icons.newspaper),
-              label: l.navNews),
+            icon: const Icon(Icons.newspaper_outlined),
+            selectedIcon: const Icon(Icons.newspaper),
+            label: l.navNews,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
-              label: l.navCabinet),
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: l.navCabinet,
+          ),
         ],
       ),
     );

@@ -14,7 +14,11 @@ class NewsScreen extends StatelessWidget {
     final ml = MaterialLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-          title: Text(l.fundNews, style: const TextStyle(fontWeight: FontWeight.w800))),
+        title: Text(
+          l.fundNews,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         itemCount: MockData.news.length,
@@ -29,11 +33,21 @@ class NewsScreen extends StatelessWidget {
                 children: [
                   const PhotoPlaceholder(height: 160),
                   const SizedBox(height: 10),
-                  Text(ml.formatMediumDate(n.date),
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                  Text(
+                    ml.formatMediumDate(n.date),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(n.title,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(
+                    n.title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text(n.text, style: const TextStyle(height: 1.4)),
                 ],

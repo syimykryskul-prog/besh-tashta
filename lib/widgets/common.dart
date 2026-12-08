@@ -16,18 +16,18 @@ String fmt(int n) {
 }
 
 String statusLabel(AppLocalizations l, Status s) => switch (s) {
-      Status.krasavchik => l.statusKrasavchik,
-      Status.seitek => l.statusSeitek,
-      Status.semetei => l.statusSemetei,
-      Status.manas => l.statusManas,
-    };
+  Status.krasavchik => l.statusKrasavchik,
+  Status.seitek => l.statusSeitek,
+  Status.semetei => l.statusSemetei,
+  Status.manas => l.statusManas,
+};
 
 String categoryLabel(AppLocalizations l, Category c) => switch (c) {
-      Category.treatment => l.catTreatment,
-      Category.housing => l.catHousing,
-      Category.food => l.catFood,
-      Category.study => l.catStudy,
-    };
+  Category.treatment => l.catTreatment,
+  Category.housing => l.catHousing,
+  Category.food => l.catFood,
+  Category.study => l.catStudy,
+};
 
 /// Значок статуса (цвета как в макете рейтинга).
 class StatusChip extends StatelessWidget {
@@ -42,7 +42,11 @@ class StatusChip extends StatelessWidget {
       Status.semetei => (const Color(0xFFEFEDFF), const Color(0xFF4B3BA8)),
       Status.manas => (AppColors.urgentBg, AppColors.urgent),
     };
-    return Pill(statusLabel(AppLocalizations.of(context)!, status), bg: bg, fg: fg);
+    return Pill(
+      statusLabel(AppLocalizations.of(context)!, status),
+      bg: bg,
+      fg: fg,
+    );
   }
 }
 
@@ -56,9 +60,14 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
-      child: Text(text,
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: fg)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: fg),
+      ),
     );
   }
 }
@@ -75,14 +84,19 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
           ),
           if (onAll != null)
             TextButton(
-                onPressed: onAll,
-                child: Text(AppLocalizations.of(context)!.all,
-                    style: const TextStyle(fontWeight: FontWeight.w700))),
+              onPressed: onAll,
+              child: Text(
+                AppLocalizations.of(context)!.all,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
         ],
       ),
     );
@@ -108,8 +122,10 @@ class PhotoPlaceholder extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.image_outlined, color: AppColors.logoBlue),
-          Text(AppLocalizations.of(context)!.photoPlaceholder,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          Text(
+            AppLocalizations.of(context)!.photoPlaceholder,
+            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -139,17 +155,24 @@ class FundProgress extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text.rich(
-          TextSpan(children: [
-            TextSpan(
+          TextSpan(
+            children: [
+              TextSpan(
                 text: l.som(fmt(f.collected)),
                 style: TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: large ? 22 : 14)),
-            TextSpan(text: ' ${l.collected}'),
-          ]),
+                  fontWeight: FontWeight.w800,
+                  fontSize: large ? 22 : 14,
+                ),
+              ),
+              TextSpan(text: ' ${l.collected}'),
+            ],
+          ),
           style: const TextStyle(color: AppColors.ink),
         ),
-        Text(l.ofGoal(l.som(fmt(f.goal))),
-            style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+        Text(
+          l.ofGoal(l.som(fmt(f.goal))),
+          style: const TextStyle(color: AppColors.muted, fontSize: 13),
+        ),
       ],
     );
   }
@@ -157,7 +180,12 @@ class FundProgress extends StatelessWidget {
 
 /// Карточка сбора для списков.
 class FundCard extends StatelessWidget {
-  const FundCard(this.f, {super.key, required this.onTap, this.showCity = false});
+  const FundCard(
+    this.f, {
+    super.key,
+    required this.onTap,
+    this.showCity = false,
+  });
   final Fundraiser f;
   final VoidCallback onTap;
   final bool showCity;
@@ -176,17 +204,36 @@ class FundCard extends StatelessWidget {
             children: [
               const PhotoPlaceholder(height: 96),
               const SizedBox(height: 10),
-              Wrap(spacing: 6, runSpacing: 4, children: [
-                if (f.urgent)
-                  Pill(l.urgent, bg: AppColors.urgentBg, fg: AppColors.urgent),
-                Pill(categoryLabel(l, f.category),
-                    bg: AppColors.tint, fg: AppColors.primary),
-              ]),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  if (f.urgent)
+                    Pill(
+                      l.urgent,
+                      bg: AppColors.urgentBg,
+                      fg: AppColors.urgent,
+                    ),
+                  Pill(
+                    categoryLabel(l, f.category),
+                    bg: AppColors.tint,
+                    fg: AppColors.primary,
+                  ),
+                ],
+              ),
               const SizedBox(height: 6),
-              Text(f.name,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              Text(
+                f.name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
               if (showCity)
-                Text(f.city, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                Text(
+                  f.city,
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
               const SizedBox(height: 8),
               FundProgress(f),
             ],

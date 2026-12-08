@@ -20,21 +20,41 @@ class NeedyDetailScreen extends StatelessWidget {
         children: [
           const PhotoPlaceholder(height: 200, radius: 20),
           const SizedBox(height: 14),
-          Wrap(spacing: 6, runSpacing: 4, children: [
-            if (f.urgent) Pill(l.urgent, bg: AppColors.urgentBg, fg: AppColors.urgent),
-            Pill(categoryLabel(l, f.category), bg: AppColors.tint, fg: AppColors.primary),
-            Pill(f.city, bg: AppColors.line, fg: AppColors.inkSoft),
-          ]),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              if (f.urgent)
+                Pill(l.urgent, bg: AppColors.urgentBg, fg: AppColors.urgent),
+              Pill(
+                categoryLabel(l, f.category),
+                bg: AppColors.tint,
+                fg: AppColors.primary,
+              ),
+              Pill(f.city, bg: AppColors.line, fg: AppColors.inkSoft),
+            ],
+          ),
           const SizedBox(height: 8),
-          Text(f.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          Text(
+            f.name,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 6),
-          Row(children: [
-            const Icon(Icons.verified, size: 18, color: AppColors.success),
-            const SizedBox(width: 6),
-            Expanded(
-                child: Text(l.verifiedDetails,
-                    style: const TextStyle(color: AppColors.success, fontSize: 13))),
-          ]),
+          Row(
+            children: [
+              const Icon(Icons.verified, size: 18, color: AppColors.success),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l.verifiedDetails,
+                  style: const TextStyle(
+                    color: AppColors.success,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -44,14 +64,22 @@ class NeedyDetailScreen extends StatelessWidget {
                 children: [
                   FundProgress(f, large: true),
                   const SizedBox(height: 6),
-                  Text(l.helpedPeople(f.donors),
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                  Text(
+                    l.helpedPeople(f.donors),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 18),
-          Text(l.story, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            l.story,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 6),
           Text(f.story, style: const TextStyle(fontSize: 15, height: 1.45)),
           const SizedBox(height: 18),
@@ -61,14 +89,23 @@ class NeedyDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.transferDetails,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(
+                    l.transferDetails,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 4),
-                  Text(l.fundAccount(f.name),
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                  Text(
+                    l.fundAccount(f.name),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(l.accountPlaceholder,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    l.accountPlaceholder,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
@@ -122,14 +159,19 @@ class NeedyDetailScreen extends StatelessWidget {
           children: [
             const Icon(Icons.favorite, color: AppColors.primary, size: 48),
             const SizedBox(height: 10),
-            Text(l.thanks, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Text(
+              l.thanks,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 6),
             Text(l.thanksHint, textAlign: TextAlign.center),
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                  onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l.close),
+              ),
             ),
           ],
         ),
@@ -158,8 +200,10 @@ class _PaySheetState extends State<_PaySheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.donationAmount,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            l.donationAmount,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -172,8 +216,9 @@ class _PaySheetState extends State<_PaySheet> {
                   showCheckmark: false,
                   selectedColor: AppColors.primary,
                   labelStyle: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: a == _amount ? Colors.white : AppColors.inkSoft),
+                    fontWeight: FontWeight.w700,
+                    color: a == _amount ? Colors.white : AppColors.inkSoft,
+                  ),
                   onSelected: (_) => setState(() => _amount = a),
                 ),
             ],
@@ -187,19 +232,28 @@ class _PaySheetState extends State<_PaySheet> {
                 border: Border.all(color: AppColors.line, width: 2),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.qr_code_2, size: 120, color: AppColors.ink),
+              child: const Icon(
+                Icons.qr_code_2,
+                size: 120,
+                color: AppColors.ink,
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          Text(l.elqrHint,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          Text(
+            l.elqrHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.pay(l.som(fmt(_amount)))),
           ),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.close)),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.close),
+          ),
         ],
       ),
     );
@@ -221,21 +275,32 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
     final l = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          20, 0, 20, 28 + MediaQuery.of(context).viewInsets.bottom),
+        20,
+        0,
+        20,
+        28 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.sendReceipt,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            l.sendReceipt,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 4),
-          Text(l.receiptHint, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          Text(
+            l.receiptHint,
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
           const SizedBox(height: 14),
           TextField(
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: l.amountSom,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -249,7 +314,10 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.sendForReview),
           ),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.close)),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.close),
+          ),
         ],
       ),
     );

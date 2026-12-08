@@ -41,7 +41,11 @@ class _RatingScreenState extends State<RatingScreen> {
 
     return Scaffold(
       appBar: AppBar(
-          title: Text(l.navRating, style: const TextStyle(fontWeight: FontWeight.w800))),
+        title: Text(
+          l.navRating,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
@@ -65,27 +69,43 @@ class _RatingScreenState extends State<RatingScreen> {
             onSelectionChanged: (s) => setState(() => _month = s.first),
           ),
           const SizedBox(height: 8),
-          Text(_month ? l.monthNote : l.allTimeNote,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          Text(
+            _month ? l.monthNote : l.allTimeNote,
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
           const SizedBox(height: 10),
           Card(
-            child: Column(children: [
-              for (var i = 0; i < rows.length; i++)
-                ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: i == 0 ? AppColors.primary : AppColors.tint,
-                    foregroundColor: i == 0 ? Colors.white : AppColors.primary,
-                    child: Text('${i + 1}',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Column(
+              children: [
+                for (var i = 0; i < rows.length; i++)
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: i == 0
+                          ? AppColors.primary
+                          : AppColors.tint,
+                      foregroundColor: i == 0
+                          ? Colors.white
+                          : AppColors.primary,
+                      child: Text(
+                        '${i + 1}',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    title: Text(
+                      rows[i].name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Align(
+                      alignment: Alignment.centerLeft,
+                      child: StatusChip(rows[i].status),
+                    ),
+                    trailing: Text(
+                      value(rows[i]),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
-                  title: Text(rows[i].name,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Align(
-                      alignment: Alignment.centerLeft, child: StatusChip(rows[i].status)),
-                  trailing: Text(value(rows[i]),
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                ),
-            ]),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           // Моё место (пример).
@@ -95,41 +115,66 @@ class _RatingScreenState extends State<RatingScreen> {
               color: AppColors.tint,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Row(children: [
-              const CircleAvatar(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                child: Text('27', style: TextStyle(fontWeight: FontWeight.w800)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Text(l.youInRating,
-                      style: const TextStyle(fontWeight: FontWeight.w700))),
-              Text(l.som(fmt(2000)), style: const TextStyle(fontWeight: FontWeight.w800)),
-            ]),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primary,
+                  child: Text(
+                    '27',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l.youInRating,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  l.som(fmt(2000)),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
-          Text(l.statuses, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            l.statuses,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Column(children: [
-                for (final (s, rule) in legend)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(children: [
-                      SizedBox(width: 96, child: Align(
-                          alignment: Alignment.centerLeft, child: StatusChip(s))),
-                      Expanded(child: Text(rule)),
-                    ]),
-                  ),
-              ]),
+              child: Column(
+                children: [
+                  for (final (s, rule) in legend)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 96,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: StatusChip(s),
+                            ),
+                          ),
+                          Expanded(child: Text(rule)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(l.statusesVisible,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          Text(
+            l.statusesVisible,
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
         ],
       ),
     );

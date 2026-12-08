@@ -400,4 +400,211 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get prototypeNote => 'Прототип: маалыматтар үлгү катары';
+
+  @override
+  String get welcomeTitle => 'Бирге жардам берели';
+
+  @override
+  String get welcomeText =>
+      '«Беш Ташта» фонду жардамга муктаждарды кайрымдуулар жана волонтёрлор менен байланыштырат.';
+
+  @override
+  String get signInPhone => 'Телефон номери менен кирүү';
+
+  @override
+  String get browseAsGuest => 'Кирбей эле көрүү';
+
+  @override
+  String get phoneTitle => 'Телефон номериңиз';
+
+  @override
+  String get phoneHint => 'Ырастоо коду менен SMS жөнөтөбүз';
+
+  @override
+  String get phoneLabel => 'Телефон номери';
+
+  @override
+  String get getCode => 'Код алуу';
+
+  @override
+  String get codeTitle => 'SMS\'теги код';
+
+  @override
+  String codeSent(String phone) {
+    return 'Код $phone номерине жөнөтүлдү';
+  }
+
+  @override
+  String get codeDemo => 'Прототипте 4 сандан турган каалаган код туура келет';
+
+  @override
+  String get confirm => 'Ырастоо';
+
+  @override
+  String get resendCode => 'Кодду кайра жөнөтүү';
+
+  @override
+  String get profileTitle => 'Өзүңүз жөнүндө';
+
+  @override
+  String get fullName => 'Аты-жөнү';
+
+  @override
+  String get city => 'Шаар же айыл';
+
+  @override
+  String get whoAreYou =>
+      'Фонддо ким болгуңуз келет? Бир нечесин тандаса болот';
+
+  @override
+  String get showNameInRating => 'Рейтингде атымды көрсөтүү (болбосо «Аноним»)';
+
+  @override
+  String get agreeRules =>
+      'Фонддун эрежелерине жана маалыматтарды иштетүүгө макулмун';
+
+  @override
+  String get finish => 'Даяр';
+
+  @override
+  String get next => 'Кийинки';
+
+  @override
+  String get applicationTitle => 'Жардамга арыз';
+
+  @override
+  String get applicationIntro =>
+      'Администратор арызды жана документтерди текшерет. Жактырылгандан кийин гана тиркемеде пайда болот.';
+
+  @override
+  String get forWhom => 'Кимге жардам керек';
+
+  @override
+  String get forMe => 'Мага';
+
+  @override
+  String get forRelative => 'Тууганыма же тааныш адамга';
+
+  @override
+  String get needyName => 'Муктаж адамдын аты';
+
+  @override
+  String get age => 'Жашы';
+
+  @override
+  String get category => 'Эмнеге жардам керек';
+
+  @override
+  String get amountNeeded => 'Керектүү сумма, сом';
+
+  @override
+  String get storyLabel => 'Окуя: эмне болду жана акча кантип жардам берет';
+
+  @override
+  String storyMin(int count) {
+    return 'Кеминде 100 белги: $count/100';
+  }
+
+  @override
+  String get evidence => 'Далилдер';
+
+  @override
+  String get evidenceHint =>
+      'Сүрөт, видео жана документсиз арыз кабыл алынбайт. Каалооңуз боюнча балдардын жүзү бүдөмүк көрсөтүлөт.';
+
+  @override
+  String get evPhotos => 'Муктаж адамдын жана абалдын сүрөттөрү';
+
+  @override
+  String get evPhotosHint => 'Кеминде 3 сүрөт: адам, турак жай, көйгөй';
+
+  @override
+  String get evVideo => 'Видеокайрылуу';
+
+  @override
+  String get evVideoHint => '2 мүнөткө чейин: ким экениңиз жана эмне болгону';
+
+  @override
+  String get evDocs => 'Тастыктоочу документтер';
+
+  @override
+  String get evDocsHint =>
+      'Оорукананын справкасы, өрт актысы, дарылоо эсеби ж.б.';
+
+  @override
+  String get evId => 'Паспорт же туулгандыгы тууралуу күбөлүк';
+
+  @override
+  String get evIdHint => 'Администратор гана көрөт, эч кимге көрсөтүлбөйт';
+
+  @override
+  String get required => 'милдеттүү';
+
+  @override
+  String get add => 'Кошуу';
+
+  @override
+  String addedCount(int count) {
+    return 'Кошулду: $count';
+  }
+
+  @override
+  String get demoFiles => 'Прототипте файлдар шарттуу түрдө кошулат';
+
+  @override
+  String get submitApplication => 'Арызды жөнөтүү';
+
+  @override
+  String get fillRequired => 'Милдеттүү пункттарды толтуруңуз';
+
+  @override
+  String get applicationSent => 'Арыз жөнөтүлдү';
+
+  @override
+  String get applicationSentHint =>
+      'Адатта текшерүү 1–3 күн созулат. Тиркеме аркылуу кабар беребиз. Администратор кошумча сүрөт же документ сурашы мүмкүн.';
+
+  @override
+  String get stepSent => 'Арыз жөнөтүлдү';
+
+  @override
+  String get stepReview => 'Администратор текшерүүдө';
+
+  @override
+  String get stepApproved => 'Арыз жактырылып, жарыяланды';
+
+  @override
+  String get stepDetails => 'Реквизиттерди тиркөөгө уруксат';
+
+  @override
+  String get toHome => 'Башкы бетке';
+
+  @override
+  String get myApplication => 'Менин арызым';
+
+  @override
+  String attachments(int photos, int videos, int docs) {
+    return '$photos сүрөт · $videos видео · $docs док.';
+  }
+
+  @override
+  String get viewEvidence => 'Далилдерди көрүү';
+
+  @override
+  String get requestMore => 'Дагы суроо';
+
+  @override
+  String get requestedMore => 'Кошумча материалдар суралды';
+
+  @override
+  String get requestMoreHint => 'Эмне кошуу керек?';
+
+  @override
+  String get send => 'Жөнөтүү';
+
+  @override
+  String get logout => 'Чыгуу';
+
+  @override
+  String get signInToApply => 'Арыз берүү үчүн телефон номери менен кириңиз';
 }

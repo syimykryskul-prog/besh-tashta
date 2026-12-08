@@ -11,8 +11,10 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   void _open(BuildContext context, int i) => Navigator.of(context).push(
-      MaterialPageRoute(
-          builder: (_) => NeedyDetailScreen(MockData.fundraisers[i])));
+    MaterialPageRoute(
+      builder: (_) => NeedyDetailScreen(MockData.fundraisers[i]),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -24,19 +26,26 @@ class HomeScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
-            child: Row(children: [
-              const Logo(),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(l.appTitle,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-              ),
-              IconButton(
-                tooltip: l.navNews,
-                onPressed: () => AppShell.goTo(context, 3),
-                icon: const Icon(Icons.notifications_none),
-              ),
-            ]),
+            child: Row(
+              children: [
+                const Logo(),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l.appTitle,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.navNews,
+                  onPressed: () => AppShell.goTo(context, 3),
+                  icon: const Icon(Icons.notifications_none),
+                ),
+              ],
+            ),
           ),
           // Приветствие и две главные кнопки.
           Container(
@@ -49,54 +58,85 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.heroTitle,
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                Text(
+                  l.heroTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(l.heroSubtitle,
-                    style: const TextStyle(color: Color(0xFFDCE9F5), fontSize: 14)),
+                Text(
+                  l.heroSubtitle,
+                  style: const TextStyle(
+                    color: Color(0xFFDCE9F5),
+                    fontSize: 14,
+                  ),
+                ),
                 const SizedBox(height: 16),
-                Row(children: [
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 8)),
-                      onPressed: () => _open(context, 0),
-                      child: Text(l.helpFund, textAlign: TextAlign.center),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: () => _open(context, 0),
+                        child: Text(l.helpFund, textAlign: TextAlign.center),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
-                          side: const BorderSide(color: Color(0x99FFFFFF), width: 1.5)),
-                      onPressed: () => AppShell.goTo(context, 1),
-                      child: Text(l.whomToHelp, textAlign: TextAlign.center),
+                          side: const BorderSide(
+                            color: Color(0x99FFFFFF),
+                            width: 1.5,
+                          ),
+                        ),
+                        onPressed: () => AppShell.goTo(context, 1),
+                        child: Text(l.whomToHelp, textAlign: TextAlign.center),
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
               ],
             ),
           ),
           // Публичные счётчики.
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(children: [
-              _Counter(fmt(MockData.donorsCount), l.statDonors,
-                  () => AppShell.goTo(context, 2)),
-              const SizedBox(width: 8),
-              _Counter(fmt(MockData.volunteersCount), l.statVolunteers,
-                  () => AppShell.goTo(context, 2)),
-              const SizedBox(width: 8),
-              _Counter(fmt(MockData.needyCount), l.statNeedy,
-                  () => AppShell.goTo(context, 1)),
-            ]),
+            child: Row(
+              children: [
+                _Counter(
+                  fmt(MockData.donorsCount),
+                  l.statDonors,
+                  () => AppShell.goTo(context, 2),
+                ),
+                const SizedBox(width: 8),
+                _Counter(
+                  fmt(MockData.volunteersCount),
+                  l.statVolunteers,
+                  () => AppShell.goTo(context, 2),
+                ),
+                const SizedBox(width: 8),
+                _Counter(
+                  fmt(MockData.needyCount),
+                  l.statNeedy,
+                  () => AppShell.goTo(context, 1),
+                ),
+              ],
+            ),
           ),
-          SectionHeader(l.urgentFundraisers, onAll: () => AppShell.goTo(context, 1)),
+          SectionHeader(
+            l.urgentFundraisers,
+            onAll: () => AppShell.goTo(context, 1),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -108,35 +148,54 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 12),
                     child: SizedBox(
                       width: 230,
-                      child: FundCard(f,
-                          onTap: () => _open(context, MockData.fundraisers.indexOf(f))),
+                      child: FundCard(
+                        f,
+                        onTap: () =>
+                            _open(context, MockData.fundraisers.indexOf(f)),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          SectionHeader(l.topDonorsMonth, onAll: () => AppShell.goTo(context, 2)),
+          SectionHeader(
+            l.topDonorsMonth,
+            onAll: () => AppShell.goTo(context, 2),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Card(
-              child: Column(children: [
-                for (var i = 0; i < 3; i++)
-                  ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: i == 0 ? AppColors.primary : AppColors.tint,
-                      foregroundColor: i == 0 ? Colors.white : AppColors.primary,
-                      child: Text('${i + 1}',
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                    title: Text(MockData.donorsMonth[i].name,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Align(
+              child: Column(
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: i == 0
+                            ? AppColors.primary
+                            : AppColors.tint,
+                        foregroundColor: i == 0
+                            ? Colors.white
+                            : AppColors.primary,
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      title: Text(
+                        MockData.donorsMonth[i].name,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Align(
                         alignment: Alignment.centerLeft,
-                        child: StatusChip(MockData.donorsMonth[i].status)),
-                    trailing: Text(l.som(fmt(MockData.donorsMonth[i].value)),
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-              ]),
+                        child: StatusChip(MockData.donorsMonth[i].status),
+                      ),
+                      trailing: Text(
+                        l.som(fmt(MockData.donorsMonth[i].value)),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           SectionHeader(l.fundNews, onAll: () => AppShell.goTo(context, 3)),
@@ -146,9 +205,17 @@ class HomeScreen extends StatelessWidget {
               child: Card(
                 child: ListTile(
                   onTap: () => AppShell.goTo(context, 3),
-                  leading: const Icon(Icons.campaign_outlined, color: AppColors.primary),
-                  title: Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(MaterialLocalizations.of(context).formatMediumDate(n.date)),
+                  leading: const Icon(
+                    Icons.campaign_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    n.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    MaterialLocalizations.of(context).formatMediumDate(n.date),
+                  ),
                 ),
               ),
             ),
@@ -173,14 +240,23 @@ class _Counter extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-            child: Column(children: [
-              Text(value,
+            child: Column(
+              children: [
+                Text(
+                  value,
                   style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primary)),
-              Text(label,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+                Text(
+                  label,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-            ]),
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
           ),
         ),
       ),
