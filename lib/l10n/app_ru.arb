@@ -1,0 +1,15 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Беш Ташта",
+  "@appTitle": {
+    "description": "Название приложения"
+  },
+  "welcome": "Добро пожаловать!",
+  "@welcome": {
+    "description": "Приветствие на главном экране"
+  },
+  "language": "Язык",
+  "@language": {
+    "description": "Подпись переключателя языка"
+  }
+}
