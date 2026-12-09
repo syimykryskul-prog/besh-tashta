@@ -447,3 +447,49 @@ class Moderation {
 }
 
 const maxWarnings = 2;
+
+/// Способ поступления денег.
+enum IncomeMethod { elqr, receipt, items, auction, monthly }
+
+/// Поступление (приход) — для отчётов по дням.
+class Income {
+  const Income(
+    this.time,
+    this.donor,
+    this.amount,
+    this.method, {
+    this.fundraiserId,
+  });
+  final DateTime time;
+  final String donor;
+  final int amount;
+  final IncomeMethod method;
+
+  /// null — в общий фонд.
+  final String? fundraiserId;
+}
+
+/// Вид расхода.
+enum ExpenseKind { payout, purchase, transport, rent, salary, bankFee, other }
+
+/// Расход фонда. Выплаты по сборам и прочие расходы добавляет администратор.
+class Expense {
+  const Expense(
+    this.time,
+    this.kind,
+    this.amount,
+    this.note, {
+    this.fundraiserId,
+    this.addedBy = 'Сыймык Р.',
+    this.receipts = 0,
+  });
+  final DateTime time;
+  final ExpenseKind kind;
+  final int amount;
+  final String note;
+  final String? fundraiserId;
+  final String addedBy;
+
+  /// Сколько чеков приложено.
+  final int receipts;
+}

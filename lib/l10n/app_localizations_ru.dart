@@ -169,7 +169,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get amountSom => 'Сумма, сом';
 
   @override
-  String get attachReceipt => 'Прикрепить скриншот чека';
+  String get attachReceipt => 'Прикрепить чек';
 
   @override
   String get receiptAttached => 'Скриншот прикреплён';
@@ -1450,5 +1450,167 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String warnedSnack(int n) {
     return 'Предупреждение отправлено ($n из 2)';
+  }
+
+  @override
+  String get reportsByDay => 'Отчёты по дням';
+
+  @override
+  String get reportsByDayHint => 'Приход, расход и выгрузка в Excel';
+
+  @override
+  String get periodToday => 'Сегодня';
+
+  @override
+  String get periodYesterday => 'Вчера';
+
+  @override
+  String get period7 => '7 дней';
+
+  @override
+  String get period30 => '30 дней';
+
+  @override
+  String get pickDay => 'Выбрать день';
+
+  @override
+  String get pickRange => 'Период';
+
+  @override
+  String get allFundraisers => 'Все сборы';
+
+  @override
+  String get generalFund => 'Общий фонд';
+
+  @override
+  String get incomeLabel => 'Приход';
+
+  @override
+  String get expenseLabel => 'Расход';
+
+  @override
+  String get balanceLabel => 'Остаток';
+
+  @override
+  String operationsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n операций',
+      few: '$n операции',
+      one: '$n операция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noOperations => 'За эти дни операций нет';
+
+  @override
+  String get exportExcel => 'Выгрузить в Excel';
+
+  @override
+  String excelSaved(String name) {
+    return 'Файл $name сохранён';
+  }
+
+  @override
+  String get addExpense => 'Добавить расход';
+
+  @override
+  String get expenseKind => 'Вид расхода';
+
+  @override
+  String get expenseNote => 'Описание';
+
+  @override
+  String get expenseAmount => 'Сумма, сом';
+
+  @override
+  String get expenseDate => 'Дата';
+
+  @override
+  String get expenseFund => 'Сбор (если расход по сбору)';
+
+  @override
+  String receiptsN(int n) {
+    return 'Чеков: $n';
+  }
+
+  @override
+  String get expenseAdded => 'Расход добавлен';
+
+  @override
+  String get expPayout => 'Выплата по сбору';
+
+  @override
+  String get expPurchase => 'Покупка';
+
+  @override
+  String get expTransport => 'Транспорт и доставка';
+
+  @override
+  String get expRent => 'Аренда';
+
+  @override
+  String get expSalary => 'Зарплата';
+
+  @override
+  String get expBankFee => 'Комиссия банка';
+
+  @override
+  String get expOther => 'Прочие расходы';
+
+  @override
+  String get mElqr => 'ELQR';
+
+  @override
+  String get mReceipt => 'Перевод с чеком';
+
+  @override
+  String get mItems => 'Вещи (оценка)';
+
+  @override
+  String get mAuction => 'Аукцион';
+
+  @override
+  String get mMonthly => 'Ежемесячно';
+
+  @override
+  String get xDate => 'Дата';
+
+  @override
+  String get xTime => 'Время';
+
+  @override
+  String get xFund => 'Сбор';
+
+  @override
+  String get xWho => 'Благотворитель';
+
+  @override
+  String get xMethod => 'Способ';
+
+  @override
+  String get xSum => 'Сумма, сом';
+
+  @override
+  String get xAddedBy => 'Добавил';
+
+  @override
+  String get xCount => 'Операций';
+
+  @override
+  String get xSheetDays => 'По дням';
+
+  @override
+  String get xSheetFunds => 'По сборам';
+
+  @override
+  String get xTotal => 'Итого';
+
+  @override
+  String xPeriod(String from, String to) {
+    return 'Период: $from — $to';
   }
 }

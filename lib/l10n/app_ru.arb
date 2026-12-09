@@ -84,7 +84,7 @@
   "sendReceipt": "Прислать чек",
   "receiptHint": "Администратор проверит чек. После одобрения сумма засчитается в рейтинг.",
   "amountSom": "Сумма, сом",
-  "attachReceipt": "Прикрепить скриншот чека",
+  "attachReceipt": "Прикрепить чек",
   "receiptAttached": "Скриншот прикреплён",
   "sendForReview": "Отправить на проверку",
   "thanks": "Рахмат! Спасибо!",
@@ -773,6 +773,86 @@
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "reportsByDay": "Отчёты по дням",
+  "reportsByDayHint": "Приход, расход и выгрузка в Excel",
+  "periodToday": "Сегодня",
+  "periodYesterday": "Вчера",
+  "period7": "7 дней",
+  "period30": "30 дней",
+  "pickDay": "Выбрать день",
+  "pickRange": "Период",
+  "allFundraisers": "Все сборы",
+  "generalFund": "Общий фонд",
+  "incomeLabel": "Приход",
+  "expenseLabel": "Расход",
+  "balanceLabel": "Остаток",
+  "operationsCount": "{n, plural, one{{n} операция} few{{n} операции} other{{n} операций}}",
+  "@operationsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noOperations": "За эти дни операций нет",
+  "exportExcel": "Выгрузить в Excel",
+  "excelSaved": "Файл {name} сохранён",
+  "@excelSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addExpense": "Добавить расход",
+  "expenseKind": "Вид расхода",
+  "expenseNote": "Описание",
+  "expenseAmount": "Сумма, сом",
+  "expenseDate": "Дата",
+  "expenseFund": "Сбор (если расход по сбору)",
+  "receiptsN": "Чеков: {n}",
+  "@receiptsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expenseAdded": "Расход добавлен",
+  "expPayout": "Выплата по сбору",
+  "expPurchase": "Покупка",
+  "expTransport": "Транспорт и доставка",
+  "expRent": "Аренда",
+  "expSalary": "Зарплата",
+  "expBankFee": "Комиссия банка",
+  "expOther": "Прочие расходы",
+  "mElqr": "ELQR",
+  "mReceipt": "Перевод с чеком",
+  "mItems": "Вещи (оценка)",
+  "mAuction": "Аукцион",
+  "mMonthly": "Ежемесячно",
+  "xDate": "Дата",
+  "xTime": "Время",
+  "xFund": "Сбор",
+  "xWho": "Благотворитель",
+  "xMethod": "Способ",
+  "xSum": "Сумма, сом",
+  "xAddedBy": "Добавил",
+  "xCount": "Операций",
+  "xSheetDays": "По дням",
+  "xSheetFunds": "По сборам",
+  "xTotal": "Итого",
+  "xPeriod": "Период: {from} — {to}",
+  "@xPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
       }
     }
   }

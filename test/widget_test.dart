@@ -8,6 +8,12 @@ import 'package:besh_tashta/data/store.dart';
 import 'package:besh_tashta/screens/help_screens.dart';
 import 'package:besh_tashta/screens/needy_detail_screen.dart';
 import 'package:besh_tashta/main.dart';
+import 'package:besh_tashta/data/reports.dart';
+import 'package:besh_tashta/l10n/app_localizations_ru.dart';
+import 'package:besh_tashta/screens/reports_screen.dart';
+import 'package:excel/excel.dart' as xl;
+
+import 'dart:typed_data';
 
 Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1170, 2532);
@@ -340,6 +346,71 @@ void main() {
       Store.placeBid('kimono', 30000, 'Я', blocked: true),
       BidResult.blocked,
     );
+  });
+
+  test('Отчёт по дням и Excel', () {
+    Store.reset();
+    final today = dayOf(DateTime.now());
+    final r = buildReport(today.subtract(const Duration(days: 6)), today);
+    expect(r.incomes, isNotEmpty);
+    expect(r.byDay.every((d) => !d.day.isBefore(r.from)), isTrue);
+    final day = r.byDay.first;
+    final one = buildReport(day.day, day.day);
+    expect(one.totalIn, day.income);
+    final aibek = buildReport(r.from, r.to, fund: 'aibek');
+    expect(aibek.incomes.every((i) => i.fundraiserId == 'aibek'), isTrue);
+    final general = buildReport(r.from, r.to, fund: '');
+    expect(general.incomes.every((i) => i.fundraiserId == null), isTrue);
+    final book = xl.Excel.decodeBytes(buildExcel(AppLocalizationsRu(), r));
+    expect(
+      book.tables.keys,
+      containsAll(['По дням', 'Приход', 'Расход', 'По сборам']),
+    );
+    expect(book.tables['Приход']!.maxRows, r.incomes.length + 4);
+  });
+
+  testWidgets('Админ: отчёт за сегодня, расход и выгрузка в Excel', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    String? saved;
+    ReportsScreen.saver = (name, Uint8List bytes) async => saved = name;
+    addTearDown(() => ReportsScreen.saver = null);
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Кабинет администратора'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Кабинет администратора'));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('reportsTile'));
+    await tester.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('q_today')));
+    await tester.pumpAndSettle();
+    final before = Store.expenses.value.length;
+    await tester.tap(find.byKey(const Key('addExpense')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('expenseAmount')), '2500');
+    await tester.enterText(find.byKey(const Key('expenseNote')), 'Такси');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('saveExpense')));
+    await tester.tap(find.byKey(const Key('saveExpense')));
+    await tester.pumpAndSettle();
+    expect(Store.expenses.value.length, before + 1);
+    expect(find.textContaining('2\u00a0500'), findsWidgets);
+    await tester.tap(find.byKey(const Key('exportExcel')));
+    await tester.pumpAndSettle();
+    expect(saved, startsWith('beshtashta_'));
   });
 
   testWidgets('Админ: одобрение заявки', (tester) async {

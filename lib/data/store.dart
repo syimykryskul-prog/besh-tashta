@@ -107,6 +107,22 @@ class Store {
     };
   }
 
+  /// Поступления и расходы (для отчётов по дням и Excel).
+  static final ValueNotifier<List<Income>> incomes = ValueNotifier(
+    MockData.incomes(),
+  );
+  static final ValueNotifier<List<Expense>> expenses = ValueNotifier(
+    MockData.expenses(),
+  );
+
+  static void _income(Income i) => incomes.value = [i, ...incomes.value];
+
+  /// Администратор добавляет расход (выплата по сбору или прочий расход).
+  static void addExpense(Expense e) {
+    expenses.value = [e, ...expenses.value]
+      ..sort((a, b) => b.time.compareTo(a.time));
+  }
+
   /// Благотворительный аукцион.
   static final ValueNotifier<List<AuctionLot>> auctions = ValueNotifier(
     MockData.auctions(),
@@ -164,6 +180,8 @@ class Store {
     movedToFund.value = 0;
     myComplaints.clear();
     auctions.value = MockData.auctions();
+    incomes.value = MockData.incomes();
+    expenses.value = MockData.expenses();
     moderation.value = {'996777555666': const Moderation(warnings: 1)};
   }
 
@@ -188,6 +206,15 @@ class Store {
           f,
     ];
     donated.value = donated.value + amount;
+    _income(
+      Income(
+        DateTime.now(),
+        'Вы',
+        amount,
+        IncomeMethod.elqr,
+        fundraiserId: fundraiserId,
+      ),
+    );
     notify(
       AppNotification(
         NotificationKind.thanks,
@@ -265,6 +292,15 @@ class Store {
     if (lot.paid) return;
     _replaceLot(lot.copyWith(paid: true));
     final amount = lot.current;
+    _income(
+      Income(
+        DateTime.now(),
+        lot.leader?.name ?? '—',
+        amount,
+        IncomeMethod.auction,
+        fundraiserId: lot.fundraiserId,
+      ),
+    );
     if (lot.fundraiserId != null) {
       fundraisers.value = [
         for (final f in fundraisers.value)
@@ -334,6 +370,15 @@ class Store {
     _updateItem(
       id,
       (o) => o.copyWith(state: OfferState.accepted, value: value),
+    );
+    _income(
+      Income(
+        DateTime.now(),
+        o.donor,
+        value,
+        IncomeMethod.items,
+        fundraiserId: o.fundraiserId,
+      ),
     );
     if (o.mine) {
       donated.value = donated.value + value;

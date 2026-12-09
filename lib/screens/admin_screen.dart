@@ -10,6 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import 'auction_screen.dart';
 import 'help_screens.dart';
+import 'reports_screen.dart';
 import 'users_admin_screen.dart';
 
 /// Кабинет администратора: дашборд, отчёты, очередь проверки.
@@ -314,6 +315,21 @@ class _AdminScreenState extends State<AdminScreen> {
       const SizedBox(height: 10),
       Card(
         child: ListTile(
+          key: const Key('reportsTile'),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ReportsScreen())),
+          leading: Icon(Icons.calendar_month, color: AppColors.primary),
+          title: Text(
+            l.reportsByDay,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(l.reportsByDayHint),
+          trailing: const Icon(Icons.chevron_right),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: ListTile(
           key: const Key('usersTile'),
           onTap: () => Navigator.of(
             context,
@@ -424,8 +440,10 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
           TextButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.download, size: 18),
+            key: const Key('openReportsExcel'),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ReportsScreen())),
+            icon: const Icon(Icons.grid_on, size: 18),
             label: const Text('Excel'),
           ),
         ],
@@ -992,6 +1010,17 @@ class _AdminScreenState extends State<AdminScreen> {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const NewReportScreen()),
+                );
+              },
+            ),
+            ListTile(
+              key: const Key('menuExpense'),
+              leading: const Icon(Icons.remove_circle_outline),
+              title: Text(l.addExpense),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
                 );
               },
             ),

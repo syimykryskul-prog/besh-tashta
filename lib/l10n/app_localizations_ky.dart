@@ -171,7 +171,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get amountSom => 'Сумма, сом';
 
   @override
-  String get attachReceipt => 'Чектин скриншотун тиркөө';
+  String get attachReceipt => 'Чек тиркөө';
 
   @override
   String get receiptAttached => 'Скриншот тиркелди';
@@ -1417,5 +1417,160 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String warnedSnack(int n) {
     return 'Эскертүү жөнөтүлдү ($n/2)';
+  }
+
+  @override
+  String get reportsByDay => 'Күндөр боюнча отчёттор';
+
+  @override
+  String get reportsByDayHint => 'Киреше, чыгаша жана Excelге жүктөө';
+
+  @override
+  String get periodToday => 'Бүгүн';
+
+  @override
+  String get periodYesterday => 'Кечээ';
+
+  @override
+  String get period7 => '7 күн';
+
+  @override
+  String get period30 => '30 күн';
+
+  @override
+  String get pickDay => 'Күн тандоо';
+
+  @override
+  String get pickRange => 'Мезгил';
+
+  @override
+  String get allFundraisers => 'Бардык жыйноолор';
+
+  @override
+  String get generalFund => 'Жалпы фонд';
+
+  @override
+  String get incomeLabel => 'Киреше';
+
+  @override
+  String get expenseLabel => 'Чыгаша';
+
+  @override
+  String get balanceLabel => 'Калдык';
+
+  @override
+  String operationsCount(int n) {
+    return '$n операция';
+  }
+
+  @override
+  String get noOperations => 'Бул күндөрү операция жок';
+
+  @override
+  String get exportExcel => 'Excelге жүктөө';
+
+  @override
+  String excelSaved(String name) {
+    return '$name файлы сакталды';
+  }
+
+  @override
+  String get addExpense => 'Чыгаша кошуу';
+
+  @override
+  String get expenseKind => 'Чыгашанын түрү';
+
+  @override
+  String get expenseNote => 'Сүрөттөмө';
+
+  @override
+  String get expenseAmount => 'Суммасы, сом';
+
+  @override
+  String get expenseDate => 'Күнү';
+
+  @override
+  String get expenseFund => 'Жыйноо (эгер чыгаша жыйноо боюнча болсо)';
+
+  @override
+  String receiptsN(int n) {
+    return 'Чек: $n';
+  }
+
+  @override
+  String get expenseAdded => 'Чыгаша кошулду';
+
+  @override
+  String get expPayout => 'Жыйноо боюнча төлөм';
+
+  @override
+  String get expPurchase => 'Сатып алуу';
+
+  @override
+  String get expTransport => 'Транспорт жана жеткирүү';
+
+  @override
+  String get expRent => 'Ижара';
+
+  @override
+  String get expSalary => 'Айлык';
+
+  @override
+  String get expBankFee => 'Банктын комиссиясы';
+
+  @override
+  String get expOther => 'Башка чыгашалар';
+
+  @override
+  String get mElqr => 'ELQR';
+
+  @override
+  String get mReceipt => 'Чек менен которуу';
+
+  @override
+  String get mItems => 'Буюмдар (баа)';
+
+  @override
+  String get mAuction => 'Аукцион';
+
+  @override
+  String get mMonthly => 'Ай сайын';
+
+  @override
+  String get xDate => 'Күнү';
+
+  @override
+  String get xTime => 'Убакыт';
+
+  @override
+  String get xFund => 'Жыйноо';
+
+  @override
+  String get xWho => 'Кайрымдуу';
+
+  @override
+  String get xMethod => 'Ыкма';
+
+  @override
+  String get xSum => 'Суммасы, сом';
+
+  @override
+  String get xAddedBy => 'Кошкон';
+
+  @override
+  String get xCount => 'Операциялар';
+
+  @override
+  String get xSheetDays => 'Күндөр боюнча';
+
+  @override
+  String get xSheetFunds => 'Жыйноолор боюнча';
+
+  @override
+  String get xTotal => 'Жыйынтык';
+
+  @override
+  String xPeriod(String from, String to) {
+    return 'Мезгил: $from — $to';
   }
 }

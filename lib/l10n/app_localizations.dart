@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @attachReceipt.
   ///
   /// In ru, this message translates to:
-  /// **'Прикрепить скриншот чека'**
+  /// **'Прикрепить чек'**
   String get attachReceipt;
 
   /// No description provided for @receiptAttached.
@@ -2650,6 +2650,300 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Предупреждение отправлено ({n} из 2)'**
   String warnedSnack(int n);
+
+  /// No description provided for @reportsByDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты по дням'**
+  String get reportsByDay;
+
+  /// No description provided for @reportsByDayHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход, расход и выгрузка в Excel'**
+  String get reportsByDayHint;
+
+  /// No description provided for @periodToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get periodToday;
+
+  /// No description provided for @periodYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get periodYesterday;
+
+  /// No description provided for @period7.
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get period7;
+
+  /// No description provided for @period30.
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get period30;
+
+  /// No description provided for @pickDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать день'**
+  String get pickDay;
+
+  /// No description provided for @pickRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get pickRange;
+
+  /// No description provided for @allFundraisers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все сборы'**
+  String get allFundraisers;
+
+  /// No description provided for @generalFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий фонд'**
+  String get generalFund;
+
+  /// No description provided for @incomeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get incomeLabel;
+
+  /// No description provided for @expenseLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get expenseLabel;
+
+  /// No description provided for @balanceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get balanceLabel;
+
+  /// No description provided for @operationsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{{n} операция} few{{n} операции} other{{n} операций}}'**
+  String operationsCount(int n);
+
+  /// No description provided for @noOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'За эти дни операций нет'**
+  String get noOperations;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить в Excel'**
+  String get exportExcel;
+
+  /// No description provided for @excelSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл {name} сохранён'**
+  String excelSaved(String name);
+
+  /// No description provided for @addExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить расход'**
+  String get addExpense;
+
+  /// No description provided for @expenseKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид расхода'**
+  String get expenseKind;
+
+  /// No description provided for @expenseNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get expenseNote;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, сом'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get expenseDate;
+
+  /// No description provided for @expenseFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбор (если расход по сбору)'**
+  String get expenseFund;
+
+  /// No description provided for @receiptsN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеков: {n}'**
+  String receiptsN(int n);
+
+  /// No description provided for @expenseAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход добавлен'**
+  String get expenseAdded;
+
+  /// No description provided for @expPayout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплата по сбору'**
+  String get expPayout;
+
+  /// No description provided for @expPurchase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупка'**
+  String get expPurchase;
+
+  /// No description provided for @expTransport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Транспорт и доставка'**
+  String get expTransport;
+
+  /// No description provided for @expRent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аренда'**
+  String get expRent;
+
+  /// No description provided for @expSalary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарплата'**
+  String get expSalary;
+
+  /// No description provided for @expBankFee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комиссия банка'**
+  String get expBankFee;
+
+  /// No description provided for @expOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочие расходы'**
+  String get expOther;
+
+  /// No description provided for @mElqr.
+  ///
+  /// In ru, this message translates to:
+  /// **'ELQR'**
+  String get mElqr;
+
+  /// No description provided for @mReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод с чеком'**
+  String get mReceipt;
+
+  /// No description provided for @mItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вещи (оценка)'**
+  String get mItems;
+
+  /// No description provided for @mAuction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аукцион'**
+  String get mAuction;
+
+  /// No description provided for @mMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячно'**
+  String get mMonthly;
+
+  /// No description provided for @xDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get xDate;
+
+  /// No description provided for @xTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get xTime;
+
+  /// No description provided for @xFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбор'**
+  String get xFund;
+
+  /// No description provided for @xWho.
+  ///
+  /// In ru, this message translates to:
+  /// **'Благотворитель'**
+  String get xWho;
+
+  /// No description provided for @xMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ'**
+  String get xMethod;
+
+  /// No description provided for @xSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, сом'**
+  String get xSum;
+
+  /// No description provided for @xAddedBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавил'**
+  String get xAddedBy;
+
+  /// No description provided for @xCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операций'**
+  String get xCount;
+
+  /// No description provided for @xSheetDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'По дням'**
+  String get xSheetDays;
+
+  /// No description provided for @xSheetFunds.
+  ///
+  /// In ru, this message translates to:
+  /// **'По сборам'**
+  String get xSheetFunds;
+
+  /// No description provided for @xTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого'**
+  String get xTotal;
+
+  /// No description provided for @xPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период: {from} — {to}'**
+  String xPeriod(String from, String to);
 }
 
 class _AppLocalizationsDelegate

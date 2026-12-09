@@ -374,6 +374,100 @@ class MockData {
     ('Тимур Б.', '+996 555 999 000'),
   ];
 
+  /// Поступления за последние 45 дней (стабильные «случайные» данные).
+  static List<Income> incomes() {
+    final today = DateTime.now();
+    var seed = 7;
+    int rnd(int n) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed % n;
+    }
+
+    const ids = <String?>['aibek', 'toktogulovy', 'saira', 'naryn', null];
+    const names = [
+      'Нурлан А.',
+      'Айжан К.',
+      'Бакыт Т.',
+      'Асель К.',
+      'Гулзат М.',
+      'Тимур Б.',
+      'ОсОО «Ала-Тоо Трейд»',
+      'Эльмира С.',
+    ];
+    const sums = [500, 1000, 1000, 2000, 3000, 5000, 5000, 10000, 20000];
+    final list = <Income>[];
+    for (var d = 0; d < 45; d++) {
+      final day = DateTime(today.year, today.month, today.day - d);
+      final n = 2 + rnd(5);
+      for (var i = 0; i < n; i++) {
+        final maxHour = d == 0 ? today.hour.clamp(9, 23) : 21;
+        final m = rnd(10);
+        list.add(
+          Income(
+            day.add(Duration(hours: 9 + rnd(maxHour - 8), minutes: rnd(60))),
+            names[rnd(names.length)],
+            sums[rnd(sums.length)],
+            m < 6
+                ? IncomeMethod.elqr
+                : m < 8
+                ? IncomeMethod.receipt
+                : m < 9
+                ? IncomeMethod.monthly
+                : IncomeMethod.items,
+            fundraiserId: ids[rnd(ids.length)],
+          ),
+        );
+      }
+    }
+    list.sort((a, b) => b.time.compareTo(a.time));
+    return list;
+  }
+
+  /// Расходы: выплаты по сборам и прочие расходы фонда.
+  static List<Expense> expenses() {
+    final t = DateTime.now();
+    DateTime day(int back, int hour) =>
+        DateTime(t.year, t.month, t.day - back, hour);
+    return [
+      Expense(
+        day(1, 15),
+        ExpenseKind.payout,
+        60000,
+        'Оплата операции в больнице',
+        fundraiserId: 'aibek',
+        receipts: 2,
+      ),
+      Expense(
+        day(3, 11),
+        ExpenseKind.transport,
+        4500,
+        'Доставка продуктов в Нарын',
+        fundraiserId: 'naryn',
+        receipts: 1,
+      ),
+      Expense(day(5, 10), ExpenseKind.bankFee, 1200, 'Комиссия банка за ELQR'),
+      Expense(
+        day(8, 14),
+        ExpenseKind.purchase,
+        38000,
+        'Стройматериалы для дома',
+        fundraiserId: 'toktogulovy',
+        receipts: 3,
+      ),
+      Expense(day(9, 9), ExpenseKind.rent, 25000, 'Аренда склада вещей'),
+      Expense(
+        day(12, 16),
+        ExpenseKind.payout,
+        60000,
+        'Оплата лекарств',
+        fundraiserId: 'aibek',
+        receipts: 1,
+      ),
+      Expense(day(20, 12), ExpenseKind.salary, 30000, 'Бухгалтер (полставки)'),
+      Expense(day(30, 10), ExpenseKind.other, 3500, 'Печать листовок'),
+    ];
+  }
+
   /// Лоты благотворительного аукциона (время — от момента запуска).
   static List<AuctionLot> auctions() {
     final now = DateTime.now();
