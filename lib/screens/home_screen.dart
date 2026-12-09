@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
+import 'auction_screen.dart';
 import 'help_screens.dart';
 import 'needy_detail_screen.dart';
 import 'notifications_screen.dart';
@@ -262,7 +263,12 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 14),
                     child: SizedBox(
                       width: 262,
-                      child: FundCard(f, onTap: () => _open(context, f.id)),
+                      child: FundCard(
+                        f,
+                        onTap: () => _open(context, f.id),
+                        onHelp: () => NeedyDetailScreen.openAndHelp(context, f),
+                        onShare: () => showShareSheet(context, f),
+                      ),
                     ),
                   ),
               ],
@@ -286,6 +292,11 @@ class HomeScreen extends StatelessWidget {
                     StatusChip(MockData.donorStatusOf(e), gender: e.gender),
               ),
             ),
+          ),
+          // Благотворительный аукцион.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: const AuctionPromoCard(),
           ),
           // Другие способы помочь: вещи, делом, подписка, карта.
           Padding(

@@ -1218,4 +1218,204 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get appearance => 'Көрүнүш';
+
+  @override
+  String get auction => 'Кайрымдуулук аукциону';
+
+  @override
+  String get auctionHint =>
+      'Белгилүү адамдардын буюмдары. Бардык акча — кайрымдуулукка';
+
+  @override
+  String get auctionActive => 'Соода жүрүп жатат';
+
+  @override
+  String get auctionFinished => 'Аяктагандар';
+
+  @override
+  String get currentBid => 'Учурдагы баа';
+
+  @override
+  String get startPriceLabel => 'Баштапкы баа';
+
+  @override
+  String bidsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n баа',
+      zero: 'баа жок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeLeftDays(int d, int h) {
+    return '$d күн $h саат калды';
+  }
+
+  @override
+  String timeLeftHours(int h, int m) {
+    return '$h саат $m мүн калды';
+  }
+
+  @override
+  String get auctionEnded => 'Соода аяктады';
+
+  @override
+  String fromOwner(String name) {
+    return 'Кимден: $name';
+  }
+
+  @override
+  String get moneyGoesTo => 'Акча кайда кетет';
+
+  @override
+  String get toFundGeneral => '«Беш Ташта» фондуна, кимге керек болсо';
+
+  @override
+  String get bidHistory => 'Баалардын тарыхы';
+
+  @override
+  String get noBidsYet => 'Азырынча эч ким баа койгон жок — биринчи болуңуз!';
+
+  @override
+  String get placeBid => 'Баа коюу';
+
+  @override
+  String get yourBid => 'Сиздин баа, сом';
+
+  @override
+  String minBidNote(String sum, String step) {
+    return 'Эң аз $sum сом · кадам $step сом';
+  }
+
+  @override
+  String get bidPlaced => 'Баа кабыл алынды! Сиз алдыдасыз.';
+
+  @override
+  String get bidTooLow => 'Баа эң аздан төмөн';
+
+  @override
+  String get signInToBid => 'Баа коюу үчүн кириңиз же катталыңыз';
+
+  @override
+  String get youLead => 'Сиз алдыдасыз';
+
+  @override
+  String get youWon => 'Сиз уттуңуз! Лотту төлөңүз';
+
+  @override
+  String payLot(String sum) {
+    return '$sum сомду ELQR аркылуу төлөө';
+  }
+
+  @override
+  String get lotPaid => 'Төлөндү. Акча кайрымдуулукка берилди';
+
+  @override
+  String winnerIs(String name, String sum) {
+    return 'Жеңүүчү: $name — $sum сом';
+  }
+
+  @override
+  String get noWinner => 'Баа коюлган жок';
+
+  @override
+  String get finishAuction => 'Сооданы аяктоо';
+
+  @override
+  String get finishAuctionConfirm =>
+      'Сооданы азыр аяктайсызбы? Акыркы баа утат.';
+
+  @override
+  String get newLot => 'Аукционго лот коюу';
+
+  @override
+  String get lotTitle => 'Кандай буюм';
+
+  @override
+  String get lotOwner => 'Кимдин буюму (белгилүү адам)';
+
+  @override
+  String get lotStory => 'Буюмдун тарыхы';
+
+  @override
+  String get lotStart => 'Баштапкы баа, сом';
+
+  @override
+  String get lotStep => 'Баанын кадамы, сом';
+
+  @override
+  String get lotDays => 'Соода канча күн жүрөт';
+
+  @override
+  String daysN(int n) {
+    return '$n күн';
+  }
+
+  @override
+  String get auctionRules =>
+      'Лотторду фонд гана коёт. Баа коюуга бардык катталган колдонуучулар катыша алат. Соода аяктаганда эң жогорку баа утат. Жеңүүчү ELQR аркылуу төлөйт — акча кайрымдуулукка кетет жана рейтингге, нандарга эсептелет.';
+
+  @override
+  String get raisedByAuction => 'Аукциондо чогулду';
+
+  @override
+  String get openAuction => 'Лотторду көрүү';
+
+  @override
+  String get helpBtn => 'Жардам берүү';
+
+  @override
+  String get users => 'Колдонуучулар';
+
+  @override
+  String get usersHint => 'Эскертүүлөр жана бөгөттөө';
+
+  @override
+  String get warnUser => 'Эскертүү берүү';
+
+  @override
+  String warningsCount(int n) {
+    return 'Эскертүү: $n/2';
+  }
+
+  @override
+  String get blockUser => 'Бөгөттөө';
+
+  @override
+  String get blockNow => 'Дароо бөгөттөө';
+
+  @override
+  String get unblockUser => 'Бөгөттөн чыгаруу';
+
+  @override
+  String get blockedLabel => 'Бөгөттөлгөн';
+
+  @override
+  String get warnReason => 'Себеби (колдонуучу көрөт)';
+
+  @override
+  String warnTitle(String name) {
+    return 'Эскертүү: $name';
+  }
+
+  @override
+  String blockConfirm(String name) {
+    return '$name бөгөттөлсүнбү? Ал жардам бере албайт, баа коё албайт, арыз жана даттануу бере албайт.';
+  }
+
+  @override
+  String get moderationRules =>
+      'Адегенде 2 эскертүү, андан кийин — бөгөттөө. Бөгөттөлгөн колдонуучу жардам бере албайт, баа коё албайт, арыз жана даттануу бере албайт. Бөгөттөн чыгарганда эскертүүлөр нөлгө түшөт.';
+
+  @override
+  String get youAreBlocked =>
+      'Сиздин аккаунтуңуз фонддун администратору тарабынан бөгөттөлгөн';
+
+  @override
+  String warnedSnack(int n) {
+    return 'Эскертүү жөнөтүлдү ($n/2)';
+  }
 }

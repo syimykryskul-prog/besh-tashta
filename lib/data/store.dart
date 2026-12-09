@@ -52,6 +52,66 @@ class Store {
   /// На какие сборы текущий пользователь уже пожаловался (1 жалоба на сбор).
   static final Set<String> myComplaints = {};
 
+  /// Предупреждения и блокировки: ключ — цифры номера телефона.
+  static final ValueNotifier<Map<String, Moderation>> moderation =
+      ValueNotifier({'996777555666': const Moderation(warnings: 1)});
+
+  static String _digits(String phone) => phone.replaceAll(RegExp(r'\D'), '');
+
+  static Moderation moderationOf(String phone) =>
+      moderation.value[_digits(phone)] ?? const Moderation();
+
+  static bool isBlocked(String? phone) =>
+      phone != null && moderationOf(phone).blocked;
+
+  /// Предупреждение. Возвращает число предупреждений.
+  static int warnUser(String phone, {String reason = '', bool isMe = false}) {
+    final m = moderationOf(phone);
+    final n = (m.warnings + 1).clamp(0, maxWarnings);
+    moderation.value = {
+      ...moderation.value,
+      _digits(phone): Moderation(warnings: n, blocked: m.blocked),
+    };
+    if (isMe) {
+      notify(
+        AppNotification(
+          NotificationKind.application,
+          'Предупреждение от фонда ($n из $maxWarnings)',
+          reason.isEmpty
+              ? 'Пожалуйста, соблюдайте правила. После $maxWarnings предупреждений аккаунт блокируется.'
+              : '$reason. После $maxWarnings предупреждений аккаунт блокируется.',
+          DateTime.now(),
+          titleKy: 'Фонддон эскертүү ($n/$maxWarnings)',
+          textKy:
+              '${reason.isEmpty ? 'Эрежелерди сактаңыз' : reason}. '
+              '$maxWarnings эскертүүдөн кийин аккаунт бөгөттөлөт.',
+        ),
+      );
+    }
+    return n;
+  }
+
+  static void blockUser(String phone) {
+    final m = moderationOf(phone);
+    moderation.value = {
+      ...moderation.value,
+      _digits(phone): Moderation(warnings: m.warnings, blocked: true),
+    };
+  }
+
+  /// Разблокировать и обнулить предупреждения.
+  static void unblockUser(String phone) {
+    moderation.value = {
+      ...moderation.value,
+      _digits(phone): const Moderation(),
+    };
+  }
+
+  /// Благотворительный аукцион.
+  static final ValueNotifier<List<AuctionLot>> auctions = ValueNotifier(
+    MockData.auctions(),
+  );
+
   /// Ежемесячная подписка текущего пользователя, сом (null — нет).
   static final ValueNotifier<int?> subscription = ValueNotifier(null);
 
@@ -103,6 +163,8 @@ class Store {
     removed.value = [];
     movedToFund.value = 0;
     myComplaints.clear();
+    auctions.value = MockData.auctions();
+    moderation.value = {'996777555666': const Moderation(warnings: 1)};
   }
 
   static void notify(AppNotification n) {
@@ -135,6 +197,91 @@ class Store {
         textKy: thanksKy,
       ),
     );
+  }
+
+  /// Ставка на лот. Только зарегистрированные; не меньше [AuctionLot.minNext].
+  static BidResult placeBid(
+    String lotId,
+    int amount,
+    String? name, {
+    DateTime? now,
+    bool blocked = false,
+  }) {
+    if (name == null) return BidResult.signIn;
+    if (blocked) return BidResult.blocked;
+    final t = now ?? DateTime.now();
+    final lot = auctions.value.firstWhere((a) => a.id == lotId);
+    if (lot.isEnded(t)) return BidResult.ended;
+    if (amount < lot.minNext) return BidResult.tooLow;
+    // В настоящем приложении прошлому лидеру придёт push «Вашу ставку перебили».
+    _replaceLot(
+      lot.copyWith(bids: [...lot.bids, Bid(name, amount, t, mine: true)]),
+    );
+    return BidResult.ok;
+  }
+
+  /// Администратор выставляет лот — все получают уведомление.
+  static void addAuction(AuctionLot lot) {
+    auctions.value = [lot, ...auctions.value];
+    notify(
+      AppNotification(
+        NotificationKind.auction,
+        'Новый лот на аукционе',
+        '«${lot.title}» — от ${lot.owner}. Все деньги пойдут на благотворительность.',
+        DateTime.now(),
+        titleKy: 'Аукциондо жаңы лот',
+        textKy:
+            '«${lot.titleFor('ky')}» — ${lot.ownerFor('ky')}. '
+            'Бардык акча кайрымдуулукка кетет.',
+      ),
+    );
+  }
+
+  /// Администратор завершает торги досрочно. Победителю — уведомление.
+  static void finishAuction(String lotId) {
+    final lot = auctions.value.firstWhere((a) => a.id == lotId);
+    _replaceLot(lot.copyWith(closedEarly: true));
+    final w = lot.leader;
+    if (w != null && w.mine) {
+      notify(
+        AppNotification(
+          NotificationKind.auction,
+          'Вы выиграли аукцион!',
+          '«${lot.title}» — ваш за ${w.amount} сом. Оплатите через ELQR, '
+              'и деньги пойдут на благотворительность.',
+          DateTime.now(),
+          titleKy: 'Сиз аукциондо уттуңуз!',
+          textKy:
+              '«${lot.titleFor('ky')}» — ${w.amount} сомго сиздики. '
+              'ELQR аркылуу төлөңүз, акча кайрымдуулукка кетет.',
+        ),
+      );
+    }
+  }
+
+  /// Победитель оплатил лот: сумма идёт в сбор/фонд, в рейтинг и в лепёшки.
+  static void payAuction(String lotId) {
+    final lot = auctions.value.firstWhere((a) => a.id == lotId);
+    if (lot.paid) return;
+    _replaceLot(lot.copyWith(paid: true));
+    final amount = lot.current;
+    if (lot.fundraiserId != null) {
+      fundraisers.value = [
+        for (final f in fundraisers.value)
+          if (f.id == lot.fundraiserId)
+            f.copyWith(collected: f.collected + amount, donors: f.donors + 1)
+          else
+            f,
+      ];
+    }
+    donated.value = donated.value + amount;
+  }
+
+  static void _replaceLot(AuctionLot lot) {
+    auctions.value = [
+      for (final a in auctions.value)
+        if (a.id == lot.id) lot else a,
+    ];
   }
 
   static void closeFundraiser(String id) {

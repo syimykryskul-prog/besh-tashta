@@ -32,6 +32,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
       Store.donated,
       Store.spent,
       Store.admins,
+      Store.moderation,
     ]),
     builder: (context, _) => _build(context),
   );
@@ -153,6 +154,32 @@ class _CabinetScreenState extends State<CabinetScreen> {
           ),
         ),
         children: [
+          if (Store.isBlocked(user?.phone)) ...[
+            Container(
+              key: const Key('blockedBanner'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFC62828),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.block, color: Colors.white),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l.youAreBlocked,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),

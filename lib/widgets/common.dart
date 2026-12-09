@@ -195,10 +195,16 @@ class FundCard extends StatelessWidget {
     super.key,
     required this.onTap,
     this.showCity = false,
+    this.onHelp,
+    this.onShare,
   });
   final Fundraiser f;
   final VoidCallback onTap;
   final bool showCity;
+
+  /// Кнопки «Помочь» и «Поделиться» на карточке.
+  final VoidCallback? onHelp;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -301,6 +307,42 @@ class FundCard extends StatelessWidget {
                   label: '+${f.donors} ${l.helpedShort}',
                   seed: f.id.length,
                 ),
+                if (!f.isClosed && onHelp != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: Key('help_${f.id}'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                          ),
+                          onPressed: onHelp,
+                          icon: const Icon(Icons.favorite, size: 18),
+                          label: Text(l.helpBtn),
+                        ),
+                      ),
+                      if (onShare != null) ...[
+                        const SizedBox(width: 8),
+                        IconButton.outlined(
+                          key: Key('share_${f.id}'),
+                          tooltip: l.share,
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size(42, 42),
+                            side: BorderSide(color: AppColors.line, width: 1.5),
+                          ),
+                          color: AppColors.primary,
+                          onPressed: onShare,
+                          icon: const Icon(Icons.share_outlined, size: 20),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

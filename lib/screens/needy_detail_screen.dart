@@ -15,6 +15,13 @@ class NeedyDetailScreen extends StatelessWidget {
   const NeedyDetailScreen(this.id, {super.key});
   final String id;
 
+  /// Кнопка «Помочь» на карточке сбора: открыть сбор и сразу оплату.
+  static void openAndHelp(BuildContext context, Fundraiser f) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => NeedyDetailScreen(f.id)));
+    NeedyDetailScreen(f.id)._showPay(context, f);
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: Store.fundraisers,
@@ -105,23 +112,26 @@ class NeedyDetailScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   child: Row(
                     children: [
-                      Tooltip(
-                        message: l.iTransferred,
-                        child: OutlinedButton(
-                          key: const Key('receipt'),
+                      Expanded(
+                        flex: 2,
+                        child: OutlinedButton.icon(
+                          key: const Key('shareBottom'),
                           style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(54, 54),
-                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 54),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                           ),
-                          onPressed: () => _showReceipt(context),
-                          child: const Icon(Icons.receipt_long),
+                          onPressed: () => showShareSheet(context, f),
+                          icon: const Icon(Icons.share_outlined),
+                          label: FittedBox(child: Text(l.share)),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
+                        flex: 3,
                         child: GradientButton(
-                          icon: Icons.qr_code_2,
-                          label: l.donateElqr,
+                          key: const Key('helpBtn'),
+                          icon: Icons.favorite,
+                          label: l.helpBtn,
                           onPressed: () => _showPay(context, f),
                         ),
                       ),
@@ -339,6 +349,13 @@ class NeedyDetailScreen extends StatelessWidget {
       )
     else ...[
       OutlinedButton.icon(
+        key: const Key('receipt'),
+        onPressed: () => _showReceipt(context),
+        icon: const Icon(Icons.receipt_long),
+        label: Text(l.iTransferred),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
         key: const Key('giveItem'),
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(
@@ -369,6 +386,12 @@ class NeedyDetailScreen extends StatelessWidget {
   ];
 
   Future<void> _showPay(BuildContext context, Fundraiser f) async {
+    if (Store.isBlocked(Session.user.value?.phone)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.youAreBlocked)),
+      );
+      return;
+    }
     final r = await showModalBottomSheet<PayResult>(
       context: context,
       isScrollControlled: true,

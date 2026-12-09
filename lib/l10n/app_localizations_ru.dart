@@ -1249,4 +1249,206 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appearance => 'Оформление';
+
+  @override
+  String get auction => 'Аукцион добра';
+
+  @override
+  String get auctionHint =>
+      'Вещи известных людей. Все деньги — на благотворительность';
+
+  @override
+  String get auctionActive => 'Идут торги';
+
+  @override
+  String get auctionFinished => 'Завершённые';
+
+  @override
+  String get currentBid => 'Текущая ставка';
+
+  @override
+  String get startPriceLabel => 'Стартовая цена';
+
+  @override
+  String bidsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ставок',
+      few: '$n ставки',
+      one: '$n ставка',
+      zero: 'нет ставок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeLeftDays(int d, int h) {
+    return 'осталось $d д $h ч';
+  }
+
+  @override
+  String timeLeftHours(int h, int m) {
+    return 'осталось $h ч $m мин';
+  }
+
+  @override
+  String get auctionEnded => 'Торги завершены';
+
+  @override
+  String fromOwner(String name) {
+    return 'От: $name';
+  }
+
+  @override
+  String get moneyGoesTo => 'Куда пойдут деньги';
+
+  @override
+  String get toFundGeneral => 'В фонд «Беш Ташта», кому нужнее';
+
+  @override
+  String get bidHistory => 'История ставок';
+
+  @override
+  String get noBidsYet => 'Ставок пока нет — станьте первым!';
+
+  @override
+  String get placeBid => 'Сделать ставку';
+
+  @override
+  String get yourBid => 'Ваша ставка, сом';
+
+  @override
+  String minBidNote(String sum, String step) {
+    return 'Минимум $sum сом · шаг $step сом';
+  }
+
+  @override
+  String get bidPlaced => 'Ставка принята! Вы лидируете.';
+
+  @override
+  String get bidTooLow => 'Ставка меньше минимальной';
+
+  @override
+  String get signInToBid =>
+      'Чтобы делать ставки, войдите или зарегистрируйтесь';
+
+  @override
+  String get youLead => 'Вы лидируете';
+
+  @override
+  String get youWon => 'Вы выиграли! Оплатите лот';
+
+  @override
+  String payLot(String sum) {
+    return 'Оплатить $sum сом через ELQR';
+  }
+
+  @override
+  String get lotPaid => 'Оплачено. Деньги переданы на благотворительность';
+
+  @override
+  String winnerIs(String name, String sum) {
+    return 'Победитель: $name — $sum сом';
+  }
+
+  @override
+  String get noWinner => 'Ставок не было';
+
+  @override
+  String get finishAuction => 'Завершить торги';
+
+  @override
+  String get finishAuctionConfirm =>
+      'Завершить торги сейчас? Победит последняя ставка.';
+
+  @override
+  String get newLot => 'Выставить лот на аукцион';
+
+  @override
+  String get lotTitle => 'Что за вещь';
+
+  @override
+  String get lotOwner => 'Чья вещь (известный человек)';
+
+  @override
+  String get lotStory => 'История вещи';
+
+  @override
+  String get lotStart => 'Стартовая цена, сом';
+
+  @override
+  String get lotStep => 'Шаг ставки, сом';
+
+  @override
+  String get lotDays => 'Сколько дней идут торги';
+
+  @override
+  String daysN(int n) {
+    return '$n дн.';
+  }
+
+  @override
+  String get auctionRules =>
+      'Лоты выставляет только фонд. Ставки могут делать все зарегистрированные пользователи. Побеждает самая высокая ставка в момент окончания. Победитель оплачивает через ELQR — деньги идут на благотворительность и засчитываются в рейтинг и лепёшки.';
+
+  @override
+  String get raisedByAuction => 'Собрано на аукционе';
+
+  @override
+  String get openAuction => 'Смотреть лоты';
+
+  @override
+  String get helpBtn => 'Помочь';
+
+  @override
+  String get users => 'Пользователи';
+
+  @override
+  String get usersHint => 'Предупреждения и блокировка';
+
+  @override
+  String get warnUser => 'Предупредить';
+
+  @override
+  String warningsCount(int n) {
+    return 'Предупреждений: $n из 2';
+  }
+
+  @override
+  String get blockUser => 'Заблокировать';
+
+  @override
+  String get blockNow => 'Заблокировать сразу';
+
+  @override
+  String get unblockUser => 'Разблокировать';
+
+  @override
+  String get blockedLabel => 'Заблокирован';
+
+  @override
+  String get warnReason => 'Причина (пользователь увидит её)';
+
+  @override
+  String warnTitle(String name) {
+    return 'Предупреждение: $name';
+  }
+
+  @override
+  String blockConfirm(String name) {
+    return 'Заблокировать $name? Он не сможет помогать, делать ставки, подавать заявки и жалобы.';
+  }
+
+  @override
+  String get moderationRules =>
+      'Сначала 2 предупреждения, после них — блокировка. Заблокированный пользователь не может помогать, делать ставки, подавать заявки и жалобы. Разблокировка обнуляет предупреждения.';
+
+  @override
+  String get youAreBlocked => 'Ваш аккаунт заблокирован администратором фонда';
+
+  @override
+  String warnedSnack(int n) {
+    return 'Предупреждение отправлено ($n из 2)';
+  }
 }

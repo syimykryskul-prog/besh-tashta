@@ -10,6 +10,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'auction_screen.dart';
 import 'needy_detail_screen.dart';
 
 // Другие способы помочь: вещи, помощь делом, подписка, карта, отчёты.
@@ -104,6 +105,12 @@ class OtherWaysCard extends StatelessWidget {
             l.monthlyHelp,
             l.monthlyHelpHint,
             () => showSubscriptionSheet(context),
+          ),
+          tile(
+            Icons.gavel,
+            l.auction,
+            l.auctionHint,
+            () => push(const AuctionScreen()),
           ),
           tile(
             Icons.map_outlined,
@@ -477,24 +484,33 @@ void showShareSheet(BuildContext context, Fundraiser f) {
               child: Text(text, style: const TextStyle(fontSize: 13)),
             ),
             const SizedBox(height: 12),
-            Row(
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 2.6,
+              mainAxisSpacing: 8,
               children: [
                 for (final (name, color) in const [
                   ('WhatsApp', Color(0xFF25D366)),
                   ('Telegram', Color(0xFF229ED9)),
                   ('Instagram', Color(0xFFC13584)),
+                  ('Facebook', Color(0xFF1877F2)),
+                  ('TikTok', Color(0xFF111111)),
+                  ('Одноклассники', Color(0xFFEE8208)),
                 ])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: color,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                        ),
-                        onPressed: () => copy(ctx),
-                        child: FittedBox(child: Text(name)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FilledButton(
+                      key: Key('soc_$name'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: color,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                       ),
+                      onPressed: () => copy(ctx),
+                      child: FittedBox(child: Text(name)),
                     ),
                   ),
               ],

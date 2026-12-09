@@ -112,7 +112,7 @@ class RatingEntry {
   final Gender gender;
 }
 
-enum NotificationKind { thanks, fundraiser, news, application }
+enum NotificationKind { thanks, fundraiser, news, application, auction }
 
 class AppNotification {
   const AppNotification(
@@ -342,3 +342,108 @@ String lepeshkaWord(int n) {
   if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'лепёшки';
   return 'лепёшек';
 }
+
+/// Ставка на аукционе.
+class Bid {
+  const Bid(this.name, this.amount, this.time, {this.mine = false});
+  final String name;
+  final int amount;
+  final DateTime time;
+
+  /// Ставка текущего пользователя.
+  final bool mine;
+}
+
+/// Лот благотворительного аукциона. Выставляет только администратор.
+/// Все деньги от продажи идут на благотворительность.
+class AuctionLot {
+  const AuctionLot({
+    required this.id,
+    required this.title,
+    required this.owner,
+    required this.story,
+    required this.startPrice,
+    required this.step,
+    required this.endsAt,
+    this.titleKy,
+    this.ownerKy,
+    this.storyKy,
+    this.bids = const [],
+    this.fundraiserId,
+    this.paid = false,
+    this.closedEarly = false,
+  });
+
+  final String id;
+  final String title;
+
+  /// Чья вещь (известный человек).
+  final String owner;
+  final String story;
+  final String? titleKy;
+  final String? ownerKy;
+  final String? storyKy;
+  final int startPrice;
+
+  /// Минимальный шаг ставки, сом.
+  final int step;
+  final DateTime endsAt;
+
+  /// Ставки по порядку: последняя — самая большая.
+  final List<Bid> bids;
+
+  /// Куда пойдут деньги: сбор или (null) общий фонд.
+  final String? fundraiserId;
+
+  /// Победитель оплатил.
+  final bool paid;
+
+  /// Администратор завершил раньше срока.
+  final bool closedEarly;
+
+  String titleFor(String lang) => lang == 'ky' ? titleKy ?? title : title;
+  String ownerFor(String lang) => lang == 'ky' ? ownerKy ?? owner : owner;
+  String storyFor(String lang) => lang == 'ky' ? storyKy ?? story : story;
+
+  int get current => bids.isEmpty ? startPrice : bids.last.amount;
+
+  /// Минимальная следующая ставка.
+  int get minNext => bids.isEmpty ? startPrice : current + step;
+  Bid? get leader => bids.isEmpty ? null : bids.last;
+  bool isEnded(DateTime now) => closedEarly || !now.isBefore(endsAt);
+
+  AuctionLot copyWith({
+    List<Bid>? bids,
+    bool? paid,
+    bool? closedEarly,
+    DateTime? endsAt,
+  }) => AuctionLot(
+    id: id,
+    title: title,
+    owner: owner,
+    story: story,
+    titleKy: titleKy,
+    ownerKy: ownerKy,
+    storyKy: storyKy,
+    startPrice: startPrice,
+    step: step,
+    endsAt: endsAt ?? this.endsAt,
+    bids: bids ?? this.bids,
+    fundraiserId: fundraiserId,
+    paid: paid ?? this.paid,
+    closedEarly: closedEarly ?? this.closedEarly,
+  );
+}
+
+/// Результат попытки сделать ставку.
+enum BidResult { ok, signIn, tooLow, ended, blocked }
+
+/// Модерация пользователя: предупреждения и блокировка.
+/// Правило: 2 предупреждения, после них — блокировка.
+class Moderation {
+  const Moderation({this.warnings = 0, this.blocked = false});
+  final int warnings;
+  final bool blocked;
+}
+
+const maxWarnings = 2;

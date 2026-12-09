@@ -624,5 +624,156 @@
   "chooseStaff": "Выберите сотрудника из пользователей",
   "darkTheme": "Тёмная тема (ночь)",
   "darkThemeHint": "Удобно вечером и бережёт глаза",
-  "appearance": "Оформление"
+  "appearance": "Оформление",
+  "auction": "Аукцион добра",
+  "auctionHint": "Вещи известных людей. Все деньги — на благотворительность",
+  "auctionActive": "Идут торги",
+  "auctionFinished": "Завершённые",
+  "currentBid": "Текущая ставка",
+  "startPriceLabel": "Стартовая цена",
+  "bidsCount": "{n, plural, =0{нет ставок} one{{n} ставка} few{{n} ставки} other{{n} ставок}}",
+  "@bidsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftDays": "осталось {d} д {h} ч",
+  "@timeLeftDays": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftHours": "осталось {h} ч {m} мин",
+  "@timeLeftHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionEnded": "Торги завершены",
+  "fromOwner": "От: {name}",
+  "@fromOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyGoesTo": "Куда пойдут деньги",
+  "toFundGeneral": "В фонд «Беш Ташта», кому нужнее",
+  "bidHistory": "История ставок",
+  "noBidsYet": "Ставок пока нет — станьте первым!",
+  "placeBid": "Сделать ставку",
+  "yourBid": "Ваша ставка, сом",
+  "minBidNote": "Минимум {sum} сом · шаг {step} сом",
+  "@minBidNote": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "bidPlaced": "Ставка принята! Вы лидируете.",
+  "bidTooLow": "Ставка меньше минимальной",
+  "signInToBid": "Чтобы делать ставки, войдите или зарегистрируйтесь",
+  "youLead": "Вы лидируете",
+  "youWon": "Вы выиграли! Оплатите лот",
+  "payLot": "Оплатить {sum} сом через ELQR",
+  "@payLot": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "lotPaid": "Оплачено. Деньги переданы на благотворительность",
+  "winnerIs": "Победитель: {name} — {sum} сом",
+  "@winnerIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "noWinner": "Ставок не было",
+  "finishAuction": "Завершить торги",
+  "finishAuctionConfirm": "Завершить торги сейчас? Победит последняя ставка.",
+  "newLot": "Выставить лот на аукцион",
+  "lotTitle": "Что за вещь",
+  "lotOwner": "Чья вещь (известный человек)",
+  "lotStory": "История вещи",
+  "lotStart": "Стартовая цена, сом",
+  "lotStep": "Шаг ставки, сом",
+  "lotDays": "Сколько дней идут торги",
+  "daysN": "{n} дн.",
+  "@daysN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionRules": "Лоты выставляет только фонд. Ставки могут делать все зарегистрированные пользователи. Побеждает самая высокая ставка в момент окончания. Победитель оплачивает через ELQR — деньги идут на благотворительность и засчитываются в рейтинг и лепёшки.",
+  "raisedByAuction": "Собрано на аукционе",
+  "openAuction": "Смотреть лоты",
+  "helpBtn": "Помочь",
+  "users": "Пользователи",
+  "usersHint": "Предупреждения и блокировка",
+  "warnUser": "Предупредить",
+  "warningsCount": "Предупреждений: {n} из 2",
+  "@warningsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blockUser": "Заблокировать",
+  "blockNow": "Заблокировать сразу",
+  "unblockUser": "Разблокировать",
+  "blockedLabel": "Заблокирован",
+  "warnReason": "Причина (пользователь увидит её)",
+  "warnTitle": "Предупреждение: {name}",
+  "@warnTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConfirm": "Заблокировать {name}? Он не сможет помогать, делать ставки, подавать заявки и жалобы.",
+  "@blockConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moderationRules": "Сначала 2 предупреждения, после них — блокировка. Заблокированный пользователь не может помогать, делать ставки, подавать заявки и жалобы. Разблокировка обнуляет предупреждения.",
+  "youAreBlocked": "Ваш аккаунт заблокирован администратором фонда",
+  "warnedSnack": "Предупреждение отправлено ({n} из 2)",
+  "@warnedSnack": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

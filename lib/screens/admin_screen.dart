@@ -8,7 +8,9 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
+import 'auction_screen.dart';
 import 'help_screens.dart';
+import 'users_admin_screen.dart';
 
 /// Кабинет администратора: дашборд, отчёты, очередь проверки.
 class AdminScreen extends StatefulWidget {
@@ -304,6 +306,60 @@ class _AdminScreenState extends State<AdminScreen> {
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: ListTile(
+          key: const Key('usersTile'),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const UsersAdminScreen())),
+          leading: Icon(
+            Icons.manage_accounts_outlined,
+            color: AppColors.urgent,
+          ),
+          title: Text(
+            l.users,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(l.usersHint),
+          trailing: ValueListenableBuilder(
+            valueListenable: Store.moderation,
+            builder: (context, m, _) => Text(
+              '${m.values.where((x) => x.blocked).length}',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.urgent,
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: ListTile(
+          key: const Key('auctionTile'),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const AuctionScreen())),
+          leading: const Icon(Icons.gavel, color: V2.amber),
+          title: Text(
+            l.auction,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(l.auctionActive),
+          trailing: ValueListenableBuilder(
+            valueListenable: Store.auctions,
+            builder: (context, lots, _) => Text(
+              '${lots.where((a) => !a.isEnded(DateTime.now())).length}',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: V2.amber,
               ),
             ),
           ),
@@ -937,6 +993,17 @@ class _AdminScreenState extends State<AdminScreen> {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const NewReportScreen()),
                 );
+              },
+            ),
+            ListTile(
+              key: const Key('menuNewLot'),
+              leading: const Icon(Icons.gavel),
+              title: Text(l.newLot),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const NewLotScreen()));
               },
             ),
             ListTile(

@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import 'application_screen.dart';
+import 'help_screens.dart';
 import 'needy_detail_screen.dart';
 
 class NeedyScreen extends StatefulWidget {
@@ -134,6 +135,8 @@ class _NeedyScreenState extends State<NeedyScreen> {
               child: FundCard(
                 f,
                 showCity: true,
+                onHelp: () => NeedyDetailScreen.openAndHelp(context, f),
+                onShare: () => showShareSheet(context, f),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => NeedyDetailScreen(f.id)),
                 ),

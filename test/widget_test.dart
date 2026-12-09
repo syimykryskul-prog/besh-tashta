@@ -71,12 +71,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Айбек, 7 лет').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Пожертвовать через ELQR'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Пожертвовать через ELQR'));
+    expect(find.byKey(const Key('shareBottom')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('helpBtn')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Оплатить 1 000 сом'));
     await tester.pumpAndSettle();
@@ -182,6 +178,168 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     appDark.value = false;
+  });
+
+  testWidgets('«Помочь» и «Поделиться» прямо на карточке сбора', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('share_aibek')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('soc_Facebook')), findsOneWidget);
+    expect(find.byKey(const Key('soc_TikTok')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('soc_WhatsApp')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('help_aibek')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Оплатить 1 000 сом'));
+    await tester.pumpAndSettle();
+    expect(find.text('Рахмат! Спасибо!'), findsOneWidget);
+  });
+
+  test('Аукцион: ставки, минимум, победа и оплата', () {
+    Store.reset();
+    final lot = Store.auctions.value.firstWhere((a) => a.id == 'kimono');
+    expect(lot.minNext, 26000);
+    expect(Store.placeBid('kimono', 30000, null), BidResult.signIn);
+    expect(Store.placeBid('kimono', 25500, 'Я'), BidResult.tooLow);
+    expect(Store.placeBid('kimono', 26000, 'Я'), BidResult.ok);
+    expect(Store.placeBid('chapan', 99000, 'Я'), BidResult.ended);
+    final before = Store.donated.value;
+    final aibek = Store.fundraisers.value.firstWhere((f) => f.id == 'aibek');
+    Store.finishAuction('kimono');
+    expect(Store.notifications.value.first.kind, NotificationKind.auction);
+    Store.payAuction('kimono');
+    expect(Store.donated.value, before + 26000);
+    expect(
+      Store.fundraisers.value.firstWhere((f) => f.id == 'aibek').collected,
+      aibek.collected + 26000,
+    );
+  });
+
+  testWidgets('Аукцион: ставка через экран лота', (tester) async {
+    await _pumpApp(tester);
+    final promo = find.byKey(const Key('auctionPromo'));
+    await tester.scrollUntilVisible(
+      promo,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(promo);
+    await tester.pumpAndSettle();
+    await tester.tap(promo);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lot_kimono')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('placeBid')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmBid')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ставка принята! Вы лидируете.'), findsOneWidget);
+    expect(find.text('26 000 сом'), findsWidgets);
+    final finish = find.byKey(const Key('finishAuction'));
+    await tester.scrollUntilVisible(
+      finish,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(finish);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('finishYes')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('payLot')));
+    await tester.pumpAndSettle();
+    expect(
+      Store.auctions.value.firstWhere((a) => a.id == 'kimono').paid,
+      isTrue,
+    );
+  });
+
+  testWidgets('Админ выставляет лот на аукцион', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Кабинет администратора'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Кабинет администратора'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menuNewLot')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('lotTitle')),
+      'Перчатки боксёра',
+    );
+    await tester.enterText(find.byKey(const Key('lotOwner')), 'Чемпион');
+    await tester.enterText(find.byKey(const Key('lotStart')), '5000');
+    await tester.pumpAndSettle();
+    final pub = find.byKey(const Key('publishLot'));
+    await tester.ensureVisible(pub);
+    await tester.pumpAndSettle();
+    await tester.tap(pub);
+    await tester.pumpAndSettle();
+    expect(Store.auctions.value.first.title, 'Перчатки боксёра');
+    expect(Store.notifications.value.first.kind, NotificationKind.auction);
+  });
+
+  testWidgets('Админ: 2 предупреждения, потом блокировка', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Кабинет администратора'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Кабинет администратора'));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('usersTile'));
+    await tester.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('usersSearch')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('usersSearch')), '0700 111');
+    await tester.pumpAndSettle();
+    const phone = '+996 700 111 222';
+    for (var i = 1; i <= 2; i++) {
+      await tester.tap(find.byKey(const Key('warn_996700111222')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('warnYes')));
+      await tester.pumpAndSettle();
+      expect(Store.moderationOf(phone).warnings, i);
+    }
+    expect(find.byKey(const Key('warn_996700111222')), findsNothing);
+    await tester.tap(find.byKey(const Key('block_996700111222')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('blockYes')));
+    await tester.pumpAndSettle();
+    expect(Store.isBlocked(phone), isTrue);
+    expect(find.text('Заблокирован'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('unblock_996700111222')));
+    await tester.pumpAndSettle();
+    expect(Store.moderationOf(phone).warnings, 0);
+  });
+
+  test('Заблокированный не может делать ставки', () {
+    Store.reset();
+    expect(
+      Store.placeBid('kimono', 30000, 'Я', blocked: true),
+      BidResult.blocked,
+    );
   });
 
   testWidgets('Админ: одобрение заявки', (tester) async {

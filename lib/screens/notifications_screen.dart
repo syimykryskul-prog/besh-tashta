@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import '../widgets/v2.dart';
 
 /// Уведомления: слова благодарности от ИИ, новые сборы, новости.
 /// В настоящем приложении они же приходят push-уведомлениями.
@@ -61,6 +62,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Icons.assignment_turned_in_outlined,
                       AppColors.primary,
                     ),
+                    NotificationKind.auction => (Icons.gavel, V2.amber),
                   };
                   return Card(
                     child: Padding(

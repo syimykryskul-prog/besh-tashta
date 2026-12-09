@@ -2320,6 +2320,336 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Оформление'**
   String get appearance;
+
+  /// No description provided for @auction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аукцион добра'**
+  String get auction;
+
+  /// No description provided for @auctionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вещи известных людей. Все деньги — на благотворительность'**
+  String get auctionHint;
+
+  /// No description provided for @auctionActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идут торги'**
+  String get auctionActive;
+
+  /// No description provided for @auctionFinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершённые'**
+  String get auctionFinished;
+
+  /// No description provided for @currentBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая ставка'**
+  String get currentBid;
+
+  /// No description provided for @startPriceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стартовая цена'**
+  String get startPriceLabel;
+
+  /// No description provided for @bidsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, =0{нет ставок} one{{n} ставка} few{{n} ставки} other{{n} ставок}}'**
+  String bidsCount(int n);
+
+  /// No description provided for @timeLeftDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {d} д {h} ч'**
+  String timeLeftDays(int d, int h);
+
+  /// No description provided for @timeLeftHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {h} ч {m} мин'**
+  String timeLeftHours(int h, int m);
+
+  /// No description provided for @auctionEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Торги завершены'**
+  String get auctionEnded;
+
+  /// No description provided for @fromOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'От: {name}'**
+  String fromOwner(String name);
+
+  /// No description provided for @moneyGoesTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда пойдут деньги'**
+  String get moneyGoesTo;
+
+  /// No description provided for @toFundGeneral.
+  ///
+  /// In ru, this message translates to:
+  /// **'В фонд «Беш Ташта», кому нужнее'**
+  String get toFundGeneral;
+
+  /// No description provided for @bidHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История ставок'**
+  String get bidHistory;
+
+  /// No description provided for @noBidsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставок пока нет — станьте первым!'**
+  String get noBidsYet;
+
+  /// No description provided for @placeBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать ставку'**
+  String get placeBid;
+
+  /// No description provided for @yourBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша ставка, сом'**
+  String get yourBid;
+
+  /// No description provided for @minBidNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум {sum} сом · шаг {step} сом'**
+  String minBidNote(String sum, String step);
+
+  /// No description provided for @bidPlaced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка принята! Вы лидируете.'**
+  String get bidPlaced;
+
+  /// No description provided for @bidTooLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка меньше минимальной'**
+  String get bidTooLow;
+
+  /// No description provided for @signInToBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы делать ставки, войдите или зарегистрируйтесь'**
+  String get signInToBid;
+
+  /// No description provided for @youLead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы лидируете'**
+  String get youLead;
+
+  /// No description provided for @youWon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы выиграли! Оплатите лот'**
+  String get youWon;
+
+  /// No description provided for @payLot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить {sum} сом через ELQR'**
+  String payLot(String sum);
+
+  /// No description provided for @lotPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено. Деньги переданы на благотворительность'**
+  String get lotPaid;
+
+  /// No description provided for @winnerIs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Победитель: {name} — {sum} сом'**
+  String winnerIs(String name, String sum);
+
+  /// No description provided for @noWinner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставок не было'**
+  String get noWinner;
+
+  /// No description provided for @finishAuction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить торги'**
+  String get finishAuction;
+
+  /// No description provided for @finishAuctionConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить торги сейчас? Победит последняя ставка.'**
+  String get finishAuctionConfirm;
+
+  /// No description provided for @newLot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выставить лот на аукцион'**
+  String get newLot;
+
+  /// No description provided for @lotTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что за вещь'**
+  String get lotTitle;
+
+  /// No description provided for @lotOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чья вещь (известный человек)'**
+  String get lotOwner;
+
+  /// No description provided for @lotStory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История вещи'**
+  String get lotStory;
+
+  /// No description provided for @lotStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стартовая цена, сом'**
+  String get lotStart;
+
+  /// No description provided for @lotStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг ставки, сом'**
+  String get lotStep;
+
+  /// No description provided for @lotDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько дней идут торги'**
+  String get lotDays;
+
+  /// No description provided for @daysN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} дн.'**
+  String daysN(int n);
+
+  /// No description provided for @auctionRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лоты выставляет только фонд. Ставки могут делать все зарегистрированные пользователи. Побеждает самая высокая ставка в момент окончания. Победитель оплачивает через ELQR — деньги идут на благотворительность и засчитываются в рейтинг и лепёшки.'**
+  String get auctionRules;
+
+  /// No description provided for @raisedByAuction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрано на аукционе'**
+  String get raisedByAuction;
+
+  /// No description provided for @openAuction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть лоты'**
+  String get openAuction;
+
+  /// No description provided for @helpBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помочь'**
+  String get helpBtn;
+
+  /// No description provided for @users.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователи'**
+  String get users;
+
+  /// No description provided for @usersHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупреждения и блокировка'**
+  String get usersHint;
+
+  /// No description provided for @warnUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупредить'**
+  String get warnUser;
+
+  /// No description provided for @warningsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупреждений: {n} из 2'**
+  String warningsCount(int n);
+
+  /// No description provided for @blockUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать'**
+  String get blockUser;
+
+  /// No description provided for @blockNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать сразу'**
+  String get blockNow;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get unblockUser;
+
+  /// No description provided for @blockedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован'**
+  String get blockedLabel;
+
+  /// No description provided for @warnReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина (пользователь увидит её)'**
+  String get warnReason;
+
+  /// No description provided for @warnTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупреждение: {name}'**
+  String warnTitle(String name);
+
+  /// No description provided for @blockConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать {name}? Он не сможет помогать, делать ставки, подавать заявки и жалобы.'**
+  String blockConfirm(String name);
+
+  /// No description provided for @moderationRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала 2 предупреждения, после них — блокировка. Заблокированный пользователь не может помогать, делать ставки, подавать заявки и жалобы. Разблокировка обнуляет предупреждения.'**
+  String get moderationRules;
+
+  /// No description provided for @youAreBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш аккаунт заблокирован администратором фонда'**
+  String get youAreBlocked;
+
+  /// No description provided for @warnedSnack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупреждение отправлено ({n} из 2)'**
+  String warnedSnack(int n);
 }
 
 class _AppLocalizationsDelegate
