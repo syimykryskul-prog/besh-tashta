@@ -1223,3 +1223,269 @@ class SubscriptionCard extends StatelessWidget {
     );
   }
 }
+
+String complaintReasonLabel(AppLocalizations l, ComplaintReason r) =>
+    switch (r) {
+      ComplaintReason.fraud => l.reasonFraud,
+      ComplaintReason.falseInfo => l.reasonFalse,
+      ComplaintReason.alreadyHelped => l.reasonHelped,
+      ComplaintReason.other => l.reasonOther,
+    };
+
+/// Жалоба на сбор: видна администратору.
+Future<void> showComplaintSheet(BuildContext context, Fundraiser f) async {
+  final l = AppLocalizations.of(context)!;
+  final comment = TextEditingController();
+  var reason = ComplaintReason.fraud;
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          24 + MediaQuery.of(ctx).viewInsets.bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.complaintTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            RadioGroup<ComplaintReason>(
+              groupValue: reason,
+              onChanged: (v) => set(() => reason = v!),
+              child: Column(
+                children: [
+                  for (final r in ComplaintReason.values)
+                    RadioListTile(
+                      value: r,
+                      title: Text(complaintReasonLabel(l, r)),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                ],
+              ),
+            ),
+            TextField(
+              controller: comment,
+              maxLines: 3,
+              decoration: _deco(l.complaintComment),
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              key: const Key('sendComplaint'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.send),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (ok == true && context.mounted) {
+    final added = Store.addComplaint(
+      Complaint(
+        id: 'c${DateTime.now().microsecondsSinceEpoch}',
+        fundraiserId: f.id,
+        reason: reason,
+        comment: comment.text.trim(),
+        from: Session.user.value?.name ?? 'Гость',
+      ),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(added ? l.complaintSent : l.alreadyComplained)),
+    );
+  }
+  comment.dispose();
+}
+
+/// Админ: жалобы на сборы.
+/// Больше 100 жалоб — сбор здесь, на проверке. Больше 1000 — удалён сам.
+class ComplaintsScreen extends StatelessWidget {
+  const ComplaintsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final canEdit = Session.adminRole != AdminRole.viewer;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.complaints)),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          Store.complaints,
+          Store.fundraisers,
+          Store.removed,
+        ]),
+        builder: (context, _) {
+          final review = Store.fundraisers.value
+              .where((f) => f.complaints > complaintsReviewThreshold)
+              .toList();
+          final below = Store.fundraisers.value
+              .where(
+                (f) =>
+                    f.complaints > 0 &&
+                    f.complaints <= complaintsReviewThreshold,
+              )
+              .length;
+          final removed = Store.removed.value;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.tint,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  l.complaintsRule,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+              SectionHeader(l.underReview),
+              if (review.isEmpty)
+                Text(
+                  l.noComplaints,
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              for (final f in review) _reviewCard(context, l, f, canEdit),
+              if (below > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l.belowThreshold(below),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              if (removed.isNotEmpty) ...[
+                SectionHeader(l.removedFundraisers),
+                for (final f in removed)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.urgent,
+                      ),
+                      title: Text(
+                        f.name,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      subtitle: Text(
+                        '${f.removedAuto ? l.removedAuto : l.removedByAdmin}\n'
+                        '${l.movedToFund(l.som(fmt(f.collected)))}',
+                      ),
+                      isThreeLine: true,
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _reviewCard(
+    BuildContext context,
+    AppLocalizations l,
+    Fundraiser f,
+    bool canEdit,
+  ) {
+    final items = Store.complaints.value
+        .where((c) => c.fundraiserId == f.id && !c.resolved)
+        .toList();
+    final byReason = <ComplaintReason, int>{};
+    for (final c in items) {
+      byReason[c.reason] = (byReason[c.reason] ?? 0) + 1;
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.flag, color: AppColors.urgent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    f.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  l.complaintsN(f.complaints),
+                  style: const TextStyle(
+                    color: AppColors.urgent,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: f.complaints / complaintsAutoRemoveThreshold,
+              color: AppColors.urgent,
+              backgroundColor: AppColors.line,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            const SizedBox(height: 8),
+            for (final e in byReason.entries)
+              Text('• ${complaintReasonLabel(l, e.key)}: ${e.value}'),
+            for (final c in items.where((c) => c.comment.isNotEmpty).take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '«${c.comment}» — ${c.from}',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+              ),
+            const SizedBox(height: 4),
+            Text(
+              '${l.som(fmt(f.collected))} ${l.collected}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => NeedyDetailScreen(f.id)),
+                  ),
+                  child: Text(l.fundraiser),
+                ),
+                if (canEdit) ...[
+                  FilledButton(
+                    onPressed: () => Store.clearComplaints(f.id),
+                    child: Text(l.allGood),
+                  ),
+                  FilledButton(
+                    key: Key('remove_${f.id}'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.urgent,
+                    ),
+                    onPressed: () => Store.removeFundraiser(f.id),
+                    child: Text(l.removeFundraiser),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

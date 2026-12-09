@@ -17,9 +17,30 @@ class NeedyDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: Store.fundraisers,
-    builder: (context, all, _) =>
-        _build(context, all.firstWhere((f) => f.id == id)),
+    builder: (context, all, _) {
+      final f = all.where((f) => f.id == id).firstOrNull;
+      return f == null ? _removed(context) : _build(context, f);
+    },
   );
+
+  /// Сбор удалён по жалобам: деньги переданы в фонд.
+  Widget _removed(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.fundraiser)),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.block, size: 48, color: AppColors.urgent),
+            const SizedBox(height: 12),
+            Text(l.fundraiserRemoved, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _build(BuildContext context, Fundraiser f) {
     final l = AppLocalizations.of(context)!;
@@ -209,6 +230,14 @@ class NeedyDetailScreen extends StatelessWidget {
               icon: const Icon(Icons.checkroom),
               label: Text(l.giveItems),
             ),
+            const SizedBox(height: 6),
+            TextButton.icon(
+              key: const Key('complain'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+              onPressed: () => showComplaintSheet(context, f),
+              icon: const Icon(Icons.flag_outlined),
+              label: Text(l.reportProblem),
+            ),
             if (canEdit) ...[
               const SizedBox(height: 10),
               TextButton.icon(
@@ -234,17 +263,16 @@ class NeedyDetailScreen extends StatelessWidget {
     final amount = r.amount;
     if (r.monthly) Store.subscription.value = amount;
     final bt = beshTashtaFor(amount);
-    final text = AiThanks.generate(
-      lang: Localizations.localeOf(context).languageCode,
+    final (ru, ky) = AiThanks.generateBoth(
       name: Session.user.value?.name,
       amount: amount,
       target: f.name,
       beshTashta: bt,
+      honoree: r.honoree,
     );
-    final l = AppLocalizations.of(context)!;
-    final full = r.honoree == null ? text : '$text\n${l.honorDone(r.honoree!)}';
-    Store.donate(f.id, amount, full);
-    _showThanks(context, aiText: full, earned: bt);
+    Store.donate(f.id, amount, ru, ky);
+    final lang = Localizations.localeOf(context).languageCode;
+    _showThanks(context, aiText: lang == 'ky' ? ky : ru, earned: bt);
   }
 
   Future<void> _showReceipt(BuildContext context) async {

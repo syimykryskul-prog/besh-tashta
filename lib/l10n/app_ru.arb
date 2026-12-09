@@ -523,5 +523,63 @@
         "type": "String"
       }
     }
+  },
+  "reportProblem": "Пожаловаться на сбор",
+  "complaintTitle": "Что не так со сбором?",
+  "reasonFraud": "Похоже на мошенничество",
+  "reasonFalse": "Неверная информация",
+  "reasonHelped": "Человеку уже помогли",
+  "reasonOther": "Другое",
+  "complaintComment": "Подробнее (необязательно)",
+  "complaintSent": "Жалоба отправлена. Администратор проверит сбор.",
+  "complaints": "Жалобы",
+  "allGood": "Всё в порядке",
+  "resolved": "Проверено",
+  "noComplaints": "Жалоб нет",
+  "companyName": "Название компании",
+  "inn": "ИНН (14 цифр)",
+  "contactPerson": "Контактное лицо",
+  "companyLogo": "Логотип компании",
+  "aboutCompany": "О компании",
+  "companyHint": "Компания попадёт в рейтинг компаний",
+  "innLabel": "ИНН: {inn}",
+  "@innLabel": {
+    "placeholders": {
+      "inn": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintsN": "{count, plural, one{{count} жалоба} few{{count} жалобы} other{{count} жалоб}}",
+  "@complaintsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "complaintsRule": "Сбор попадает на проверку администратору, когда жалоб больше 100. Если жалоб больше 1000, сбор удаляется автоматически, а собранные деньги переходят в фонд.",
+  "underReview": "На проверке",
+  "removedFundraisers": "Удалённые сборы",
+  "removeFundraiser": "Удалить сбор",
+  "removedAuto": "Удалён автоматически: больше 1000 жалоб",
+  "removedByAdmin": "Удалён администратором после проверки",
+  "movedToFund": "{amount} передано в фонд",
+  "@movedToFund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyComplained": "Вы уже пожаловались на этот сбор",
+  "fundraiserRemoved": "Сбор удалён. Собранные деньги переданы в фонд и пойдут другим нуждающимся.",
+  "belowThreshold": "Ещё {count} сборов с жалобами (меньше 100)",
+  "@belowThreshold": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

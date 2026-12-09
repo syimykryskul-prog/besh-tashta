@@ -1069,4 +1069,111 @@ class AppLocalizationsRu extends AppLocalizations {
   String valueSom(String amount) {
     return 'Оценка: $amount';
   }
+
+  @override
+  String get reportProblem => 'Пожаловаться на сбор';
+
+  @override
+  String get complaintTitle => 'Что не так со сбором?';
+
+  @override
+  String get reasonFraud => 'Похоже на мошенничество';
+
+  @override
+  String get reasonFalse => 'Неверная информация';
+
+  @override
+  String get reasonHelped => 'Человеку уже помогли';
+
+  @override
+  String get reasonOther => 'Другое';
+
+  @override
+  String get complaintComment => 'Подробнее (необязательно)';
+
+  @override
+  String get complaintSent => 'Жалоба отправлена. Администратор проверит сбор.';
+
+  @override
+  String get complaints => 'Жалобы';
+
+  @override
+  String get allGood => 'Всё в порядке';
+
+  @override
+  String get resolved => 'Проверено';
+
+  @override
+  String get noComplaints => 'Жалоб нет';
+
+  @override
+  String get companyName => 'Название компании';
+
+  @override
+  String get inn => 'ИНН (14 цифр)';
+
+  @override
+  String get contactPerson => 'Контактное лицо';
+
+  @override
+  String get companyLogo => 'Логотип компании';
+
+  @override
+  String get aboutCompany => 'О компании';
+
+  @override
+  String get companyHint => 'Компания попадёт в рейтинг компаний';
+
+  @override
+  String innLabel(String inn) {
+    return 'ИНН: $inn';
+  }
+
+  @override
+  String complaintsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count жалоб',
+      few: '$count жалобы',
+      one: '$count жалоба',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get complaintsRule =>
+      'Сбор попадает на проверку администратору, когда жалоб больше 100. Если жалоб больше 1000, сбор удаляется автоматически, а собранные деньги переходят в фонд.';
+
+  @override
+  String get underReview => 'На проверке';
+
+  @override
+  String get removedFundraisers => 'Удалённые сборы';
+
+  @override
+  String get removeFundraiser => 'Удалить сбор';
+
+  @override
+  String get removedAuto => 'Удалён автоматически: больше 1000 жалоб';
+
+  @override
+  String get removedByAdmin => 'Удалён администратором после проверки';
+
+  @override
+  String movedToFund(String amount) {
+    return '$amount передано в фонд';
+  }
+
+  @override
+  String get alreadyComplained => 'Вы уже пожаловались на этот сбор';
+
+  @override
+  String get fundraiserRemoved =>
+      'Сбор удалён. Собранные деньги переданы в фонд и пойдут другим нуждающимся.';
+
+  @override
+  String belowThreshold(int count) {
+    return 'Ещё $count сборов с жалобами (меньше 100)';
+  }
 }

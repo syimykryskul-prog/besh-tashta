@@ -2008,6 +2008,186 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Оценка: {amount}'**
   String valueSom(String amount);
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пожаловаться на сбор'**
+  String get reportProblem;
+
+  /// No description provided for @complaintTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что не так со сбором?'**
+  String get complaintTitle;
+
+  /// No description provided for @reasonFraud.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похоже на мошенничество'**
+  String get reasonFraud;
+
+  /// No description provided for @reasonFalse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверная информация'**
+  String get reasonFalse;
+
+  /// No description provided for @reasonHelped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Человеку уже помогли'**
+  String get reasonHelped;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get reasonOther;
+
+  /// No description provided for @complaintComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее (необязательно)'**
+  String get complaintComment;
+
+  /// No description provided for @complaintSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалоба отправлена. Администратор проверит сбор.'**
+  String get complaintSent;
+
+  /// No description provided for @complaints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалобы'**
+  String get complaints;
+
+  /// No description provided for @allGood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё в порядке'**
+  String get allGood;
+
+  /// No description provided for @resolved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено'**
+  String get resolved;
+
+  /// No description provided for @noComplaints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалоб нет'**
+  String get noComplaints;
+
+  /// No description provided for @companyName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название компании'**
+  String get companyName;
+
+  /// No description provided for @inn.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИНН (14 цифр)'**
+  String get inn;
+
+  /// No description provided for @contactPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактное лицо'**
+  String get contactPerson;
+
+  /// No description provided for @companyLogo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логотип компании'**
+  String get companyLogo;
+
+  /// No description provided for @aboutCompany.
+  ///
+  /// In ru, this message translates to:
+  /// **'О компании'**
+  String get aboutCompany;
+
+  /// No description provided for @companyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания попадёт в рейтинг компаний'**
+  String get companyHint;
+
+  /// No description provided for @innLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИНН: {inn}'**
+  String innLabel(String inn);
+
+  /// No description provided for @complaintsN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} жалоба} few{{count} жалобы} other{{count} жалоб}}'**
+  String complaintsN(int count);
+
+  /// No description provided for @complaintsRule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбор попадает на проверку администратору, когда жалоб больше 100. Если жалоб больше 1000, сбор удаляется автоматически, а собранные деньги переходят в фонд.'**
+  String get complaintsRule;
+
+  /// No description provided for @underReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get underReview;
+
+  /// No description provided for @removedFundraisers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалённые сборы'**
+  String get removedFundraisers;
+
+  /// No description provided for @removeFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить сбор'**
+  String get removeFundraiser;
+
+  /// No description provided for @removedAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалён автоматически: больше 1000 жалоб'**
+  String get removedAuto;
+
+  /// No description provided for @removedByAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалён администратором после проверки'**
+  String get removedByAdmin;
+
+  /// No description provided for @movedToFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} передано в фонд'**
+  String movedToFund(String amount);
+
+  /// No description provided for @alreadyComplained.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уже пожаловались на этот сбор'**
+  String get alreadyComplained;
+
+  /// No description provided for @fundraiserRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбор удалён. Собранные деньги переданы в фонд и пойдут другим нуждающимся.'**
+  String get fundraiserRemoved;
+
+  /// No description provided for @belowThreshold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {count} сборов с жалобами (меньше 100)'**
+  String belowThreshold(int count);
 }
 
 class _AppLocalizationsDelegate

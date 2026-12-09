@@ -229,6 +229,31 @@ class _AdminScreenState extends State<AdminScreen> {
       const SizedBox(height: 10),
       Card(
         child: ListTile(
+          key: const Key('complaintsTile'),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ComplaintsScreen())),
+          leading: const Icon(Icons.flag_outlined, color: AppColors.urgent),
+          title: Text(
+            l.complaints,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          trailing: ValueListenableBuilder(
+            valueListenable: Store.fundraisers,
+            builder: (context, all, _) => Text(
+              '${all.where((f) => f.complaints > complaintsReviewThreshold).length}',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.urgent,
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: ListTile(
           key: const Key('goodsTile'),
           onTap: () => Navigator.of(
             context,

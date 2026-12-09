@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:besh_tashta/data/models.dart';
+import 'package:besh_tashta/data/ai_thanks.dart';
 import 'package:besh_tashta/data/session.dart';
 import 'package:besh_tashta/data/store.dart';
 import 'package:besh_tashta/screens/help_screens.dart';
@@ -23,6 +24,7 @@ void main() {
   _smoke('ru');
   _smoke('ky');
   _itemsFlow();
+  _kyThanksAndComplaint();
 
   test('Статусы жертвователей и волонтёров по порогам', () {
     expect(donorStatus(0), Status.krasavchik);
@@ -182,6 +184,76 @@ void main() {
   );
 }
 
+void _kyThanksAndComplaint() {
+  testWidgets('Кыргызский язык: благодарность на кыргызском; жалоба', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    Store.donate('saira', 1000, 'Спасибо', 'Рахмат, ыраазыбыз');
+    expect(Store.notifications.value.first.textFor('ky'), 'Рахмат, ыраазыбыз');
+    expect(Store.notifications.value.first.textFor('ru'), 'Спасибо');
+    final (ru, ky) = AiThanks.generateBoth(
+      amount: 1000,
+      target: 'Тест',
+      beshTashta: 10,
+    );
+    expect(ru == ky, isFalse);
+
+    Navigator.of(
+      tester.element(find.byType(Scaffold).last),
+    ).push(MaterialPageRoute(builder: (_) => const NeedyDetailScreen('aibek')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('complain')),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byKey(const Key('complain')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sendComplaint')));
+    await tester.pumpAndSettle();
+    expect(Store.complaints.value.first.fundraiserId, 'aibek');
+    expect(
+      Store.fundraisers.value.firstWhere((f) => f.id == 'aibek').complaints,
+      3,
+    );
+    // Повторно жаловаться нельзя.
+    expect(
+      Store.addComplaint(
+        const Complaint(
+          id: 'x',
+          fundraiserId: 'aibek',
+          reason: ComplaintReason.other,
+          comment: '',
+          from: 'Тест',
+        ),
+      ),
+      isFalse,
+    );
+  });
+
+  test('Больше 1000 жалоб — сбор удаляется, деньги уходят в фонд', () {
+    Session.reset();
+    final f = Store.fundraisers.value.firstWhere((f) => f.id == 'toktogulovy');
+    Store.fundraisers.value = [
+      for (final x in Store.fundraisers.value)
+        if (x.id == f.id) x.copyWith(complaints: 1000) else x,
+    ];
+    Store.addComplaint(
+      Complaint(
+        id: 'y',
+        fundraiserId: f.id,
+        reason: ComplaintReason.fraud,
+        comment: '',
+        from: 'Тест',
+      ),
+    );
+    expect(Store.fundraisers.value.any((x) => x.id == f.id), isFalse);
+    expect(Store.removed.value.first.removedAuto, isTrue);
+    expect(Store.movedToFund.value, f.collected);
+  });
+}
+
 void _itemsFlow() {
   testWidgets('Вещь: отправка, админ принимает, оценка идёт в рейтинг', (
     tester,
@@ -267,6 +339,7 @@ void _smoke(String lang) {
       'map': const HelpMapScreen(),
       'goods': const AdminGoodsScreen(),
       'report': const NewReportScreen(),
+      'complaints': const ComplaintsScreen(),
       'closed': const NeedyDetailScreen('naryn'),
       'open': const NeedyDetailScreen('saira'),
     };

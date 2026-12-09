@@ -38,6 +38,20 @@ class Store {
     List.of(MockData.serviceOffers),
   );
 
+  /// Жалобы на сборы.
+  static final ValueNotifier<List<Complaint>> complaints = ValueNotifier(
+    List.of(MockData.complaints),
+  );
+
+  /// Удалённые сборы (по жалобам). Их деньги переданы в фонд.
+  static final ValueNotifier<List<Fundraiser>> removed = ValueNotifier([]);
+
+  /// Деньги удалённых сборов, переданные в общий фонд.
+  static final ValueNotifier<int> movedToFund = ValueNotifier(0);
+
+  /// На какие сборы текущий пользователь уже пожаловался (1 жалоба на сбор).
+  static final Set<String> myComplaints = {};
+
   /// Ежемесячная подписка текущего пользователя, сом (null — нет).
   static final ValueNotifier<int?> subscription = ValueNotifier(null);
 
@@ -55,6 +69,10 @@ class Store {
     itemOffers.value = List.of(MockData.itemOffers);
     serviceOffers.value = List.of(MockData.serviceOffers);
     subscription.value = null;
+    complaints.value = List.of(MockData.complaints);
+    removed.value = [];
+    movedToFund.value = 0;
+    myComplaints.clear();
   }
 
   static void notify(AppNotification n) {
@@ -64,7 +82,12 @@ class Store {
 
   /// Пожертвование через ELQR: сумма засчитывается сразу.
   /// Если собрана вся сумма — сбор автоматически становится закрытым.
-  static void donate(String fundraiserId, int amount, String thanksText) {
+  static void donate(
+    String fundraiserId,
+    int amount,
+    String thanksText, [
+    String? thanksKy,
+  ]) {
     fundraisers.value = [
       for (final f in fundraisers.value)
         if (f.id == fundraiserId)
@@ -79,6 +102,7 @@ class Store {
         'Рахмат!',
         thanksText,
         DateTime.now(),
+        textKy: thanksKy,
       ),
     );
   }
@@ -98,6 +122,7 @@ class Store {
         'Новый сбор: ${f.name}',
         f.story,
         DateTime.now(),
+        titleKy: 'Жаңы чогултуу: ${f.name}',
       ),
     );
   }
@@ -142,6 +167,10 @@ class Store {
           'Фонд принял: ${o.description}. Оценка $value сом засчитана в рейтинг, '
               '+${beshTashtaFor(value)} ${lepeshkaWord(beshTashtaFor(value))}.',
           DateTime.now(),
+          titleKy: 'Рахмат! Буюм кабыл алынды',
+          textKy:
+              'Фонд кабыл алды: ${o.description}. $value сом баасы рейтингге '
+              'кошулду, +${beshTashtaFor(value)} нан.',
         ),
       );
     }
@@ -163,4 +192,59 @@ class Store {
         if (f.id == fundraiserId) f.copyWith(report: [...f.report, e]) else f,
     ];
   }
+
+  /// Жалоба: +1 к счётчику сбора. Больше 1000 — сбор удаляется сам.
+  /// Возвращает false, если пользователь уже жаловался на этот сбор.
+  static bool addComplaint(Complaint c) {
+    if (!myComplaints.add(c.fundraiserId)) return false;
+    complaints.value = [c, ...complaints.value];
+    Fundraiser? f;
+    fundraisers.value = [
+      for (final x in fundraisers.value)
+        if (x.id == c.fundraiserId)
+          f = x.copyWith(complaints: x.complaints + 1)
+        else
+          x,
+    ];
+    if (f != null && f.complaints > complaintsAutoRemoveThreshold) {
+      removeFundraiser(f.id, auto: true);
+    }
+    return true;
+  }
+
+  /// Удалить сбор: он пропадает из списков, собранные деньги идут в фонд.
+  static void removeFundraiser(String id, {bool auto = false}) {
+    final f = fundraisers.value.firstWhere((f) => f.id == id);
+    fundraisers.value = [
+      for (final x in fundraisers.value)
+        if (x.id != id) x,
+    ];
+    removed.value = [f.copyWith(removedAuto: auto), ...removed.value];
+    movedToFund.value = movedToFund.value + f.collected;
+    complaints.value = [
+      for (final c in complaints.value)
+        if (c.fundraiserId == id) _resolved(c) else c,
+    ];
+  }
+
+  /// Админ проверил: всё в порядке — счётчик жалоб обнуляется.
+  static void clearComplaints(String fundraiserId) {
+    fundraisers.value = [
+      for (final x in fundraisers.value)
+        if (x.id == fundraiserId) x.copyWith(complaints: 0) else x,
+    ];
+    complaints.value = [
+      for (final c in complaints.value)
+        if (c.fundraiserId == fundraiserId) _resolved(c) else c,
+    ];
+  }
+
+  static Complaint _resolved(Complaint c) => Complaint(
+    id: c.id,
+    fundraiserId: c.fundraiserId,
+    reason: c.reason,
+    comment: c.comment,
+    from: c.from,
+    resolved: true,
+  );
 }

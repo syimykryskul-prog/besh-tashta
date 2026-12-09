@@ -26,6 +26,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final ml = MaterialLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -87,14 +88,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     ),
                                   ),
                                 Text(
-                                  n.title,
+                                  n.titleFor(lang),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  n.text,
+                                  n.textFor(lang),
                                   style: const TextStyle(height: 1.35),
                                 ),
                                 const SizedBox(height: 4),

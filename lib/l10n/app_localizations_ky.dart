@@ -1044,4 +1044,105 @@ class AppLocalizationsKy extends AppLocalizations {
   String valueSom(String amount) {
     return 'Баасы: $amount';
   }
+
+  @override
+  String get reportProblem => 'Чогултууга даттануу';
+
+  @override
+  String get complaintTitle => 'Чогултууда эмне туура эмес?';
+
+  @override
+  String get reasonFraud => 'Алдамчылыкка окшош';
+
+  @override
+  String get reasonFalse => 'Туура эмес маалымат';
+
+  @override
+  String get reasonHelped => 'Адамга буга чейин жардам берилген';
+
+  @override
+  String get reasonOther => 'Башка';
+
+  @override
+  String get complaintComment => 'Кененирээк (милдеттүү эмес)';
+
+  @override
+  String get complaintSent =>
+      'Даттануу жөнөтүлдү. Администратор чогултууну текшерет.';
+
+  @override
+  String get complaints => 'Даттануулар';
+
+  @override
+  String get allGood => 'Баары жайында';
+
+  @override
+  String get resolved => 'Текшерилди';
+
+  @override
+  String get noComplaints => 'Даттануу жок';
+
+  @override
+  String get companyName => 'Компаниянын аталышы';
+
+  @override
+  String get inn => 'ИНН (14 сан)';
+
+  @override
+  String get contactPerson => 'Байланышуучу адам';
+
+  @override
+  String get companyLogo => 'Компаниянын логотиби';
+
+  @override
+  String get aboutCompany => 'Компания тууралуу';
+
+  @override
+  String get companyHint => 'Компания компаниялардын рейтингине кирет';
+
+  @override
+  String innLabel(String inn) {
+    return 'ИНН: $inn';
+  }
+
+  @override
+  String complaintsN(int count) {
+    return '$count даттануу';
+  }
+
+  @override
+  String get complaintsRule =>
+      'Даттануу 100дөн ашканда чогултуу администраторго текшерүүгө түшөт. Даттануу 1000ден ашса, чогултуу автоматтык түрдө өчүрүлөт, чогулган акча фондго өтөт.';
+
+  @override
+  String get underReview => 'Текшерүүдө';
+
+  @override
+  String get removedFundraisers => 'Өчүрүлгөн чогултуулар';
+
+  @override
+  String get removeFundraiser => 'Чогултууну өчүрүү';
+
+  @override
+  String get removedAuto => 'Автоматтык түрдө өчүрүлдү: 1000ден ашык даттануу';
+
+  @override
+  String get removedByAdmin => 'Текшерүүдөн кийин администратор өчүрдү';
+
+  @override
+  String movedToFund(String amount) {
+    return '$amount фондго өткөрүлдү';
+  }
+
+  @override
+  String get alreadyComplained => 'Сиз бул чогултууга буга чейин даттангансыз';
+
+  @override
+  String get fundraiserRemoved =>
+      'Чогултуу өчүрүлдү. Чогулган акча фондго өткөрүлүп, башка муктаждарга жумшалат.';
+
+  @override
+  String belowThreshold(int count) {
+    return 'Дагы $count чогултууда даттануу бар (100дөн аз)';
+  }
 }

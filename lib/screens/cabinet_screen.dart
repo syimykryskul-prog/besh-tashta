@@ -120,6 +120,21 @@ class _CabinetScreenState extends State<CabinetScreen> {
                       ),
                     ],
                   ),
+                  if (user != null && user.isCompany && user.inn.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          [
+                            l.innLabel(user.inn),
+                            if (user.contactPerson.isNotEmpty)
+                              user.contactPerson,
+                          ].join(' · '),
+                          style: const TextStyle(color: AppColors.muted),
+                        ),
+                      ),
+                    ),
                   if (user != null && user.about.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Align(

@@ -237,6 +237,8 @@ class ProfileSetupScreen extends StatefulWidget {
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _name = TextEditingController();
   final _city = TextEditingController();
+  final _inn = TextEditingController();
+  final _contact = TextEditingController();
   bool _donor = true;
   bool _volunteer = false;
   bool _needy = false;
@@ -250,12 +252,18 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   void dispose() {
     _name.dispose();
     _city.dispose();
+    _inn.dispose();
+    _contact.dispose();
     _about.dispose();
     super.dispose();
   }
 
+  bool get _isCompany => _gender == Gender.company;
+
   bool get _valid =>
       _name.text.trim().length >= 2 &&
+      (_gender != Gender.company ||
+          _inn.text.replaceAll(RegExp(r'\D'), '').length == 14) &&
       _agree &&
       (_donor || _volunteer || _needy);
 
@@ -267,6 +275,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       gender: _gender,
       about: _about.text.trim(),
       photo: _photo,
+      inn: _gender == Gender.company ? _inn.text.trim() : '',
+      contactPerson: _gender == Gender.company ? _contact.text.trim() : '',
       isDonor: _donor,
       isVolunteer: _volunteer,
       isNeedy: _needy,
@@ -308,10 +318,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 16),
+          GenderPicker(
+            value: _gender,
+            onChanged: (g) => setState(() => _gender = g),
+          ),
+          if (_isCompany) ...[
+            const SizedBox(height: 6),
+            Text(
+              l.companyHint,
+              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+          ],
+          const SizedBox(height: 16),
           Center(
             child: PhotoPicker(
               name: _name.text,
               photo: _photo,
+              label: _isCompany ? l.companyLogo : null,
               onPicked: (b) => setState(() => _photo = b),
             ),
           ),
@@ -320,21 +343,30 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             key: const Key('name'),
             controller: _name,
             onChanged: (_) => setState(() {}),
-            decoration: deco(l.fullName),
+            decoration: deco(_isCompany ? l.companyName : l.fullName),
           ),
+          if (_isCompany) ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('inn'),
+              controller: _inn,
+              keyboardType: TextInputType.number,
+              maxLength: 14,
+              onChanged: (_) => setState(() {}),
+              decoration: deco(l.inn),
+            ),
+            const SizedBox(height: 4),
+            TextField(controller: _contact, decoration: deco(l.contactPerson)),
+          ],
           const SizedBox(height: 12),
           TextField(controller: _city, decoration: deco(l.city)),
-          const SizedBox(height: 12),
-          GenderPicker(
-            value: _gender,
-            onChanged: (g) => setState(() => _gender = g),
-          ),
           const SizedBox(height: 12),
           TextField(
             controller: _about,
             minLines: 2,
             maxLines: 4,
-            decoration: deco(l.aboutMe).copyWith(hintText: l.aboutHint),
+            decoration: deco(_isCompany ? l.aboutCompany : l.aboutMe)
+                .copyWith(hintText: _isCompany ? null : l.aboutHint),
           ),
           const SizedBox(height: 20),
           Text(
@@ -408,7 +440,9 @@ class PhotoPicker extends StatelessWidget {
     required this.name,
     required this.photo,
     required this.onPicked,
+    this.label,
   });
+  final String? label;
   final String name;
   final Uint8List? photo;
   final ValueChanged<Uint8List> onPicked;
@@ -455,7 +489,7 @@ class PhotoPicker extends StatelessWidget {
         ),
         TextButton(
           onPressed: _pick,
-          child: Text(photo == null ? l.addPhoto : l.changePhoto),
+          child: Text(photo == null ? label ?? l.addPhoto : l.changePhoto),
         ),
       ],
     );

@@ -11,7 +11,36 @@ import 'dart:math';
 class AiThanks {
   static final _rnd = Random();
 
+  /// Один и тот же текст на русском и кыргызском (ru, ky),
+  /// чтобы уведомление показывалось на языке, который выбран в приложении.
+  static (String, String) generateBoth({
+    String? name,
+    required int amount,
+    required String target,
+    required int beshTashta,
+    String? honoree,
+  }) {
+    final i = _rnd.nextInt(3);
+    String one(String lang) {
+      final t = generate(
+        lang: lang,
+        name: name,
+        amount: amount,
+        target: target,
+        beshTashta: beshTashta,
+        index: i,
+      );
+      if (honoree == null) return t;
+      return lang == 'ky'
+          ? '$t\n$honoree урматына жасалган жардам.'
+          : '$t\nПожертвование сделано в честь: $honoree.';
+    }
+
+    return (one('ru'), one('ky'));
+  }
+
   static String generate({
+    int? index,
     required String lang,
     required String? name,
     required int amount,
@@ -31,7 +60,7 @@ class AiThanks {
       'Жакшылык жасалды${who != null ? ', $who' : ''}! Сиздин аркаңызда «$target» $som сомго көбөйдү. Жакшылыгыңыз өзүңүзгө эки эсе болуп кайтсын.',
     ];
     final list = lang == 'ky' ? ky : ru;
-    return list[_rnd.nextInt(list.length)];
+    return list[(index ?? _rnd.nextInt(list.length)) % list.length];
   }
 
   static String _fmt(int n) {

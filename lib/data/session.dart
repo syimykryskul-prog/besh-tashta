@@ -59,6 +59,8 @@ class UserProfile {
     required this.gender,
     this.about = '',
     this.photo,
+    this.inn = '',
+    this.contactPerson = '',
     required this.isDonor,
     required this.isVolunteer,
     required this.isNeedy,
@@ -75,6 +77,11 @@ class UserProfile {
 
   /// Фото профиля (байты картинки).
   final Uint8List? photo;
+
+  /// Для компаний: ИНН и контактное лицо.
+  final String inn;
+  final String contactPerson;
+  bool get isCompany => gender == Gender.company;
   final bool isDonor;
   final bool isVolunteer;
   final bool isNeedy;
@@ -92,6 +99,8 @@ class UserProfile {
     gender: gender ?? this.gender,
     about: about ?? this.about,
     photo: photo ?? this.photo,
+    inn: inn,
+    contactPerson: contactPerson,
     isDonor: isDonor,
     isVolunteer: isVolunteer,
     isNeedy: isNeedy,

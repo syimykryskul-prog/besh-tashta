@@ -42,6 +42,8 @@ class Fundraiser {
     this.closedByAdmin = false,
     this.needs = const [],
     this.report = const [],
+    this.complaints = 0,
+    this.removedAuto = false,
   });
 
   final String id;
@@ -56,6 +58,13 @@ class Fundraiser {
 
   /// Администратор закрыл сбор вручную.
   final bool closedByAdmin;
+
+  /// Сколько жалоб (от разных пользователей).
+  /// Больше 100 — проверка администратором, больше 1000 — автоудаление.
+  final int complaints;
+
+  /// Удалён автоматически (больше 1000 жалоб).
+  final bool removedAuto;
 
   /// Какие вещи нужны (кроме денег).
   final List<ItemKind> needs;
@@ -74,6 +83,8 @@ class Fundraiser {
     int? donors,
     bool? closedByAdmin,
     List<ReportEntry>? report,
+    int? complaints,
+    bool? removedAuto,
   }) => Fundraiser(
     id: id,
     name: name,
@@ -87,6 +98,8 @@ class Fundraiser {
     closedByAdmin: closedByAdmin ?? this.closedByAdmin,
     needs: needs,
     report: report ?? this.report,
+    complaints: complaints ?? this.complaints,
+    removedAuto: removedAuto ?? this.removedAuto,
   );
 }
 
@@ -102,11 +115,49 @@ class RatingEntry {
 enum NotificationKind { thanks, fundraiser, news, application }
 
 class AppNotification {
-  const AppNotification(this.kind, this.title, this.text, this.time);
+  const AppNotification(
+    this.kind,
+    this.title,
+    this.text,
+    this.time, {
+    this.titleKy,
+    this.textKy,
+  });
   final NotificationKind kind;
   final String title;
   final String text;
   final DateTime time;
+
+  /// Тексты на кыргызском (если есть).
+  final String? titleKy;
+  final String? textKy;
+
+  String titleFor(String lang) => lang == 'ky' ? titleKy ?? title : title;
+  String textFor(String lang) => lang == 'ky' ? textKy ?? text : text;
+}
+
+/// Жалоба на сбор.
+/// Пороги жалоб.
+const complaintsReviewThreshold = 100;
+const complaintsAutoRemoveThreshold = 1000;
+
+enum ComplaintReason { fraud, falseInfo, alreadyHelped, other }
+
+class Complaint {
+  const Complaint({
+    required this.id,
+    required this.fundraiserId,
+    required this.reason,
+    required this.comment,
+    required this.from,
+    this.resolved = false,
+  });
+  final String id;
+  final String fundraiserId;
+  final ComplaintReason reason;
+  final String comment;
+  final String from;
+  final bool resolved;
 }
 
 class Partner {
