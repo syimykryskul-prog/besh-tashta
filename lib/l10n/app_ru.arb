@@ -384,5 +384,144 @@
   "newsTitle": "Заголовок",
   "newsText": "Текст новости",
   "demoOwner": "Демо: войти как владелец фонда",
-  "phoneOrName": "Имя"
+  "phoneOrName": "Имя",
+  "otherWays": "Другие способы помочь",
+  "giveItems": "Отдать вещи",
+  "giveItemsHint": "Одежда, продукты, лекарства и другое",
+  "giveTime": "Помочь делом",
+  "giveTimeHint": "Врач, юрист, репетитор, водитель",
+  "mapTitle": "Карта помощи",
+  "mapHint": "Нуждающиеся и пункты приёма вещей",
+  "monthlyHelp": "Ежемесячная помощь",
+  "monthlyHelpHint": "Автоматическое пожертвование фонду раз в месяц",
+  "itemsNeeded": "Нужны вещи",
+  "kindClothes": "Одежда",
+  "kindShoes": "Обувь",
+  "kindFood": "Продукты",
+  "kindMedicine": "Лекарства",
+  "kindSchool": "Для школы",
+  "kindFurniture": "Мебель",
+  "kindTech": "Техника",
+  "kindOther": "Другое",
+  "whatGive": "Что вы отдаёте?",
+  "itemDescription": "Описание: размер, количество",
+  "condition": "Состояние",
+  "condNew": "Новое",
+  "condUsed": "Б/у, в хорошем состоянии",
+  "delivery": "Как передать",
+  "dropOff": "Привезу в пункт фонда",
+  "pickup": "Пусть заберёт волонтёр",
+  "addItemPhoto": "Добавить фото вещи",
+  "photosAdded": "Фото: {count}",
+  "@photosAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forFundraiser": "Для сбора: {name}",
+  "@forFundraiser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toFund": "Фонду (кому нужнее)",
+  "itemSent": "Спасибо! Фонд проверит вещь и свяжется с вами. Когда её примут, стоимость засчитается в рейтинг и в лепёшки.",
+  "myItems": "Мои вещи",
+  "offerPending": "На проверке",
+  "offerAccepted": "Принято фондом",
+  "offerDelivered": "Передано нуждающемуся",
+  "offerRejected": "Отклонено",
+  "dropPoints": "Пункты приёма",
+  "skillDoctor": "Врач",
+  "skillLawyer": "Юрист",
+  "skillTutor": "Репетитор",
+  "skillDriver": "Водитель",
+  "skillOther": "Другое",
+  "whatCanYouDo": "Чем вы можете помочь?",
+  "serviceText": "Коротко о себе и опыте",
+  "hoursPerMonth": "Часов в месяц",
+  "serviceSent": "Спасибо! Фонд свяжется с вами, когда понадобится ваша помощь.",
+  "monthly": "Каждый месяц",
+  "monthlyNote": "Сумма списывается раз в месяц. Отменить можно в кабинете.",
+  "inHonor": "В честь человека",
+  "honoreeName": "Имя",
+  "occBirthday": "День рождения",
+  "occMemory": "Светлая память",
+  "occThanks": "Благодарность",
+  "honorDone": "Пожертвование сделано в честь: {name}",
+  "@honorDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionActive": "Вы помогаете {amount} каждый месяц",
+  "@subscriptionActive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSubscription": "Отменить подписку",
+  "startSubscription": "Оформить",
+  "subscriptionStarted": "Спасибо! Ежемесячная помощь оформлена.",
+  "share": "Поделиться",
+  "copyLink": "Скопировать ссылку",
+  "linkCopied": "Ссылка скопирована",
+  "shareText": "Помогите: {name}. Сбор фонда «Беш Ташта»: {url}",
+  "@shareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "fundReport": "Отчёт: куда ушли деньги",
+  "noReportYet": "После покупки фонд опубликует отчёт с фото и чеками.",
+  "addReport": "Отчёт по сбору",
+  "reportText": "Что купили или сделали",
+  "attachReceiptsPhotos": "Прикрепить фото и чеки",
+  "publish": "Опубликовать",
+  "chooseFundraiser": "Выберите сбор",
+  "photosAndReceipts": "{count} фото и чеков",
+  "@photosAndReceipts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goodsAndServices": "Вещи и услуги",
+  "itemsTab": "Вещи",
+  "servicesTab": "Услуги",
+  "markDelivered": "Передано",
+  "estimateValue": "Оценка в сомах (засчитается в рейтинг)",
+  "needyOnMap": "Нуждающиеся",
+  "mapDemoNote": "В прототипе это схема. В приложении будет настоящая карта.",
+  "hoursN": "{count} ч в месяц",
+  "@hoursN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contact": "Связаться",
+  "valueSom": "Оценка: {amount}",
+  "@valueSom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

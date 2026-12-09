@@ -783,4 +783,265 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get phoneOrName => 'Аты';
+
+  @override
+  String get otherWays => 'Жардамдын башка жолдору';
+
+  @override
+  String get giveItems => 'Буюм берүү';
+
+  @override
+  String get giveItemsHint => 'Кийим, азык-түлүк, дары жана башкалар';
+
+  @override
+  String get giveTime => 'Иш менен жардам';
+
+  @override
+  String get giveTimeHint => 'Дарыгер, юрист, репетитор, айдоочу';
+
+  @override
+  String get mapTitle => 'Жардам картасы';
+
+  @override
+  String get mapHint => 'Муктаждар жана буюм кабыл алуучу жайлар';
+
+  @override
+  String get monthlyHelp => 'Ай сайын жардам';
+
+  @override
+  String get monthlyHelpHint => 'Фондго ай сайын автоматтык түрдө жардам';
+
+  @override
+  String get itemsNeeded => 'Керектүү буюмдар';
+
+  @override
+  String get kindClothes => 'Кийим';
+
+  @override
+  String get kindShoes => 'Бут кийим';
+
+  @override
+  String get kindFood => 'Азык-түлүк';
+
+  @override
+  String get kindMedicine => 'Дары-дармек';
+
+  @override
+  String get kindSchool => 'Мектепке';
+
+  @override
+  String get kindFurniture => 'Эмерек';
+
+  @override
+  String get kindTech => 'Техника';
+
+  @override
+  String get kindOther => 'Башка';
+
+  @override
+  String get whatGive => 'Эмне бересиз?';
+
+  @override
+  String get itemDescription => 'Сүрөттөмө: өлчөмү, саны';
+
+  @override
+  String get condition => 'Абалы';
+
+  @override
+  String get condNew => 'Жаңы';
+
+  @override
+  String get condUsed => 'Колдонулган, жакшы абалда';
+
+  @override
+  String get delivery => 'Кантип берем';
+
+  @override
+  String get dropOff => 'Фонддун пунктуна алып барам';
+
+  @override
+  String get pickup => 'Волонтёр келип алсын';
+
+  @override
+  String get addItemPhoto => 'Буюмдун сүрөтүн кошуу';
+
+  @override
+  String photosAdded(int count) {
+    return 'Сүрөт: $count';
+  }
+
+  @override
+  String forFundraiser(String name) {
+    return 'Чогултуу үчүн: $name';
+  }
+
+  @override
+  String get toFund => 'Фондго (кимге көбүрөөк керек болсо)';
+
+  @override
+  String get itemSent =>
+      'Рахмат! Фонд буюмду текшерип, сиз менен байланышат. Кабыл алынганда, анын баасы рейтингге жана нанга кошулат.';
+
+  @override
+  String get myItems => 'Менин буюмдарым';
+
+  @override
+  String get offerPending => 'Текшерүүдө';
+
+  @override
+  String get offerAccepted => 'Фонд кабыл алды';
+
+  @override
+  String get offerDelivered => 'Муктажга берилди';
+
+  @override
+  String get offerRejected => 'Четке кагылды';
+
+  @override
+  String get dropPoints => 'Кабыл алуу пункттары';
+
+  @override
+  String get skillDoctor => 'Дарыгер';
+
+  @override
+  String get skillLawyer => 'Юрист';
+
+  @override
+  String get skillTutor => 'Репетитор';
+
+  @override
+  String get skillDriver => 'Айдоочу';
+
+  @override
+  String get skillOther => 'Башка';
+
+  @override
+  String get whatCanYouDo => 'Эмне менен жардам бере аласыз?';
+
+  @override
+  String get serviceText => 'Өзүңүз жана тажрыйбаңыз тууралуу кыскача';
+
+  @override
+  String get hoursPerMonth => 'Айына саат';
+
+  @override
+  String get serviceSent =>
+      'Рахмат! Жардамыңыз керек болгондо фонд сиз менен байланышат.';
+
+  @override
+  String get monthly => 'Ай сайын';
+
+  @override
+  String get monthlyNote =>
+      'Сумма айына бир жолу алынат. Кабинеттен токтотсоңуз болот.';
+
+  @override
+  String get inHonor => 'Адамдын урматына';
+
+  @override
+  String get honoreeName => 'Аты';
+
+  @override
+  String get occBirthday => 'Туулган күн';
+
+  @override
+  String get occMemory => 'Жаркын эскерүү';
+
+  @override
+  String get occThanks => 'Ыраазычылык';
+
+  @override
+  String honorDone(String name) {
+    return '$name урматына жасалган жардам';
+  }
+
+  @override
+  String subscriptionActive(String amount) {
+    return 'Сиз ай сайын $amount жардам бересиз';
+  }
+
+  @override
+  String get cancelSubscription => 'Жазылууну токтотуу';
+
+  @override
+  String get startSubscription => 'Тариздөө';
+
+  @override
+  String get subscriptionStarted => 'Рахмат! Ай сайын жардам тариздөлдү.';
+
+  @override
+  String get share => 'Бөлүшүү';
+
+  @override
+  String get copyLink => 'Шилтемени көчүрүү';
+
+  @override
+  String get linkCopied => 'Шилтеме көчүрүлдү';
+
+  @override
+  String shareText(String name, String url) {
+    return 'Жардам бериңиз: $name. «Беш Ташта» фондунун чогултуусу: $url';
+  }
+
+  @override
+  String get fundReport => 'Отчёт: акча кайда кетти';
+
+  @override
+  String get noReportYet =>
+      'Сатып алгандан кийин фонд сүрөт жана чектер менен отчёт жарыялайт.';
+
+  @override
+  String get addReport => 'Чогултуу боюнча отчёт';
+
+  @override
+  String get reportText => 'Эмне сатылып алынды же жасалды';
+
+  @override
+  String get attachReceiptsPhotos => 'Сүрөт жана чектерди тиркөө';
+
+  @override
+  String get publish => 'Жарыялоо';
+
+  @override
+  String get chooseFundraiser => 'Чогултууну тандаңыз';
+
+  @override
+  String photosAndReceipts(int count) {
+    return '$count сүрөт жана чек';
+  }
+
+  @override
+  String get goodsAndServices => 'Буюмдар жана кызматтар';
+
+  @override
+  String get itemsTab => 'Буюмдар';
+
+  @override
+  String get servicesTab => 'Кызматтар';
+
+  @override
+  String get markDelivered => 'Берилди';
+
+  @override
+  String get estimateValue => 'Сом менен баасы (рейтингге кошулат)';
+
+  @override
+  String get needyOnMap => 'Муктаждар';
+
+  @override
+  String get mapDemoNote =>
+      'Прототипте бул схема. Тиркемеде чыныгы карта болот.';
+
+  @override
+  String hoursN(int count) {
+    return 'Айына $count саат';
+  }
+
+  @override
+  String get contact => 'Байланышуу';
+
+  @override
+  String valueSom(String amount) {
+    return 'Баасы: $amount';
+  }
 }

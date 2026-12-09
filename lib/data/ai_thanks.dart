@@ -1,3 +1,5 @@
+import 'models.dart';
+
 import 'dart:math';
 
 /// Тёплые слова после пожертвования.
@@ -20,7 +22,7 @@ class AiThanks {
     final som = _fmt(amount);
     final ru = <String>[
       '${who != null ? '$who, ' : ''}рахмат! Ваши $som сом уже работают: сбор «$target» стал ближе к цели. Такие поступки и делают нас народом.',
-      '${who != null ? '$who, ' : ''}спасибо от всего сердца! $som сом для «$target» — это чья-то надежда на завтра. Вы получили +$beshTashta ${_lepeshka(beshTashta)}.',
+      '${who != null ? '$who, ' : ''}спасибо от всего сердца! $som сом для «$target» — это чья-то надежда на завтра. Вы получили +$beshTashta ${lepeshkaWord(beshTashta)}.',
       'Доброе дело сделано${who != null ? ', $who' : ''}! Благодаря вам у «$target» на $som сом больше. Пусть добро вернётся к вам вдвойне.',
     ];
     final ky = <String>[
@@ -41,12 +43,4 @@ class AiThanks {
     }
     return b.toString();
   }
-}
-
-/// Русское склонение: 1 лепёшка, 2 лепёшки, 5 лепёшек.
-String _lepeshka(int n) {
-  final m10 = n % 10, m100 = n % 100;
-  if (m10 == 1 && m100 != 11) return 'лепёшка';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'лепёшки';
-  return 'лепёшек';
 }

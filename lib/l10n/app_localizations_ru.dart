@@ -807,4 +807,266 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phoneOrName => 'Имя';
+
+  @override
+  String get otherWays => 'Другие способы помочь';
+
+  @override
+  String get giveItems => 'Отдать вещи';
+
+  @override
+  String get giveItemsHint => 'Одежда, продукты, лекарства и другое';
+
+  @override
+  String get giveTime => 'Помочь делом';
+
+  @override
+  String get giveTimeHint => 'Врач, юрист, репетитор, водитель';
+
+  @override
+  String get mapTitle => 'Карта помощи';
+
+  @override
+  String get mapHint => 'Нуждающиеся и пункты приёма вещей';
+
+  @override
+  String get monthlyHelp => 'Ежемесячная помощь';
+
+  @override
+  String get monthlyHelpHint =>
+      'Автоматическое пожертвование фонду раз в месяц';
+
+  @override
+  String get itemsNeeded => 'Нужны вещи';
+
+  @override
+  String get kindClothes => 'Одежда';
+
+  @override
+  String get kindShoes => 'Обувь';
+
+  @override
+  String get kindFood => 'Продукты';
+
+  @override
+  String get kindMedicine => 'Лекарства';
+
+  @override
+  String get kindSchool => 'Для школы';
+
+  @override
+  String get kindFurniture => 'Мебель';
+
+  @override
+  String get kindTech => 'Техника';
+
+  @override
+  String get kindOther => 'Другое';
+
+  @override
+  String get whatGive => 'Что вы отдаёте?';
+
+  @override
+  String get itemDescription => 'Описание: размер, количество';
+
+  @override
+  String get condition => 'Состояние';
+
+  @override
+  String get condNew => 'Новое';
+
+  @override
+  String get condUsed => 'Б/у, в хорошем состоянии';
+
+  @override
+  String get delivery => 'Как передать';
+
+  @override
+  String get dropOff => 'Привезу в пункт фонда';
+
+  @override
+  String get pickup => 'Пусть заберёт волонтёр';
+
+  @override
+  String get addItemPhoto => 'Добавить фото вещи';
+
+  @override
+  String photosAdded(int count) {
+    return 'Фото: $count';
+  }
+
+  @override
+  String forFundraiser(String name) {
+    return 'Для сбора: $name';
+  }
+
+  @override
+  String get toFund => 'Фонду (кому нужнее)';
+
+  @override
+  String get itemSent =>
+      'Спасибо! Фонд проверит вещь и свяжется с вами. Когда её примут, стоимость засчитается в рейтинг и в лепёшки.';
+
+  @override
+  String get myItems => 'Мои вещи';
+
+  @override
+  String get offerPending => 'На проверке';
+
+  @override
+  String get offerAccepted => 'Принято фондом';
+
+  @override
+  String get offerDelivered => 'Передано нуждающемуся';
+
+  @override
+  String get offerRejected => 'Отклонено';
+
+  @override
+  String get dropPoints => 'Пункты приёма';
+
+  @override
+  String get skillDoctor => 'Врач';
+
+  @override
+  String get skillLawyer => 'Юрист';
+
+  @override
+  String get skillTutor => 'Репетитор';
+
+  @override
+  String get skillDriver => 'Водитель';
+
+  @override
+  String get skillOther => 'Другое';
+
+  @override
+  String get whatCanYouDo => 'Чем вы можете помочь?';
+
+  @override
+  String get serviceText => 'Коротко о себе и опыте';
+
+  @override
+  String get hoursPerMonth => 'Часов в месяц';
+
+  @override
+  String get serviceSent =>
+      'Спасибо! Фонд свяжется с вами, когда понадобится ваша помощь.';
+
+  @override
+  String get monthly => 'Каждый месяц';
+
+  @override
+  String get monthlyNote =>
+      'Сумма списывается раз в месяц. Отменить можно в кабинете.';
+
+  @override
+  String get inHonor => 'В честь человека';
+
+  @override
+  String get honoreeName => 'Имя';
+
+  @override
+  String get occBirthday => 'День рождения';
+
+  @override
+  String get occMemory => 'Светлая память';
+
+  @override
+  String get occThanks => 'Благодарность';
+
+  @override
+  String honorDone(String name) {
+    return 'Пожертвование сделано в честь: $name';
+  }
+
+  @override
+  String subscriptionActive(String amount) {
+    return 'Вы помогаете $amount каждый месяц';
+  }
+
+  @override
+  String get cancelSubscription => 'Отменить подписку';
+
+  @override
+  String get startSubscription => 'Оформить';
+
+  @override
+  String get subscriptionStarted => 'Спасибо! Ежемесячная помощь оформлена.';
+
+  @override
+  String get share => 'Поделиться';
+
+  @override
+  String get copyLink => 'Скопировать ссылку';
+
+  @override
+  String get linkCopied => 'Ссылка скопирована';
+
+  @override
+  String shareText(String name, String url) {
+    return 'Помогите: $name. Сбор фонда «Беш Ташта»: $url';
+  }
+
+  @override
+  String get fundReport => 'Отчёт: куда ушли деньги';
+
+  @override
+  String get noReportYet =>
+      'После покупки фонд опубликует отчёт с фото и чеками.';
+
+  @override
+  String get addReport => 'Отчёт по сбору';
+
+  @override
+  String get reportText => 'Что купили или сделали';
+
+  @override
+  String get attachReceiptsPhotos => 'Прикрепить фото и чеки';
+
+  @override
+  String get publish => 'Опубликовать';
+
+  @override
+  String get chooseFundraiser => 'Выберите сбор';
+
+  @override
+  String photosAndReceipts(int count) {
+    return '$count фото и чеков';
+  }
+
+  @override
+  String get goodsAndServices => 'Вещи и услуги';
+
+  @override
+  String get itemsTab => 'Вещи';
+
+  @override
+  String get servicesTab => 'Услуги';
+
+  @override
+  String get markDelivered => 'Передано';
+
+  @override
+  String get estimateValue => 'Оценка в сомах (засчитается в рейтинг)';
+
+  @override
+  String get needyOnMap => 'Нуждающиеся';
+
+  @override
+  String get mapDemoNote =>
+      'В прототипе это схема. В приложении будет настоящая карта.';
+
+  @override
+  String hoursN(int count) {
+    return '$count ч в месяц';
+  }
+
+  @override
+  String get contact => 'Связаться';
+
+  @override
+  String valueSom(String amount) {
+    return 'Оценка: $amount';
+  }
 }

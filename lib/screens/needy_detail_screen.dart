@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'help_screens.dart';
 
 /// Карточка сбора: история, реквизиты, оплата через ELQR или чек.
 class NeedyDetailScreen extends StatelessWidget {
@@ -25,7 +26,17 @@ class NeedyDetailScreen extends StatelessWidget {
     final role = Session.adminRole;
     final canEdit = role == AdminRole.owner || role == AdminRole.editor;
     return Scaffold(
-      appBar: AppBar(title: Text(l.fundraiser)),
+      appBar: AppBar(
+        title: Text(l.fundraiser),
+        actions: [
+          IconButton(
+            key: const Key('share'),
+            tooltip: l.share,
+            onPressed: () => showShareSheet(context, f),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
@@ -99,7 +110,31 @@ class NeedyDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(f.story, style: const TextStyle(fontSize: 15, height: 1.45)),
+          if (f.needs.isNotEmpty && !f.isClosed) ...[
+            const SizedBox(height: 14),
+            Text(
+              l.itemsNeeded,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final k in f.needs)
+                  Chip(
+                    avatar: Icon(itemKindIcon(k), size: 16),
+                    label: Text(itemKindLabel(l, k)),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 18),
+          if (f.isClosed || f.report.isNotEmpty) ...[
+            FundReportCard(f),
+            const SizedBox(height: 18),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -163,6 +198,17 @@ class NeedyDetailScreen extends StatelessWidget {
               icon: const Icon(Icons.receipt_long),
               label: Text(l.iTransferred),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('giveItem'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ItemDonationScreen(fundraiserId: f.id),
+                ),
+              ),
+              icon: const Icon(Icons.checkroom),
+              label: Text(l.giveItems),
+            ),
             if (canEdit) ...[
               const SizedBox(height: 10),
               TextButton.icon(
@@ -178,13 +224,15 @@ class NeedyDetailScreen extends StatelessWidget {
   }
 
   Future<void> _showPay(BuildContext context, Fundraiser f) async {
-    final amount = await showModalBottomSheet<int>(
+    final r = await showModalBottomSheet<PayResult>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => const _PaySheet(),
     );
-    if (amount == null || !context.mounted) return;
+    if (r == null || !context.mounted) return;
+    final amount = r.amount;
+    if (r.monthly) Store.subscription.value = amount;
     final bt = beshTashtaFor(amount);
     final text = AiThanks.generate(
       lang: Localizations.localeOf(context).languageCode,
@@ -193,8 +241,10 @@ class NeedyDetailScreen extends StatelessWidget {
       target: f.name,
       beshTashta: bt,
     );
-    Store.donate(f.id, amount, text);
-    _showThanks(context, aiText: text, earned: bt);
+    final l = AppLocalizations.of(context)!;
+    final full = r.honoree == null ? text : '$text\n${l.honorDone(r.honoree!)}';
+    Store.donate(f.id, amount, full);
+    _showThanks(context, aiText: full, earned: bt);
   }
 
   Future<void> _showReceipt(BuildContext context) async {
@@ -297,6 +347,16 @@ class NeedyDetailScreen extends StatelessWidget {
   }
 }
 
+/// Что выбрал благотворитель в окне оплаты.
+class PayResult {
+  const PayResult(this.amount, {this.monthly = false, this.honoree});
+  final int amount;
+  final bool monthly;
+
+  /// В честь кого пожертвование (имя и повод) или null.
+  final String? honoree;
+}
+
 class _PaySheet extends StatefulWidget {
   const _PaySheet();
 
@@ -307,12 +367,36 @@ class _PaySheet extends StatefulWidget {
 class _PaySheetState extends State<_PaySheet> {
   static const _amounts = [500, 1000, 3000, 5000];
   int _amount = 1000;
+  bool _monthly = false;
+  bool _honor = false;
+  int _occasion = 0;
+  final _honoree = TextEditingController();
+
+  @override
+  void dispose() {
+    _honoree.dispose();
+    super.dispose();
+  }
+
+  PayResult _result(AppLocalizations l) {
+    String? h;
+    if (_honor && _honoree.text.trim().isNotEmpty) {
+      final occ = [l.occBirthday, l.occMemory, l.occThanks][_occasion];
+      h = '${_honoree.text.trim()} ($occ)';
+    }
+    return PayResult(_amount, monthly: _monthly, honoree: h);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        28 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -340,6 +424,48 @@ class _PaySheetState extends State<_PaySheet> {
                 ),
             ],
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _monthly,
+            onChanged: (v) => setState(() => _monthly = v),
+            title: Text(l.monthly),
+            subtitle: _monthly ? Text(l.monthlyNote) : null,
+          ),
+          SwitchListTile(
+            key: const Key('honorSwitch'),
+            contentPadding: EdgeInsets.zero,
+            value: _honor,
+            onChanged: (v) => setState(() => _honor = v),
+            title: Text(l.inHonor),
+          ),
+          if (_honor) ...[
+            TextField(
+              key: const Key('honoree'),
+              controller: _honoree,
+              decoration: InputDecoration(
+                labelText: l.honoreeName,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (i, t) in [
+                  l.occBirthday,
+                  l.occMemory,
+                  l.occThanks,
+                ].indexed)
+                  ChoiceChip(
+                    label: Text(t),
+                    selected: _occasion == i,
+                    onSelected: (_) => setState(() => _occasion = i),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           Center(
             child: Container(
@@ -364,7 +490,7 @@ class _PaySheetState extends State<_PaySheet> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () => Navigator.pop(context, _amount),
+            onPressed: () => Navigator.pop(context, _result(l)),
             child: Text(l.pay(l.som(fmt(_amount)))),
           ),
           TextButton(

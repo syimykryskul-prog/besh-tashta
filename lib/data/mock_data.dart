@@ -29,6 +29,7 @@ class MockData {
       goal: 200000,
       donors: 21,
       urgent: true,
+      needs: [ItemKind.clothes, ItemKind.furniture],
       story:
           'Дом семьи пострадал от пожара. Нужны средства на крышу и окна, '
           'чтобы пережить зиму.',
@@ -41,6 +42,7 @@ class MockData {
       collected: 16000,
       goal: 20000,
       donors: 12,
+      needs: [ItemKind.food, ItemKind.clothes],
       story: 'Одинокая пенсионерка. Сбор на продукты и уголь на зиму.',
     ),
     Fundraiser(
@@ -51,6 +53,7 @@ class MockData {
       collected: 9000,
       goal: 45000,
       donors: 6,
+      needs: [ItemKind.school, ItemKind.tech],
       story: 'Сирота, учится на медсестру. Сбор на оплату учёбы за семестр.',
     ),
     Fundraiser(
@@ -62,6 +65,14 @@ class MockData {
       goal: 150000,
       donors: 96,
       story: 'Продуктовые наборы для 120 семей в сёлах Нарынской области.',
+      report: [
+        ReportEntry(
+          'Куплено 120 продуктовых наборов (мука, масло, сахар, крупы)',
+          138000,
+          6,
+        ),
+        ReportEntry('Доставка по 9 сёлам', 14400, 3),
+      ],
     ),
     Fundraiser(
       id: 'nuria',
@@ -72,6 +83,7 @@ class MockData {
       goal: 95000,
       donors: 57,
       story: 'Слуховой аппарат для Нурии. Сумма собрана полностью, аппарат куплен.',
+      report: [ReportEntry('Слуховой аппарат и настройка у врача', 95000, 4)],
     ),
   ];
 
@@ -269,4 +281,68 @@ class MockData {
 
   /// Собрано по месяцам (июль–декабрь), сом.
   static const monthly = <int>[210000, 265000, 240000, 330000, 412000, 486200];
+
+  static const itemOffers = <ItemOffer>[
+    ItemOffer(
+      id: 'i1',
+      donor: 'Гульнара А.',
+      kind: ItemKind.clothes,
+      description: 'Зимние куртки для детей, 3 шт., размеры 110–128',
+      condition: ItemCondition.used,
+      delivery: ItemDelivery.pickup,
+      fundraiserId: 'toktogulovy',
+      photos: 3,
+    ),
+    ItemOffer(
+      id: 'i2',
+      donor: 'Тимур Б.',
+      kind: ItemKind.tech,
+      description: 'Ноутбук, рабочий, 2019 год',
+      condition: ItemCondition.used,
+      delivery: ItemDelivery.dropOff,
+      fundraiserId: 'eliza',
+      photos: 2,
+    ),
+    ItemOffer(
+      id: 'i3',
+      donor: 'Магазин «Достук»',
+      kind: ItemKind.food,
+      description: 'Мука 10 мешков по 50 кг',
+      condition: ItemCondition.newItem,
+      delivery: ItemDelivery.pickup,
+      photos: 1,
+      state: OfferState.accepted,
+      value: 30000,
+    ),
+  ];
+
+  static const serviceOffers = <ServiceOffer>[
+    ServiceOffer(
+      's1',
+      'Асель К.',
+      Skill.doctor,
+      'Педиатр, 12 лет опыта. Могу консультировать семьи бесплатно.',
+      8,
+    ),
+    ServiceOffer(
+      's2',
+      'Бакыт Т.',
+      Skill.driver,
+      'Есть свой бус, могу возить вещи и продукты по Бишкеку.',
+      16,
+    ),
+    ServiceOffer(
+      's3',
+      'Нургуль М.',
+      Skill.tutor,
+      'Учитель английского, занятия для школьников.',
+      6,
+    ),
+  ];
+
+  static const dropPoints = <DropPoint>[
+    DropPoint('Пункт фонда №1', 'Бишкек', 'Пн–Сб, 10:00–18:00'),
+    DropPoint('Пункт фонда №2', 'Ош', 'Пн–Пт, 10:00–17:00'),
+    DropPoint('Пункт фонда №3', 'Каракол', 'Сб, 11:00–16:00'),
+  ];
 }

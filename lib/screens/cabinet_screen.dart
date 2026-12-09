@@ -10,6 +10,7 @@ import '../data/store.dart';
 import 'admin_screen.dart';
 import 'application_screen.dart';
 import 'auth_screen.dart';
+import 'help_screens.dart';
 import 'partners_screen.dart';
 
 class CabinetScreen extends StatefulWidget {
@@ -232,6 +233,9 @@ class _CabinetScreenState extends State<CabinetScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          const SubscriptionCard(),
+          const MyItemsCard(),
           SectionHeader(l.myRoles),
           Card(
             child: Column(

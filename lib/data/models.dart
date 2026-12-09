@@ -40,6 +40,8 @@ class Fundraiser {
     required this.story,
     this.urgent = false,
     this.closedByAdmin = false,
+    this.needs = const [],
+    this.report = const [],
   });
 
   final String id;
@@ -55,25 +57,37 @@ class Fundraiser {
   /// Администратор закрыл сбор вручную.
   final bool closedByAdmin;
 
+  /// Какие вещи нужны (кроме денег).
+  final List<ItemKind> needs;
+
+  /// Отчёт фонда: на что потрачены деньги (с фото и чеками).
+  final List<ReportEntry> report;
+
   /// Закрыт: вся сумма собрана или закрыт администратором.
   /// Такие сборы автоматически попадают во вкладку «Закрытые».
   bool get isClosed => closedByAdmin || collected >= goal;
 
   double get progress => goal == 0 ? 0 : (collected / goal).clamp(0, 1);
 
-  Fundraiser copyWith({int? collected, int? donors, bool? closedByAdmin}) =>
-      Fundraiser(
-        id: id,
-        name: name,
-        city: city,
-        category: category,
-        collected: collected ?? this.collected,
-        goal: goal,
-        donors: donors ?? this.donors,
-        story: story,
-        urgent: urgent,
-        closedByAdmin: closedByAdmin ?? this.closedByAdmin,
-      );
+  Fundraiser copyWith({
+    int? collected,
+    int? donors,
+    bool? closedByAdmin,
+    List<ReportEntry>? report,
+  }) => Fundraiser(
+    id: id,
+    name: name,
+    city: city,
+    category: category,
+    collected: collected ?? this.collected,
+    goal: goal,
+    donors: donors ?? this.donors,
+    story: story,
+    urgent: urgent,
+    closedByAdmin: closedByAdmin ?? this.closedByAdmin,
+    needs: needs,
+    report: report ?? this.report,
+  );
 }
 
 class RatingEntry {
@@ -178,4 +192,102 @@ class FundReport {
   final int collected;
   final int paidOut;
   final int donors;
+}
+
+/// Строка отчёта по сбору.
+class ReportEntry {
+  const ReportEntry(this.text, this.amount, this.photos);
+  final String text;
+  final int amount;
+
+  /// Сколько фото и чеков приложено.
+  final int photos;
+}
+
+/// Вещи, которые можно пожертвовать.
+enum ItemKind { clothes, shoes, food, medicine, school, furniture, tech, other }
+
+enum ItemCondition { newItem, used }
+
+enum ItemDelivery { dropOff, pickup }
+
+enum OfferState { pending, accepted, delivered, rejected }
+
+/// Предложение вещи от благотворителя.
+class ItemOffer {
+  const ItemOffer({
+    required this.id,
+    required this.donor,
+    required this.kind,
+    required this.description,
+    required this.condition,
+    required this.delivery,
+    this.fundraiserId,
+    this.photos = 0,
+    this.state = OfferState.pending,
+    this.value = 0,
+    this.mine = false,
+  });
+
+  final String id;
+  final String donor;
+  final ItemKind kind;
+  final String description;
+  final ItemCondition condition;
+  final ItemDelivery delivery;
+
+  /// Для какого сбора; null — фонду, кому нужнее.
+  final String? fundraiserId;
+  final int photos;
+  final OfferState state;
+
+  /// Оценка администратора в сомах: идёт в рейтинг и в лепёшки.
+  final int value;
+
+  /// Предложение текущего пользователя.
+  final bool mine;
+
+  ItemOffer copyWith({OfferState? state, int? value}) => ItemOffer(
+    id: id,
+    donor: donor,
+    kind: kind,
+    description: description,
+    condition: condition,
+    delivery: delivery,
+    fundraiserId: fundraiserId,
+    photos: photos,
+    state: state ?? this.state,
+    value: value ?? this.value,
+    mine: mine,
+  );
+}
+
+/// Помощь делом: врач, юрист, репетитор, водитель.
+enum Skill { doctor, lawyer, tutor, driver, other }
+
+class ServiceOffer {
+  const ServiceOffer(this.id, this.name, this.skill, this.text, this.hours);
+  final String id;
+  final String name;
+  final Skill skill;
+  final String text;
+
+  /// Часов в месяц.
+  final int hours;
+}
+
+/// Пункт приёма вещей.
+class DropPoint {
+  const DropPoint(this.name, this.city, this.hours);
+  final String name;
+  final String city;
+  final String hours;
+}
+
+/// Русское склонение: 1 лепёшка, 2 лепёшки, 5 лепёшек.
+String lepeshkaWord(int n) {
+  final m10 = n % 10, m100 = n % 100;
+  if (m10 == 1 && m100 != 11) return 'лепёшка';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'лепёшки';
+  return 'лепёшек';
 }

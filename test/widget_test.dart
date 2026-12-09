@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:besh_tashta/data/models.dart';
 import 'package:besh_tashta/data/session.dart';
+import 'package:besh_tashta/data/store.dart';
+import 'package:besh_tashta/screens/help_screens.dart';
+import 'package:besh_tashta/screens/needy_detail_screen.dart';
 import 'package:besh_tashta/main.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
@@ -19,6 +22,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
 void main() {
   _smoke('ru');
   _smoke('ky');
+  _itemsFlow();
 
   test('Статусы жертвователей и волонтёров по порогам', () {
     expect(donorStatus(0), Status.krasavchik);
@@ -178,6 +182,52 @@ void main() {
   );
 }
 
+void _itemsFlow() {
+  testWidgets('Вещь: отправка, админ принимает, оценка идёт в рейтинг', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    Navigator.of(tester.element(find.byType(Scaffold).last)).push(
+      MaterialPageRoute(
+        builder: (_) => const ItemDonationScreen(fundraiserId: 'saira'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('itemDesc')), 'Тёплое одеяло');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sendItem')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('itemList')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sendItem')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Закрыть'));
+    await tester.pumpAndSettle();
+    final mine = Store.itemOffers.value.first;
+    expect(mine.mine, isTrue);
+    expect(mine.kind, ItemKind.food);
+
+    final before = Store.donated.value;
+    Navigator.of(tester.element(find.byType(Scaffold).last))
+        .push(MaterialPageRoute(builder: (_) => const AdminGoodsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('accept_${mine.id}')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('valueField')), '2500');
+    await tester.tap(find.text('Одобрить').last);
+    await tester.pumpAndSettle();
+    expect(Store.donated.value, before + 2500);
+    expect(find.text('Принято фондом'), findsWidgets);
+  });
+}
+
 void _smoke(String lang) {
   testWidgets('Все экраны открываются без ошибок ($lang, узкий экран)', (
     tester,
@@ -209,5 +259,26 @@ void _smoke(String lang) {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    // Новые экраны: вещи, помощь делом, карта, отчёты, закрытый сбор.
+    final screens = <String, Widget>{
+      'items': const ItemDonationScreen(fundraiserId: 'toktogulovy'),
+      'service': const ServiceOfferScreen(),
+      'map': const HelpMapScreen(),
+      'goods': const AdminGoodsScreen(),
+      'report': const NewReportScreen(),
+      'closed': const NeedyDetailScreen('naryn'),
+      'open': const NeedyDetailScreen('saira'),
+    };
+    for (final e in screens.entries) {
+      Navigator.of(tester.element(find.byType(Scaffold).last))
+          .push(MaterialPageRoute(builder: (_) => e.value));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: e.key);
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
+    }
   });
 }

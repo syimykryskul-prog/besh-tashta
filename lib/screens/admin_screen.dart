@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'help_screens.dart';
 
 /// Кабинет администратора: дашборд, отчёты, очередь проверки.
 class AdminScreen extends StatefulWidget {
@@ -221,6 +222,31 @@ class _AdminScreenState extends State<AdminScreen> {
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: AppColors.urgent,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: ListTile(
+          key: const Key('goodsTile'),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const AdminGoodsScreen())),
+          leading: const Icon(Icons.checkroom, color: AppColors.primary),
+          title: Text(
+            l.goodsAndServices,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          trailing: ValueListenableBuilder(
+            valueListenable: Store.itemOffers,
+            builder: (context, items, _) => Text(
+              '${items.where((o) => o.state == OfferState.pending).length}',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
             ),
           ),
         ),
@@ -799,6 +825,16 @@ class _AdminScreenState extends State<AdminScreen> {
                   MaterialPageRoute(
                     builder: (_) => const NewFundraiserScreen(),
                   ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(l.addReport),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NewReportScreen()),
                 );
               },
             ),

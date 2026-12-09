@@ -1528,6 +1528,486 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Имя'**
   String get phoneOrName;
+
+  /// No description provided for @otherWays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие способы помочь'**
+  String get otherWays;
+
+  /// No description provided for @giveItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдать вещи'**
+  String get giveItems;
+
+  /// No description provided for @giveItemsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одежда, продукты, лекарства и другое'**
+  String get giveItemsHint;
+
+  /// No description provided for @giveTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помочь делом'**
+  String get giveTime;
+
+  /// No description provided for @giveTimeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Врач, юрист, репетитор, водитель'**
+  String get giveTimeHint;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта помощи'**
+  String get mapTitle;
+
+  /// No description provided for @mapHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нуждающиеся и пункты приёма вещей'**
+  String get mapHint;
+
+  /// No description provided for @monthlyHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячная помощь'**
+  String get monthlyHelp;
+
+  /// No description provided for @monthlyHelpHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоматическое пожертвование фонду раз в месяц'**
+  String get monthlyHelpHint;
+
+  /// No description provided for @itemsNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужны вещи'**
+  String get itemsNeeded;
+
+  /// No description provided for @kindClothes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одежда'**
+  String get kindClothes;
+
+  /// No description provided for @kindShoes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обувь'**
+  String get kindShoes;
+
+  /// No description provided for @kindFood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты'**
+  String get kindFood;
+
+  /// No description provided for @kindMedicine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарства'**
+  String get kindMedicine;
+
+  /// No description provided for @kindSchool.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для школы'**
+  String get kindSchool;
+
+  /// No description provided for @kindFurniture.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мебель'**
+  String get kindFurniture;
+
+  /// No description provided for @kindTech.
+  ///
+  /// In ru, this message translates to:
+  /// **'Техника'**
+  String get kindTech;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get kindOther;
+
+  /// No description provided for @whatGive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что вы отдаёте?'**
+  String get whatGive;
+
+  /// No description provided for @itemDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание: размер, количество'**
+  String get itemDescription;
+
+  /// No description provided for @condition.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состояние'**
+  String get condition;
+
+  /// No description provided for @condNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое'**
+  String get condNew;
+
+  /// No description provided for @condUsed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Б/у, в хорошем состоянии'**
+  String get condUsed;
+
+  /// No description provided for @delivery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как передать'**
+  String get delivery;
+
+  /// No description provided for @dropOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привезу в пункт фонда'**
+  String get dropOff;
+
+  /// No description provided for @pickup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пусть заберёт волонтёр'**
+  String get pickup;
+
+  /// No description provided for @addItemPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото вещи'**
+  String get addItemPhoto;
+
+  /// No description provided for @photosAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото: {count}'**
+  String photosAdded(int count);
+
+  /// No description provided for @forFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для сбора: {name}'**
+  String forFundraiser(String name);
+
+  /// No description provided for @toFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонду (кому нужнее)'**
+  String get toFund;
+
+  /// No description provided for @itemSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо! Фонд проверит вещь и свяжется с вами. Когда её примут, стоимость засчитается в рейтинг и в лепёшки.'**
+  String get itemSent;
+
+  /// No description provided for @myItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои вещи'**
+  String get myItems;
+
+  /// No description provided for @offerPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get offerPending;
+
+  /// No description provided for @offerAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принято фондом'**
+  String get offerAccepted;
+
+  /// No description provided for @offerDelivered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передано нуждающемуся'**
+  String get offerDelivered;
+
+  /// No description provided for @offerRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонено'**
+  String get offerRejected;
+
+  /// No description provided for @dropPoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пункты приёма'**
+  String get dropPoints;
+
+  /// No description provided for @skillDoctor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Врач'**
+  String get skillDoctor;
+
+  /// No description provided for @skillLawyer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Юрист'**
+  String get skillLawyer;
+
+  /// No description provided for @skillTutor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Репетитор'**
+  String get skillTutor;
+
+  /// No description provided for @skillDriver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Водитель'**
+  String get skillDriver;
+
+  /// No description provided for @skillOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get skillOther;
+
+  /// No description provided for @whatCanYouDo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем вы можете помочь?'**
+  String get whatCanYouDo;
+
+  /// No description provided for @serviceText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коротко о себе и опыте'**
+  String get serviceText;
+
+  /// No description provided for @hoursPerMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часов в месяц'**
+  String get hoursPerMonth;
+
+  /// No description provided for @serviceSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо! Фонд свяжется с вами, когда понадобится ваша помощь.'**
+  String get serviceSent;
+
+  /// No description provided for @monthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждый месяц'**
+  String get monthly;
+
+  /// No description provided for @monthlyNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма списывается раз в месяц. Отменить можно в кабинете.'**
+  String get monthlyNote;
+
+  /// No description provided for @inHonor.
+  ///
+  /// In ru, this message translates to:
+  /// **'В честь человека'**
+  String get inHonor;
+
+  /// No description provided for @honoreeName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get honoreeName;
+
+  /// No description provided for @occBirthday.
+  ///
+  /// In ru, this message translates to:
+  /// **'День рождения'**
+  String get occBirthday;
+
+  /// No description provided for @occMemory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая память'**
+  String get occMemory;
+
+  /// No description provided for @occThanks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Благодарность'**
+  String get occThanks;
+
+  /// No description provided for @honorDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пожертвование сделано в честь: {name}'**
+  String honorDone(String name);
+
+  /// No description provided for @subscriptionActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы помогаете {amount} каждый месяц'**
+  String subscriptionActive(String amount);
+
+  /// No description provided for @cancelSubscription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить подписку'**
+  String get cancelSubscription;
+
+  /// No description provided for @startSubscription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформить'**
+  String get startSubscription;
+
+  /// No description provided for @subscriptionStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо! Ежемесячная помощь оформлена.'**
+  String get subscriptionStarted;
+
+  /// No description provided for @share.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get share;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ссылку'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка скопирована'**
+  String get linkCopied;
+
+  /// No description provided for @shareText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помогите: {name}. Сбор фонда «Беш Ташта»: {url}'**
+  String shareText(String name, String url);
+
+  /// No description provided for @fundReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт: куда ушли деньги'**
+  String get fundReport;
+
+  /// No description provided for @noReportYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'После покупки фонд опубликует отчёт с фото и чеками.'**
+  String get noReportYet;
+
+  /// No description provided for @addReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт по сбору'**
+  String get addReport;
+
+  /// No description provided for @reportText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что купили или сделали'**
+  String get reportText;
+
+  /// No description provided for @attachReceiptsPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить фото и чеки'**
+  String get attachReceiptsPhotos;
+
+  /// No description provided for @publish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликовать'**
+  String get publish;
+
+  /// No description provided for @chooseFundraiser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите сбор'**
+  String get chooseFundraiser;
+
+  /// No description provided for @photosAndReceipts.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} фото и чеков'**
+  String photosAndReceipts(int count);
+
+  /// No description provided for @goodsAndServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вещи и услуги'**
+  String get goodsAndServices;
+
+  /// No description provided for @itemsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вещи'**
+  String get itemsTab;
+
+  /// No description provided for @servicesTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Услуги'**
+  String get servicesTab;
+
+  /// No description provided for @markDelivered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передано'**
+  String get markDelivered;
+
+  /// No description provided for @estimateValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка в сомах (засчитается в рейтинг)'**
+  String get estimateValue;
+
+  /// No description provided for @needyOnMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нуждающиеся'**
+  String get needyOnMap;
+
+  /// No description provided for @mapDemoNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'В прототипе это схема. В приложении будет настоящая карта.'**
+  String get mapDemoNote;
+
+  /// No description provided for @hoursN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ч в месяц'**
+  String hoursN(int count);
+
+  /// No description provided for @contact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связаться'**
+  String get contact;
+
+  /// No description provided for @valueSom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка: {amount}'**
+  String valueSom(String amount);
 }
 
 class _AppLocalizationsDelegate

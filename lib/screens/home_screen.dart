@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'help_screens.dart';
 import 'needy_detail_screen.dart';
 import 'notifications_screen.dart';
 import 'partners_screen.dart';
@@ -214,6 +215,15 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          // Другие способы помочь: вещи, делом, подписка, карта.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SectionHeader(l.otherWays),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: OtherWaysCard(),
           ),
           // Партнёры: обмен лепёшек (нан) на скидки.
           Padding(
