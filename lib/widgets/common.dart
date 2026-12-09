@@ -381,3 +381,96 @@ class BeshTashtaBadge extends StatelessWidget {
     );
   }
 }
+
+/// Фон разделов: мягкий градиент и кыргызский орнамент «кочкор мүйүз».
+class OrnamentBackground extends StatelessWidget {
+  const OrnamentBackground({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      const Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFDCEBF8), AppColors.background],
+              stops: [0, 0.45],
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: IgnorePointer(child: CustomPaint(painter: _OrnamentPainter())),
+      ),
+      child,
+    ],
+  );
+}
+
+class _OrnamentPainter extends CustomPainter {
+  /// Один мотив «рога барана»: две спирали, зеркальные друг другу.
+  void _horns(Canvas canvas, Offset c, double s, Paint p) {
+    Path spiral(double dir) {
+      final path = Path()..moveTo(c.dx, c.dy + s * 0.9);
+      path.quadraticBezierTo(c.dx, c.dy, c.dx + dir * s * 0.55, c.dy - s * 0.5);
+      path.quadraticBezierTo(
+        c.dx + dir * s * 1.05,
+        c.dy - s * 0.85,
+        c.dx + dir * s * 1.2,
+        c.dy - s * 0.25,
+      );
+      path.quadraticBezierTo(
+        c.dx + dir * s * 1.3,
+        c.dy + s * 0.25,
+        c.dx + dir * s * 0.9,
+        c.dy + s * 0.2,
+      );
+      path.quadraticBezierTo(
+        c.dx + dir * s * 0.65,
+        c.dy + s * 0.1,
+        c.dx + dir * s * 0.8,
+        c.dy - s * 0.15,
+      );
+      return path;
+    }
+
+    canvas.drawPath(spiral(1), p);
+    canvas.drawPath(spiral(-1), p);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.07)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    // Полоса мотивов сверху.
+    const s = 22.0;
+    final step = s * 3.2;
+    for (var x = step / 2; x < size.width + step; x += step) {
+      _horns(canvas, Offset(x, 34), s, p);
+    }
+    // Тонкая линия-кайма под полосой.
+    canvas.drawLine(
+      Offset(0, 70),
+      Offset(size.width, 70),
+      p..strokeWidth = 1.5,
+    );
+    // Крупный мотив внизу справа.
+    _horns(
+      canvas,
+      Offset(size.width * 0.82, size.height * 0.82),
+      70,
+      p
+        ..strokeWidth = 6
+        ..color = AppColors.primary.withValues(alpha: 0.04),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

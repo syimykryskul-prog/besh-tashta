@@ -56,6 +56,7 @@ class _NeedyScreenState extends State<NeedyScreen> {
     );
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           l.needyTitle,

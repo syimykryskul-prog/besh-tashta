@@ -18,6 +18,7 @@ class NewsScreen extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final ml = MaterialLocalizations.of(context);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           l.fundNews,

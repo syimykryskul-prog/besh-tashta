@@ -19,60 +19,61 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              const Center(child: Logo(size: 120)),
-              const SizedBox(height: 16),
-              Text(
-                l.appTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
+      body: OrnamentBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Spacer(),
+                const Center(child: Logo(size: 120)),
+                const SizedBox(height: 16),
+                Text(
+                  l.appTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l.welcomeTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                const SizedBox(height: 6),
+                Text(
+                  l.welcomeTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l.welcomeText,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted, height: 1.4),
-              ),
-              const Spacer(),
-              const LanguageSwitch(),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const PhoneScreen())),
-                icon: const Icon(Icons.phone_iphone),
-                label: Text(l.signInPhone),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: () => Session.started.value = true,
-                child: Text(l.browseAsGuest),
-              ),
-              TextButton(
-                onPressed: Session.demoOwner,
-                child: Text(l.demoOwner),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Text(
+                  l.welcomeText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted, height: 1.4),
+                ),
+                const Spacer(),
+                const LanguageSwitch(),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const PhoneScreen()),
+                  ),
+                  icon: const Icon(Icons.phone_iphone),
+                  label: Text(l.signInPhone),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => Session.started.value = true,
+                  child: Text(l.browseAsGuest),
+                ),
+                TextButton(
+                  onPressed: Session.demoOwner,
+                  child: Text(l.demoOwner),
+                ),
+              ],
+            ),
           ),
         ),
       ),

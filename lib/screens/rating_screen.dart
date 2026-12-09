@@ -70,6 +70,7 @@ class _RatingScreenState extends State<RatingScreen> {
           ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           l.navRating,

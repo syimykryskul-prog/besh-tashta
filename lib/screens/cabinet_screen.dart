@@ -63,6 +63,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
     );
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           l.navCabinet,

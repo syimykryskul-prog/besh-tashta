@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/session.dart';
 import 'l10n/app_localizations.dart';
+import 'widgets/common.dart';
 import 'screens/auth_screen.dart';
 import 'screens/cabinet_screen.dart';
 import 'screens/home_screen.dart';
@@ -81,7 +82,9 @@ class _AppShellState extends State<AppShell> {
       CabinetScreen(),
     ];
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
+      body: OrnamentBackground(
+        child: IndexedStack(index: _index, children: pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: select,
