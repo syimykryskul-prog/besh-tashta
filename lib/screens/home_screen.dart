@@ -5,7 +5,9 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../theme.dart';
+import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import 'help_screens.dart';
 import 'needy_detail_screen.dart';
 import 'notifications_screen.dart';
@@ -31,188 +33,257 @@ class HomeScreen extends StatelessWidget {
       ...active.where((f) => f.urgent),
       ...active.where((f) => !f.urgent),
     ].take(4).toList();
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
-            child: Row(
+    final top = [...MockData.donorsMonth]
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    Widget counter(IconData icon, int value, String label, int tab) => Expanded(
+      child: GlassTile(
+        onTap: () => AppShell.goTo(context, tab),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 18, color: Colors.white),
+            const SizedBox(height: 4),
+            FittedBox(
+              child: Text(
+                fmt(value),
+                style: numberStyle(18, color: Colors.white),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: const TextStyle(fontSize: 11, color: Color(0xD9FFFFFF)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Widget category(IconData icon, String label, VoidCallback onTap) =>
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: Column(
               children: [
-                const Logo(),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l.appTitle,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: softShadow,
                   ),
+                  child: Icon(icon, color: AppColors.primary),
                 ),
-                IconButton(
-                  tooltip: l.notifications,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const NotificationsScreen(),
-                    ),
-                  ),
-                  icon: Badge(
-                    isLabelVisible: Store.unread.value > 0,
-                    label: Text('${Store.unread.value}'),
-                    child: const Icon(Icons.notifications_none),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          // Приветствие и две главные кнопки.
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(22),
-            ),
+        );
+
+    return MediaQuery.removePadding(
+      context: context,
+      removeBottom: true,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 110),
+        children: [
+          PageHeader(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l.heroTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l.heroSubtitle,
-                  style: const TextStyle(
-                    color: Color(0xFFDCE9F5),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        onPressed: () => _open(context, urgent.first.id),
-                        child: Text(l.helpFund, textAlign: TextAlign.center),
-                      ),
+                    Image.asset(
+                      'assets/images/logo_white.png',
+                      width: 42,
+                      height: 35,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          side: const BorderSide(
-                            color: Color(0x99FFFFFF),
-                            width: 1.5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.appTitle.toUpperCase(),
+                            style: const TextStyle(
+                              fontFamily: 'Unbounded',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: Colors.white,
+                            ),
                           ),
+                          Text(
+                            l.welcomeTitle,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xD9FFFFFF),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    GlassButton(
+                      icon: Icons.notifications_none,
+                      tooltip: l.notifications,
+                      badge: Store.unread.value,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationsScreen(),
                         ),
-                        onPressed: () => AppShell.goTo(context, 1),
-                        child: Text(l.whomToHelp, textAlign: TextAlign.center),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 20),
+                Text(
+                  l.togetherCollected,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xE6FFFFFF),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  alignment: Alignment.centerLeft,
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l.som(fmt(3140000)),
+                    style: numberStyle(32, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    counter(
+                      Icons.volunteer_activism_outlined,
+                      MockData.donorsCount,
+                      l.statDonors,
+                      2,
+                    ),
+                    const SizedBox(width: 8),
+                    counter(
+                      Icons.groups_outlined,
+                      MockData.volunteersCount,
+                      l.statVolunteers,
+                      2,
+                    ),
+                    const SizedBox(width: 8),
+                    counter(
+                      Icons.favorite_border,
+                      MockData.needyCount,
+                      l.statNeedy,
+                      1,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: V2.deep,
+                    elevation: 6,
+                    shadowColor: const Color(0x40000000),
+                  ),
+                  onPressed: () => _open(context, urgent.first.id),
+                  icon: const Icon(Icons.qr_code_2),
+                  label: Text(l.helpFundElqr),
+                ),
               ],
             ),
           ),
-          // Публичные счётчики.
+          const SizedBox(height: 20),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                _Counter(
-                  fmt(MockData.donorsCount),
-                  l.statDonors,
-                  () => AppShell.goTo(context, 2),
-                ),
-                const SizedBox(width: 8),
-                _Counter(
-                  fmt(MockData.volunteersCount),
-                  l.statVolunteers,
-                  () => AppShell.goTo(context, 2),
-                ),
-                const SizedBox(width: 8),
-                _Counter(
-                  fmt(MockData.needyCount),
-                  l.statNeedy,
+                category(
+                  Icons.medical_services_outlined,
+                  l.catTreatment,
                   () => AppShell.goTo(context, 1),
+                ),
+                category(
+                  Icons.home_outlined,
+                  l.catHousing,
+                  () => AppShell.goTo(context, 1),
+                ),
+                category(
+                  Icons.shopping_basket_outlined,
+                  l.catFood,
+                  () => AppShell.goTo(context, 1),
+                ),
+                category(
+                  Icons.menu_book_outlined,
+                  l.catStudy,
+                  () => AppShell.goTo(context, 1),
+                ),
+                category(
+                  Icons.checkroom,
+                  l.itemsTab,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ItemDonationScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          SectionHeader(
-            l.urgentFundraisers,
-            onAll: () => AppShell.goTo(context, 1),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SectionHeader(
+              l.urgentFundraisers,
+              onAll: () => AppShell.goTo(context, 1),
+            ),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final f in urgent)
                   Padding(
-                    padding: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsets.only(right: 14),
                     child: SizedBox(
-                      width: 230,
+                      width: 262,
                       child: FundCard(f, onTap: () => _open(context, f.id)),
                     ),
                   ),
               ],
             ),
           ),
-          SectionHeader(
-            l.topDonorsMonth,
-            onAll: () => AppShell.goTo(context, 2),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SectionHeader(
+              l.topDonorsMonth,
+              onAll: () => AppShell.goTo(context, 2),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Card(
-              child: Column(
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: i == 0
-                            ? AppColors.primary
-                            : AppColors.tint,
-                        foregroundColor: i == 0
-                            ? Colors.white
-                            : AppColors.primary,
-                        child: Text(
-                          '${i + 1}',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      title: Text(
-                        MockData.donorsMonth[i].name,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Align(
-                        alignment: Alignment.centerLeft,
-                        child: StatusChip(
-                          MockData.donorStatusOf(MockData.donorsMonth[i]),
-                          gender: MockData.donorsMonth[i].gender,
-                        ),
-                      ),
-                      trailing: Text(
-                        l.som(fmt(MockData.donorsMonth[i].value)),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                ],
+            child: SoftCard(
+              padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+              child: Podium(
+                entries: top.take(3).toList(),
+                value: (e) => l.som(fmt(e.value)),
+                status: (e) =>
+                    StatusChip(MockData.donorStatusOf(e), gender: e.gender),
               ),
             ),
           ),
@@ -248,67 +319,62 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          SectionHeader(l.fundNews, onAll: () => AppShell.goTo(context, 3)),
-          for (final n in Store.news.value.take(2))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SectionHeader(
+              l.fundNews,
+              onAll: () => AppShell.goTo(context, 3),
+            ),
+          ),
+          for (final (i, n) in Store.news.value.take(2).indexed)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Card(
-                child: ListTile(
-                  onTap: () => AppShell.goTo(context, 3),
-                  leading: const Icon(
-                    Icons.campaign_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: Text(
-                    n.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    MaterialLocalizations.of(context).formatMediumDate(n.date),
-                  ),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: SoftCard(
+                padding: const EdgeInsets.all(10),
+                onTap: () => AppShell.goTo(context, 3),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 84,
+                      child: FundPhoto(
+                        i.isEven ? Category.food : Category.housing,
+                        height: 84,
+                        radius: 16,
+                        iconSize: 28,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            MaterialLocalizations.of(context)
+                                .formatMediumDate(n.date)
+                                .toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            n.title,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _Counter extends StatelessWidget {
-  const _Counter(this.value, this.label, this.onTap);
-  final String value;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-            child: Column(
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
-                ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

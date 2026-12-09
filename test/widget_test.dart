@@ -39,7 +39,7 @@ void main() {
 
   testWidgets('Главная показывает счётчики и срочные сборы', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Беш Ташта'), findsWidgets);
+    expect(find.text('БЕШ ТАШТА'), findsWidgets);
     expect(find.text('Срочные сборы'), findsOneWidget);
     expect(find.text('благотворителей'), findsOneWidget);
   });
@@ -48,22 +48,24 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Кабинет').last);
+    await tester.tap(find.byKey(const Key('nav_4')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Кыргызча'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Кыргызча'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Кыргызча'));
     await tester.pumpAndSettle();
-    expect(find.text('Башкы'), findsOneWidget);
-    expect(find.text('Кабарлар'), findsOneWidget);
+    expect(find.byTooltip('Башкы'), findsOneWidget);
+    expect(find.byTooltip('Кабарлар'), findsOneWidget);
   });
 
   testWidgets('Карточка сбора: оплата через ELQR и «Рахмат»', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Нуждаются').last);
+    await tester.tap(find.byKey(const Key('nav_1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Айбек, 7 лет').last);
     await tester.pumpAndSettle();
@@ -81,7 +83,7 @@ void main() {
 
   testWidgets('Админ: одобрение заявки', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Кабинет').last);
+    await tester.tap(find.byKey(const Key('nav_4')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Кабинет администратора'),
@@ -167,7 +169,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('На главную'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Кабинет').last);
+      await tester.tap(find.byKey(const Key('nav_4')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Кабинет администратора'),
@@ -203,11 +205,8 @@ void _kyThanksAndComplaint() {
       tester.element(find.byType(Scaffold).last),
     ).push(MaterialPageRoute(builder: (_) => const NeedyDetailScreen('aibek')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('complain')),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.ensureVisible(find.byKey(const Key('complain')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('complain')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sendComplaint')));
@@ -314,7 +313,7 @@ void _smoke(String lang) {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'home');
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byType(NavigationDestination).at(i));
+      await tester.tap(find.byKey(Key('nav_$i')));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
       await tester.pumpAndSettle();

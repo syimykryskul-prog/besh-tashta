@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import 'admin_screen.dart';
@@ -64,63 +65,65 @@ class _CabinetScreenState extends State<CabinetScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          l.navCabinet,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+      body: V2Body(
+        header: PageHeader(
+          title: l.navCabinet,
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: Color(0x40FFFFFF),
+                  shape: BoxShape.circle,
+                ),
+                child: UserAvatar(
+                  name: user?.name ?? '?',
+                  photo: user?.photo,
+                  radius: 32,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user?.name ?? l.browseAsGuest,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        StatusChip(donorStatus(donated), gender: gender),
+                        StatusChip(volunteerStatus(projects), gender: gender),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${l.donorAndVolunteer} · ${l.sinceDate}',
+                      style: const TextStyle(
+                        color: Color(0xD9FFFFFF),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      UserAvatar(name: user?.name ?? '?', photo: user?.photo),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user?.name ?? l.browseAsGuest,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: [
-                                StatusChip(
-                                  donorStatus(donated),
-                                  gender: gender,
-                                ),
-                                StatusChip(
-                                  volunteerStatus(projects),
-                                  gender: gender,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${l.donorAndVolunteer} · ${l.sinceDate}',
-                              style: const TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
                   if (user != null && user.isCompany && user.inn.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),

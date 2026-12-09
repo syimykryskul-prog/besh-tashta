@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'v2.dart';
 
 /// 186000 → «186 000».
 String fmt(int n) {
@@ -42,16 +43,44 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (status) {
-      Status.krasavchik => (AppColors.tint, AppColors.primary),
-      Status.seitek => (AppColors.successBg, AppColors.success),
-      Status.semetei => (const Color(0xFFEFEDFF), const Color(0xFF4B3BA8)),
-      Status.manas => (AppColors.urgentBg, AppColors.urgent),
-    };
-    return Pill(
-      statusLabel(AppLocalizations.of(context)!, status, gender),
-      bg: bg,
-      fg: fg,
+    final (bg, fg, dot) = V2.medal(status);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 3, 9, 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: dot,
+              ),
+              border: Border.all(color: const Color(0x99FFFFFF), width: 2),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              statusLabel(AppLocalizations.of(context)!, status, gender),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: fg,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -65,10 +94,10 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         text,
@@ -86,21 +115,16 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 12, 10),
+      padding: const EdgeInsets.fromLTRB(4, 22, 0, 8),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-          ),
+          Expanded(child: Text(title, style: headingStyle(context, 17))),
           if (onAll != null)
             TextButton(
               onPressed: onAll,
               child: Text(
                 AppLocalizations.of(context)!.all,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
         ],
@@ -117,23 +141,11 @@ class PhotoPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return FundPhoto(
+      Category.treatment,
       height: height,
-      decoration: BoxDecoration(
-        color: AppColors.tint,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.image_outlined, color: AppColors.logoBlue),
-          Text(
-            AppLocalizations.of(context)!.photoPlaceholder,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
-          ),
-        ],
-      ),
+      radius: radius,
+      iconSize: height / 4,
     );
   }
 }
@@ -150,15 +162,7 @@ class FundProgress extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: f.progress,
-            minHeight: large ? 10 : 6,
-            backgroundColor: AppColors.line,
-            color: AppColors.primary,
-          ),
-        ),
+        GradientProgress(f.progress, height: large ? 12 : 10),
         const SizedBox(height: 8),
         Text.rich(
           TextSpan(
@@ -184,7 +188,7 @@ class FundProgress extends StatelessWidget {
   }
 }
 
-/// Карточка сбора для списков.
+/// Карточка сбора для списков (дизайн v2).
 class FundCard extends StatelessWidget {
   const FundCard(
     this.f, {
@@ -199,58 +203,112 @@ class FundCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final pct = (f.progress * 100).round();
+    return SoftCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
             children: [
-              const PhotoPlaceholder(height: 96),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  if (f.isClosed)
-                    Pill(
-                      l.fundClosed,
-                      bg: AppColors.successBg,
-                      fg: AppColors.success,
-                    )
-                  else if (f.urgent)
-                    Pill(
-                      l.urgent,
-                      bg: AppColors.urgentBg,
-                      fg: AppColors.urgent,
-                    ),
-                  Pill(
-                    categoryLabel(l, f.category),
-                    bg: AppColors.tint,
-                    fg: AppColors.primary,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                f.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
+              FundPhoto(f.category),
+              Positioned(
+                left: 10,
+                top: 10,
+                right: 10,
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (f.isClosed)
+                      TagChip(
+                        l.fundClosed,
+                        bg: const Color(0xFFDFF3E6),
+                        fg: const Color(0xFF17663A),
+                        icon: Icons.check_circle,
+                      )
+                    else if (f.urgent)
+                      TagChip(l.urgent, bg: V2.amber, fg: V2.amberInk),
+                    TagChip(categoryLabel(l, f.category)),
+                  ],
                 ),
               ),
-              if (showCity)
-                Text(
-                  f.city,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
-                ),
-              const SizedBox(height: 8),
-              FundProgress(f),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  f.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 14,
+                      color: V2.muted,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      f.city,
+                      style: const TextStyle(color: V2.muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                GradientProgress(f.progress),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: l.som(fmt(f.collected)),
+                              style: const TextStyle(
+                                color: V2.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                            TextSpan(text: ' / ${fmt(f.goal)}'),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: V2.muted, fontSize: 12),
+                      ),
+                    ),
+                    Text(
+                      '$pct%',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                AvatarStack(
+                  label: '+${f.donors} ${l.helpedShort}',
+                  seed: f.id.length,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import 'help_screens.dart';
 
 /// Карточка сбора: история, реквизиты, оплата через ELQR или чек.
@@ -46,211 +47,316 @@ class NeedyDetailScreen extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final role = Session.adminRole;
     final canEdit = role == AdminRole.owner || role == AdminRole.editor;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.fundraiser),
-        actions: [
-          IconButton(
-            key: const Key('share'),
-            tooltip: l.share,
-            onPressed: () => showShareSheet(context, f),
-            icon: const Icon(Icons.share_outlined),
+    Widget number(String value, String label) => Expanded(
+      child: Column(
+        children: [
+          FittedBox(child: Text(value, style: numberStyle(17))),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: V2.muted),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          const PhotoPlaceholder(height: 200, radius: 20),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              if (f.isClosed)
-                Pill(
-                  l.fundClosed,
-                  bg: AppColors.successBg,
-                  fg: AppColors.success,
-                )
-              else if (f.urgent)
-                Pill(l.urgent, bg: AppColors.urgentBg, fg: AppColors.urgent),
-              Pill(
-                categoryLabel(l, f.category),
-                bg: AppColors.tint,
-                fg: AppColors.primary,
-              ),
-              Pill(f.city, bg: AppColors.line, fg: AppColors.inkSoft),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            f.name,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              const Icon(Icons.verified, size: 18, color: AppColors.success),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  l.verifiedDetails,
-                  style: const TextStyle(
-                    color: AppColors.success,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FundProgress(f, large: true),
-                  const SizedBox(height: 6),
-                  Text(
-                    l.helpedPeople(f.donors),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
+    );
+    final left = (f.goal - f.collected).clamp(0, f.goal);
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: GlassButton(
+              onPhoto: true,
+              icon: Icons.arrow_back,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onTap: () => Navigator.of(context).maybePop(),
             ),
           ),
-          const SizedBox(height: 18),
-          Text(
-            l.story,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+        leadingWidth: 60,
+        actions: [
+          GlassButton(
+            key: const Key('share'),
+            onPhoto: true,
+            icon: Icons.ios_share,
+            tooltip: l.share,
+            onTap: () => showShareSheet(context, f),
           ),
-          const SizedBox(height: 6),
-          Text(f.story, style: const TextStyle(fontSize: 15, height: 1.45)),
-          if (f.needs.isNotEmpty && !f.isClosed) ...[
-            const SizedBox(height: 14),
-            Text(
-              l.itemsNeeded,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final k in f.needs)
-                  Chip(
-                    avatar: Icon(itemKindIcon(k), size: 16),
-                    label: Text(itemKindLabel(l, k)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 18),
-          if (f.isClosed || f.report.isNotEmpty) ...[
-            FundReportCard(f),
-            const SizedBox(height: 18),
-          ],
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.transferDetails,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l.fundAccount(f.name),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l.accountPlaceholder,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
+          const SizedBox(width: 12),
+        ],
+      ),
+      bottomNavigationBar: f.isClosed
+          ? null
+          : Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                boxShadow: softShadow,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (f.isClosed)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.successBg,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.check_circle, color: AppColors.success),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      f.collected >= f.goal ? l.fullyCollected : l.fundClosed,
-                      style: const TextStyle(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w700,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Row(
+                    children: [
+                      Tooltip(
+                        message: l.iTransferred,
+                        child: OutlinedButton(
+                          key: const Key('receipt'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(54, 54),
+                            padding: EdgeInsets.zero,
+                          ),
+                          onPressed: () => _showReceipt(context),
+                          child: const Icon(Icons.receipt_long),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: GradientButton(
+                          icon: Icons.qr_code_2,
+                          label: l.donateElqr,
+                          onPressed: () => _showPay(context, f),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            )
-          else ...[
-            FilledButton.icon(
-              onPressed: () => _showPay(context, f),
-              icon: const Icon(Icons.qr_code_2),
-              label: Text(l.donateElqr),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => _showReceipt(context),
-              icon: const Icon(Icons.receipt_long),
-              label: Text(l.iTransferred),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              key: const Key('giveItem'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ItemDonationScreen(fundraiserId: f.id),
                 ),
               ),
-              icon: const Icon(Icons.checkroom),
-              label: Text(l.giveItems),
             ),
-            const SizedBox(height: 6),
-            TextButton.icon(
-              key: const Key('complain'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.muted),
-              onPressed: () => showComplaintSheet(context, f),
-              icon: const Icon(Icons.flag_outlined),
-              label: Text(l.reportProblem),
-            ),
-            if (canEdit) ...[
-              const SizedBox(height: 10),
-              TextButton.icon(
-                onPressed: () => Store.closeFundraiser(f.id),
-                icon: const Icon(Icons.lock_outline),
-                label: Text(l.closeFundraiser),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stack(
+            children: [
+              FundPhoto(f.category, height: 320, radius: 0, iconSize: 72),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 120,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.18),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
-          ],
+          ),
+          Transform.translate(
+            offset: const Offset(0, -28),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: V2.bg,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _content(context, l, f, canEdit, number, left),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+
+  List<Widget> _content(
+    BuildContext context,
+    AppLocalizations l,
+    Fundraiser f,
+    bool canEdit,
+    Widget Function(String, String) number,
+    int left,
+  ) => [
+    Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        if (f.isClosed)
+          TagChip(
+            l.fundClosed,
+            bg: const Color(0xFFDFF3E6),
+            fg: const Color(0xFF17663A),
+            icon: Icons.check_circle,
+          )
+        else if (f.urgent)
+          TagChip(l.urgent, bg: V2.amber, fg: V2.amberInk),
+        TagChip(categoryLabel(l, f.category), bg: Colors.white),
+        TagChip(f.city, bg: Colors.white, icon: Icons.location_on_outlined),
+      ],
+    ),
+    const SizedBox(height: 10),
+    Text(f.name, style: headingStyle(context, 22, weight: FontWeight.w700)),
+    const SizedBox(height: 12),
+    Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDFF3E6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.verified, color: V2.green),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.verifiedByFund,
+                  style: const TextStyle(
+                    color: Color(0xFF17663A),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  l.verifiedDetails,
+                  style: const TextStyle(
+                    color: Color(0xFF17663A),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 14),
+    SoftCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FundProgress(f, large: true),
+          const Divider(height: 28),
+          Row(
+            children: [
+              number('${f.donors}', l.helpedShort),
+              number(fmt(left), l.remainingLabel),
+              number(f.isClosed ? '0' : '${12 + f.id.length}', l.daysLabel),
+            ],
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 18),
+    Text(l.story, style: headingStyle(context, 17)),
+    const SizedBox(height: 6),
+    Text(f.story, style: const TextStyle(fontSize: 15, height: 1.45)),
+    if (f.needs.isNotEmpty && !f.isClosed) ...[
+      const SizedBox(height: 14),
+      Text(l.itemsNeeded, style: const TextStyle(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final k in f.needs)
+            Chip(
+              avatar: Icon(itemKindIcon(k), size: 16),
+              label: Text(itemKindLabel(l, k)),
+              visualDensity: VisualDensity.compact,
+            ),
+        ],
+      ),
+    ],
+    const SizedBox(height: 18),
+    if (f.isClosed || f.report.isNotEmpty) ...[
+      FundReportCard(f),
+      const SizedBox(height: 18),
+    ],
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.transferDetails,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l.fundAccount(f.name),
+              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l.accountPlaceholder,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    ),
+    const SizedBox(height: 18),
+    if (f.isClosed)
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.successBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle, color: AppColors.success),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                f.collected >= f.goal ? l.fullyCollected : l.fundClosed,
+                style: const TextStyle(
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      )
+    else ...[
+      OutlinedButton.icon(
+        key: const Key('giveItem'),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ItemDonationScreen(fundraiserId: f.id),
+          ),
+        ),
+        icon: const Icon(Icons.checkroom),
+        label: Text(l.giveItems),
+      ),
+      const SizedBox(height: 6),
+      TextButton.icon(
+        key: const Key('complain'),
+        style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+        onPressed: () => showComplaintSheet(context, f),
+        icon: const Icon(Icons.flag_outlined),
+        label: Text(l.reportProblem),
+      ),
+      if (canEdit) ...[
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: () => Store.closeFundraiser(f.id),
+          icon: const Icon(Icons.lock_outline),
+          label: Text(l.closeFundraiser),
+        ),
+      ],
+    ],
+    const SizedBox(height: 24),
+  ];
 
   Future<void> _showPay(BuildContext context, Fundraiser f) async {
     final r = await showModalBottomSheet<PayResult>(

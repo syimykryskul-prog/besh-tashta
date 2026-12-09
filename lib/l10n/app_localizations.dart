@@ -2188,6 +2188,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ещё {count} сборов с жалобами (меньше 100)'**
   String belowThreshold(int count);
+
+  /// No description provided for @helpedShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'помогли'**
+  String get helpedShort;
+
+  /// No description provided for @togetherCollected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вместе мы уже собрали'**
+  String get togetherCollected;
+
+  /// No description provided for @helpFundElqr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помочь фонду через ELQR'**
+  String get helpFundElqr;
+
+  /// No description provided for @verifiedByFund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено фондом'**
+  String get verifiedByFund;
+
+  /// No description provided for @remainingLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось'**
+  String get remainingLabel;
+
+  /// No description provided for @daysLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'дней'**
+  String get daysLabel;
+
+  /// No description provided for @donate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пожертвовать'**
+  String get donate;
+
+  /// No description provided for @yourPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваше место'**
+  String get yourPlace;
+
+  /// No description provided for @pendingReviewN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ждут проверки'**
+  String pendingReviewN(int count);
 }
 
 class _AppLocalizationsDelegate

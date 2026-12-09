@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import 'help_screens.dart';
 
 /// Кабинет администратора: дашборд, отчёты, очередь проверки.
@@ -56,14 +57,49 @@ class _AdminScreenState extends State<AdminScreen> {
         .where((r) => !_decisions.containsKey(r.id))
         .length;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l.admin,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+      body: V2Body(
+        bottomSpace: 96,
+        header: PageHeader(
+          dark: true,
+          title: l.admin,
+          leading: GlassButton(
+            icon: Icons.arrow_back,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+          child: pending > 0
+              ? Material(
+                  color: V2.amber,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => setState(() => _view = _View.queue),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.pending_actions, color: V2.amberInk),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              l.pendingReviewN(pending),
+                              style: const TextStyle(
+                                color: V2.amberInk,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: V2.amberInk),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : null,
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           if (!_canEdit)
             Container(

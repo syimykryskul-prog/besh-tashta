@@ -1145,4 +1145,33 @@ class AppLocalizationsKy extends AppLocalizations {
   String belowThreshold(int count) {
     return 'Дагы $count чогултууда даттануу бар (100дөн аз)';
   }
+
+  @override
+  String get helpedShort => 'жардам берди';
+
+  @override
+  String get togetherCollected => 'Биргеликте чогулттук';
+
+  @override
+  String get helpFundElqr => 'ELQR аркылуу фондго жардам';
+
+  @override
+  String get verifiedByFund => 'Фонд текшерген';
+
+  @override
+  String get remainingLabel => 'калды';
+
+  @override
+  String get daysLabel => 'күн';
+
+  @override
+  String get donate => 'Жардам берүү';
+
+  @override
+  String get yourPlace => 'Сиздин орун';
+
+  @override
+  String pendingReviewN(int count) {
+    return '$count текшерүүнү күтүүдө';
+  }
 }

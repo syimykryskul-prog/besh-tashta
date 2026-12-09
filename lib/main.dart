@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/session.dart';
 import 'l10n/app_localizations.dart';
-import 'widgets/common.dart';
+import 'widgets/v2.dart';
 import 'screens/auth_screen.dart';
 import 'screens/cabinet_screen.dart';
 import 'screens/home_screen.dart';
@@ -82,37 +82,28 @@ class _AppShellState extends State<AppShell> {
       CabinetScreen(),
     ];
     return Scaffold(
-      body: OrnamentBackground(
-        child: IndexedStack(index: _index, children: pages),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: select,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.volunteer_activism_outlined),
-            selectedIcon: const Icon(Icons.volunteer_activism),
-            label: l.navNeedy,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.emoji_events_outlined),
-            selectedIcon: const Icon(Icons.emoji_events),
-            label: l.navRating,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.newspaper_outlined),
-            selectedIcon: const Icon(Icons.newspaper),
-            label: l.navNews,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: l.navCabinet,
+      body: Stack(
+        children: [
+          IndexedStack(index: _index, children: pages),
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+            child: FloatingNav(
+              index: _index,
+              onSelect: select,
+              items: [
+                (Icons.home_outlined, Icons.home, l.navHome),
+                (
+                  Icons.volunteer_activism_outlined,
+                  Icons.volunteer_activism,
+                  l.navNeedy,
+                ),
+                (Icons.emoji_events_outlined, Icons.emoji_events, l.navRating),
+                (Icons.newspaper_outlined, Icons.newspaper, l.navNews),
+                (Icons.person_outline, Icons.person, l.navCabinet),
+              ],
+            ),
           ),
         ],
       ),

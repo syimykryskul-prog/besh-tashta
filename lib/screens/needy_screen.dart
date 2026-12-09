@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import 'application_screen.dart';
 import 'needy_detail_screen.dart';
 
@@ -57,14 +58,8 @@ class _NeedyScreenState extends State<NeedyScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          l.needyTitle,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      body: V2Body(
+        header: PageHeader(title: l.needyTitle),
         children: [
           SegmentedButton<bool>(
             segments: [

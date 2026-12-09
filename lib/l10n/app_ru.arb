@@ -581,5 +581,21 @@
         "type": "int"
       }
     }
+  },
+  "helpedShort": "помогли",
+  "togetherCollected": "Вместе мы уже собрали",
+  "helpFundElqr": "Помочь фонду через ELQR",
+  "verifiedByFund": "Проверено фондом",
+  "remainingLabel": "осталось",
+  "daysLabel": "дней",
+  "donate": "Пожертвовать",
+  "yourPlace": "Ваше место",
+  "pendingReviewN": "{count} ждут проверки",
+  "@pendingReviewN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -348,5 +348,14 @@
   "movedToFund": "{amount} фондго өткөрүлдү",
   "alreadyComplained": "Сиз бул чогултууга буга чейин даттангансыз",
   "fundraiserRemoved": "Чогултуу өчүрүлдү. Чогулган акча фондго өткөрүлүп, башка муктаждарга жумшалат.",
-  "belowThreshold": "Дагы {count} чогултууда даттануу бар (100дөн аз)"
+  "belowThreshold": "Дагы {count} чогултууда даттануу бар (100дөн аз)",
+  "helpedShort": "жардам берди",
+  "togetherCollected": "Биргеликте чогулттук",
+  "helpFundElqr": "ELQR аркылуу фондго жардам",
+  "verifiedByFund": "Фонд текшерген",
+  "remainingLabel": "калды",
+  "daysLabel": "күн",
+  "donate": "Жардам берүү",
+  "yourPlace": "Сиздин орун",
+  "pendingReviewN": "{count} текшерүүнү күтүүдө"
 }

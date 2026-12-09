@@ -1176,4 +1176,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String belowThreshold(int count) {
     return 'Ещё $count сборов с жалобами (меньше 100)';
   }
+
+  @override
+  String get helpedShort => 'помогли';
+
+  @override
+  String get togetherCollected => 'Вместе мы уже собрали';
+
+  @override
+  String get helpFundElqr => 'Помочь фонду через ELQR';
+
+  @override
+  String get verifiedByFund => 'Проверено фондом';
+
+  @override
+  String get remainingLabel => 'осталось';
+
+  @override
+  String get daysLabel => 'дней';
+
+  @override
+  String get donate => 'Пожертвовать';
+
+  @override
+  String get yourPlace => 'Ваше место';
+
+  @override
+  String pendingReviewN(int count) {
+    return '$count ждут проверки';
+  }
 }

@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 
 class RatingScreen extends StatefulWidget {
   const RatingScreen({super.key});
@@ -71,14 +72,16 @@ class _RatingScreenState extends State<RatingScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          l.navRating,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+      body: V2Body(
+        header: PageHeader(
+          title: l.navRating,
+          child: Podium(
+            onDark: true,
+            entries: rows.take(3).toList(),
+            value: value,
+            status: (e) => StatusChip(_statusOf(e), gender: e.gender),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           SegmentedButton<bool>(
             segments: [

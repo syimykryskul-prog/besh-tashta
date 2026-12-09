@@ -74,6 +74,14 @@ flutter:
           weight: 700
         - asset: assets/fonts/Manrope-800.ttf
           weight: 800
+    # Unbounded (OFL, assets/fonts/OFL-Unbounded.txt) — заголовки и суммы.
+    # Только кириллица и латиница: на кыргызском заголовки идут Manrope.
+    - family: Unbounded
+      fonts:
+        - asset: assets/fonts/Unbounded-600.ttf
+          weight: 600
+        - asset: assets/fonts/Unbounded-700.ttf
+          weight: 700
     # В Manrope нет кыргызской буквы «ң»: берём её из Noto Sans (OFL).
     - family: KyrgyzExtra
       fonts:
