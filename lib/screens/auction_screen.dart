@@ -399,7 +399,7 @@ class AuctionLotScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       SoftCard(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
                               lot.bids.isEmpty
@@ -435,11 +435,14 @@ class AuctionLotScreen extends StatelessWidget {
                               ),
                             if (leader?.mine ?? false) ...[
                               const SizedBox(height: 8),
-                              TagChip(
-                                ended ? l.youWon : l.youLead,
-                                bg: V2.green,
-                                fg: Colors.white,
-                                icon: Icons.emoji_events,
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TagChip(
+                                  ended ? l.youWon : l.youLead,
+                                  bg: V2.green,
+                                  fg: Colors.white,
+                                  icon: Icons.emoji_events,
+                                ),
                               ),
                             ],
                             if (ended && lot.paid) ...[
