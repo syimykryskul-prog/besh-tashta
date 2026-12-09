@@ -146,7 +146,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Салам! Бирге жардам берели'**
+  /// **'Каждый сом — чья-то надежда'**
   String get heroTitle;
 
   /// No description provided for @heroSubtitle.
@@ -824,7 +824,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Бирге жардам берели'**
+  /// **'Каждый сом — чья-то надежда'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeText.

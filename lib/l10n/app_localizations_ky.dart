@@ -34,7 +34,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get navCabinet => 'Кабинет';
 
   @override
-  String get heroTitle => 'Салам! Бирге жардам берели';
+  String get heroTitle => 'Ар бир сом — бирөөнүн үмүтү';
 
   @override
   String get heroSubtitle => 'Азыр кыйналып жүргөндөргө жардам бериңиз';
@@ -402,7 +402,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prototypeNote => 'Прототип: маалыматтар үлгү катары';
 
   @override
-  String get welcomeTitle => 'Бирге жардам берели';
+  String get welcomeTitle => 'Ар бир сом — бирөөнүн үмүтү';
 
   @override
   String get welcomeText =>

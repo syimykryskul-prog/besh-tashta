@@ -34,7 +34,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navCabinet => 'Кабинет';
 
   @override
-  String get heroTitle => 'Салам! Бирге жардам берели';
+  String get heroTitle => 'Каждый сом — чья-то надежда';
 
   @override
   String get heroSubtitle => 'Помогите тем, кому сейчас трудно';
@@ -401,7 +401,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prototypeNote => 'Прототип: данные примерные';
 
   @override
-  String get welcomeTitle => 'Бирге жардам берели';
+  String get welcomeTitle => 'Каждый сом — чья-то надежда';
 
   @override
   String get welcomeText =>
