@@ -117,7 +117,7 @@ class _RatingScreenState extends State<RatingScreen> {
           const SizedBox(height: 8),
           Text(
             _month ? l.monthNote : l.allTimeNote,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 10),
           Card(
@@ -166,10 +166,10 @@ class _RatingScreenState extends State<RatingScreen> {
             ),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.primary,
-                  child: Text(
+                  child: const Text(
                     '27',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
@@ -235,7 +235,7 @@ class _RatingScreenState extends State<RatingScreen> {
           const SizedBox(height: 8),
           Text(
             l.statusesVisible,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
         ],
       ),

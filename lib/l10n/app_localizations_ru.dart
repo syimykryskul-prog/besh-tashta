@@ -1205,4 +1205,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String pendingReviewN(int count) {
     return '$count ждут проверки';
   }
+
+  @override
+  String get payDay => 'День пожертвования и напоминания';
+
+  @override
+  String dayOfMonth(int day) {
+    return '$day-го числа';
+  }
+
+  @override
+  String subscriptionDayNote(int day) {
+    return 'Каждый месяц $day-го числа напомним вам о пожертвовании';
+  }
+
+  @override
+  String get logoutConfirm => 'Выйти из аккаунта?';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get searchUserHint => 'Номер телефона или имя';
+
+  @override
+  String get alreadyStaff => 'Уже сотрудник';
+
+  @override
+  String get noUsersFound =>
+      'Пользователь не найден. Сотрудником можно сделать только зарегистрированного пользователя.';
+
+  @override
+  String get grantAccess => 'Дать доступ';
+
+  @override
+  String get chooseStaff => 'Выберите сотрудника из пользователей';
+
+  @override
+  String get darkTheme => 'Тёмная тема (ночь)';
+
+  @override
+  String get darkThemeHint => 'Удобно вечером и бережёт глаза';
+
+  @override
+  String get appearance => 'Оформление';
 }

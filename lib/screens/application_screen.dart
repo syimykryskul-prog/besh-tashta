@@ -194,7 +194,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
           const SizedBox(height: 4),
           Text(
             l.evidenceHint,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 12),
           _evidence(
@@ -224,7 +224,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
           _evidence(l, _Ev.id, Icons.badge_outlined, l.evId, l.evIdHint, 1),
           Text(
             l.demoFiles,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
           const SizedBox(height: 18),
           FilledButton(
@@ -237,7 +237,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
               child: Text(
                 l.fillRequired,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ),
         ],
@@ -280,7 +280,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                         ),
                         Text(
                           '$hint · ${l.required}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
                           ),
@@ -311,7 +311,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                             top: 0,
                             child: InkWell(
                               onTap: () => setState(() => _files[kind] = n - 1),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.close,
                                 size: 16,
                                 color: AppColors.muted,
@@ -340,10 +340,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     l.addedCount(n),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ),
             ],
@@ -394,7 +391,7 @@ class ApplicationStatusScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Icon(
+          Icon(
             Icons.mark_email_read_outlined,
             size: 64,
             color: AppColors.primary,

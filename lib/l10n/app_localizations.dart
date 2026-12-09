@@ -2242,6 +2242,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count} ждут проверки'**
   String pendingReviewN(int count);
+
+  /// No description provided for @payDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'День пожертвования и напоминания'**
+  String get payDay;
+
+  /// No description provided for @dayOfMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'{day}-го числа'**
+  String dayOfMonth(int day);
+
+  /// No description provided for @subscriptionDayNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждый месяц {day}-го числа напомним вам о пожертвовании'**
+  String subscriptionDayNote(int day);
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get logoutConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get cancel;
+
+  /// No description provided for @searchUserHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона или имя'**
+  String get searchUserHint;
+
+  /// No description provided for @alreadyStaff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже сотрудник'**
+  String get alreadyStaff;
+
+  /// No description provided for @noUsersFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь не найден. Сотрудником можно сделать только зарегистрированного пользователя.'**
+  String get noUsersFound;
+
+  /// No description provided for @grantAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дать доступ'**
+  String get grantAccess;
+
+  /// No description provided for @chooseStaff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите сотрудника из пользователей'**
+  String get chooseStaff;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная тема (ночь)'**
+  String get darkTheme;
+
+  /// No description provided for @darkThemeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удобно вечером и бережёт глаза'**
+  String get darkThemeHint;
+
+  /// No description provided for @appearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформление'**
+  String get appearance;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,8 @@ Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   appLocale.value = const Locale('ru');
+  appDark.value = false;
+  AppShell.lastTab = 0;
   Session.reset();
   Session.demoOwner();
   await tester.pumpWidget(const BeshTashtaApp(skipWelcome: true));
@@ -79,6 +81,107 @@ void main() {
     await tester.tap(find.text('Оплатить 1 000 сом'));
     await tester.pumpAndSettle();
     expect(find.text('Рахмат! Спасибо!'), findsOneWidget);
+  });
+
+  testWidgets('Кнопка «Выйти» с подтверждением возвращает на экран входа', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    appLocale.value = const Locale('ru');
+    appDark.value = false;
+    AppShell.lastTab = 0;
+    Session.reset();
+    Session.demoOwner();
+    Session.started.value = true;
+    await tester.pumpWidget(const BeshTashtaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logoutTop')));
+    await tester.pumpAndSettle();
+    expect(find.text('Выйти из аккаунта?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('logoutYes')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav_4')), findsNothing);
+  });
+
+  testWidgets('Админ выбирает сотрудника из пользователей по номеру', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Кабинет администратора'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Кабинет администратора'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Доступ'));
+    await tester.pumpAndSettle();
+    final before = Store.admins.value.length;
+    final add = find.widgetWithText(OutlinedButton, 'Дать доступ');
+    await tester.scrollUntilVisible(
+      add,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('staffSearch')), '0700111');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('user_996700111222')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('grantAccess')));
+    await tester.tap(find.byKey(const Key('grantAccess')));
+    await tester.pumpAndSettle();
+    expect(Store.admins.value.length, before + 1);
+    expect(Store.admins.value.any((a) => a.name.startsWith('Нурлан')), isTrue);
+  });
+
+  test('Ежемесячная помощь: напоминание в выбранный день', () {
+    Store.reset();
+    final n = Store.notifications.value.length;
+    Store.subscribe(1000, 15, now: DateTime(2026, 12, 10));
+    expect(Store.notifications.value.length, n);
+    Store.remindIfDue(DateTime(2027, 1, 15));
+    expect(Store.notifications.value.length, n + 1);
+    expect(
+      Store.notifications.value.first.titleFor('ky'),
+      'Бүгүн ай сайынкы жардамыңыздын күнү',
+    );
+  });
+
+  testWidgets('Тёмная тема включается в кабинете', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_4')));
+    await tester.pumpAndSettle();
+    final sw = find.byKey(const Key('darkSwitch'));
+    await tester.scrollUntilVisible(
+      sw,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(sw);
+    await tester.pumpAndSettle();
+    await tester.tap(sw);
+    await tester.pumpAndSettle();
+    expect(appDark.value, isTrue);
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('nav_0')))).brightness,
+      Brightness.dark,
+    );
+    for (final i in [0, 1, 2, 3]) {
+      await tester.tap(find.byKey(Key('nav_$i')));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+    appDark.value = false;
   });
 
   testWidgets('Админ: одобрение заявки', (tester) async {

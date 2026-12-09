@@ -111,10 +111,7 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.visibility_outlined,
-                    color: AppColors.urgent,
-                  ),
+                  Icon(Icons.visibility_outlined, color: AppColors.urgent),
                   const SizedBox(width: 8),
                   Expanded(child: Text(l.viewOnlyBanner)),
                 ],
@@ -173,12 +170,12 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
               Text(
                 label,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
               if (sub.isNotEmpty)
                 Text(
                   sub,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.success,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -247,14 +244,14 @@ class _AdminScreenState extends State<AdminScreen> {
         color: AppColors.urgentBg,
         child: ListTile(
           onTap: () => setState(() => _view = _View.queue),
-          leading: const Icon(Icons.pending_actions, color: AppColors.urgent),
+          leading: Icon(Icons.pending_actions, color: AppColors.urgent),
           title: Text(
             l.awaitingReview,
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           trailing: Text(
             '$pending',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: AppColors.urgent,
@@ -269,7 +266,7 @@ class _AdminScreenState extends State<AdminScreen> {
           onTap: () => Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (_) => const ComplaintsScreen())),
-          leading: const Icon(Icons.flag_outlined, color: AppColors.urgent),
+          leading: Icon(Icons.flag_outlined, color: AppColors.urgent),
           title: Text(
             l.complaints,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -278,7 +275,7 @@ class _AdminScreenState extends State<AdminScreen> {
             valueListenable: Store.fundraisers,
             builder: (context, all, _) => Text(
               '${all.where((f) => f.complaints > complaintsReviewThreshold).length}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.urgent,
@@ -294,7 +291,7 @@ class _AdminScreenState extends State<AdminScreen> {
           onTap: () => Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (_) => const AdminGoodsScreen())),
-          leading: const Icon(Icons.checkroom, color: AppColors.primary),
+          leading: Icon(Icons.checkroom, color: AppColors.primary),
           title: Text(
             l.goodsAndServices,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -303,7 +300,7 @@ class _AdminScreenState extends State<AdminScreen> {
             valueListenable: Store.itemOffers,
             builder: (context, items, _) => Text(
               '${items.where((o) => o.state == OfferState.pending).length}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
@@ -347,7 +344,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           const SizedBox(height: 6),
                           Text(
                             months[i],
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.muted,
                             ),
@@ -418,10 +415,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   const SizedBox(height: 6),
                   Text(
                     l.donorsCount(r.donors),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -435,7 +429,7 @@ class _AdminScreenState extends State<AdminScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(k, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        Text(k, style: TextStyle(color: AppColors.muted, fontSize: 12)),
         Text(v, style: const TextStyle(fontWeight: FontWeight.w800)),
       ],
     ),
@@ -500,10 +494,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   Text(it.sub),
                   Text(
                     it.note,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
                   if (it.hasEvidence) ...[
                     const SizedBox(height: 8),
@@ -657,7 +648,7 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
               Text(
                 l.attachments(it.photos, it.videos, it.docs),
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               GridView.count(
@@ -677,7 +668,7 @@ class _AdminScreenState extends State<AdminScreen> {
               const SizedBox(height: 8),
               Text(
                 l.demoFiles,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
             ],
           ),
@@ -693,7 +684,7 @@ class _AdminScreenState extends State<AdminScreen> {
       AdminRole.viewer => l.roleViewer,
     };
     return [
-      Text(l.accessIntro, style: const TextStyle(color: AppColors.muted)),
+      Text(l.accessIntro, style: TextStyle(color: AppColors.muted)),
       const SizedBox(height: 12),
       for (final a in Store.admins.value)
         Padding(
@@ -715,7 +706,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         ),
                         Text(
                           a.phone,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
                           ),
@@ -783,86 +774,135 @@ class _AdminScreenState extends State<AdminScreen> {
     ];
   }
 
+  /// Админ выбирает сотрудника из зарегистрированных пользователей
+  /// по номеру телефона (или имени) и даёт права.
   Future<void> _addAdmin(BuildContext context) async {
     final l = AppLocalizations.of(context)!;
-    final name = TextEditingController();
-    final phone = TextEditingController(text: '+996 ');
+    var query = '';
+    (String, String)? picked;
     var role = AdminRole.viewer;
+    String digits(String v) => v.replaceAll(RegExp(r'\D'), '');
+    bool isStaff((String, String) u) =>
+        Store.admins.value.any((a) => digits(a.phone) == digits(u.$2));
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            0,
-            20,
-            24 + MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.addAdmin,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: name,
-                decoration: InputDecoration(
-                  labelText: l.phoneOrName,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+        builder: (ctx, setSheet) {
+          final q = query.trim().toLowerCase();
+          // «0700 111 222» и «+996 700 111 222» — один и тот же номер.
+          final qd = digits(q).replaceFirst(RegExp(r'^0'), '');
+          final found = MockData.users
+              .where(
+                (u) =>
+                    q.isEmpty ||
+                    u.$1.toLowerCase().contains(q) ||
+                    (qd.isNotEmpty && digits(u.$2).contains(qd)),
+              )
+              .toList();
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              0,
+              20,
+              24 + MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l.addAdmin,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: l.phoneLabel,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                const SizedBox(height: 4),
+                Text(
+                  l.chooseStaff,
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('staffSearch'),
+                  keyboardType: TextInputType.text,
+                  onChanged: (v) => setSheet(() => query = v),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    labelText: l.searchUserHint,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<AdminRole>(
-                segments: [
-                  ButtonSegment(
-                    value: AdminRole.editor,
-                    label: Text(l.roleEditor),
+                const SizedBox(height: 8),
+                if (found.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      l.noUsersFound,
+                      style: TextStyle(color: AppColors.muted),
+                    ),
                   ),
-                  ButtonSegment(
-                    value: AdminRole.viewer,
-                    label: Text(l.roleViewer),
+                for (final u in found.take(5))
+                  RadioGroup<String>(
+                    groupValue: picked?.$2,
+                    onChanged: (_) {},
+                    child: ListTile(
+                      key: Key('user_${digits(u.$2)}'),
+                      contentPadding: EdgeInsets.zero,
+                      enabled: !isStaff(u),
+                      leading: LetterAvatar(u.$1, size: 36, border: false),
+                      title: Text(
+                        u.$1,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        isStaff(u) ? '${u.$2} · ${l.alreadyStaff}' : u.$2,
+                      ),
+                      trailing: isStaff(u)
+                          ? const Icon(Icons.verified_user_outlined)
+                          : Radio<String>(value: u.$2),
+                      onTap: () => setSheet(() => picked = u),
+                    ),
                   ),
-                ],
-                selected: {role},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setSheet(() => role = s.first),
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l.addAdmin),
-              ),
-            ],
-          ),
-        ),
+                const SizedBox(height: 10),
+                SegmentedButton<AdminRole>(
+                  segments: [
+                    ButtonSegment(
+                      value: AdminRole.editor,
+                      label: Text(l.roleEditor),
+                    ),
+                    ButtonSegment(
+                      value: AdminRole.viewer,
+                      label: Text(l.roleViewer),
+                    ),
+                  ],
+                  selected: {role},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setSheet(() => role = s.first),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  key: const Key('grantAccess'),
+                  onPressed: picked == null
+                      ? null
+                      : () => Navigator.pop(ctx, true),
+                  child: Text(l.grantAccess),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
-    if (ok == true && name.text.trim().isNotEmpty) {
+    if (ok == true && picked != null) {
       setState(() {
         Store.admins.value = [
           ...Store.admins.value,
-          AdminAccess(name.text.trim(), phone.text.trim(), role),
+          AdminAccess(picked!.$1, picked!.$2, role),
         ];
       });
     }

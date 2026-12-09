@@ -297,10 +297,10 @@ class V2 {
   static const deep = Color(0xFF0E4A86);
   static const amber = Color(0xFFF4A62A);
   static const amberInk = Color(0xFF3D2500);
-  static const bg = Color(0xFFEEF3F9);
-  static const ink = Color(0xFF0F1E33);
-  static const muted = Color(0xFF55667C);
-  static const line = Color(0xFFE2EAF3);
+  static Color get bg => AppColors.background;
+  static Color get ink => AppColors.ink;
+  static Color get muted => AppColors.muted;
+  static Color get line => AppColors.line;
   static const green = Color(0xFF1E8A4C);
   static const avatarColors = [
     Color(0xFF1F6FB2),
@@ -313,19 +313,19 @@ class V2 {
   /// Градиент и иконка «фото» по категории сбора.
   static (List<Color>, IconData) categoryLook(Category c) => switch (c) {
     Category.treatment => (
-      const [Color(0xFFCFE6F8), Color(0xFF8DC3EE)],
+      [const Color(0xFFCFE6F8), const Color(0xFF8DC3EE)],
       Icons.favorite_border,
     ),
     Category.housing => (
-      const [Color(0xFFFFE3C4), Color(0xFFF7B567)],
+      [const Color(0xFFFFE3C4), const Color(0xFFF7B567)],
       Icons.home_outlined,
     ),
     Category.food => (
-      const [Color(0xFFD7F1E0), Color(0xFF86CFA0)],
+      [const Color(0xFFD7F1E0), const Color(0xFF86CFA0)],
       Icons.shopping_basket_outlined,
     ),
     Category.study => (
-      const [Color(0xFFE6E1FF), Color(0xFFAB9CF5)],
+      [const Color(0xFFE6E1FF), const Color(0xFFAB9CF5)],
       Icons.menu_book_outlined,
     ),
   };
@@ -335,22 +335,22 @@ class V2 {
     Status.krasavchik => (
       const Color(0xFFE3F0FB),
       const Color(0xFF175A92),
-      const [Color(0xFF8CC8F2), Color(0xFF1F6FB2)],
+      [const Color(0xFF8CC8F2), const Color(0xFF1F6FB2)],
     ),
     Status.seitek => (
       const Color(0xFFDFF3E6),
       const Color(0xFF17663A),
-      const [Color(0xFF7FD6A0), Color(0xFF1E8A4C)],
+      [const Color(0xFF7FD6A0), const Color(0xFF1E8A4C)],
     ),
     Status.semetei => (
       const Color(0xFFECE8FF),
       const Color(0xFF4B3BA8),
-      const [Color(0xFFB3A6FF), Color(0xFF5B45D6)],
+      [const Color(0xFFB3A6FF), const Color(0xFF5B45D6)],
     ),
     Status.manas => (
       const Color(0xFFFFF1D6),
       const Color(0xFF7A4B00),
-      const [Color(0xFFFFD873), Color(0xFFE8961C)],
+      [const Color(0xFFFFD873), const Color(0xFFE8961C)],
     ),
   };
 }
@@ -362,21 +362,21 @@ class SoftCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.onTap,
-    this.color = Colors.white,
+    this.color,
     this.gradient,
     this.radius = 24,
   });
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
   final Gradient? gradient;
   final double radius;
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: gradient == null ? color : null,
+      color: gradient == null ? (color ?? AppColors.surface) : null,
       gradient: gradient,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: softShadow,
@@ -446,7 +446,7 @@ class TagChip extends StatelessWidget {
     this.text, {
     super.key,
     this.bg = const Color(0xEBFFFFFF),
-    this.fg = V2.ink,
+    this.fg = const Color(0xFF0F1E33),
     this.icon,
   });
   final String text;
@@ -576,7 +576,7 @@ class AvatarStack extends StatelessWidget {
       Flexible(
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             color: V2.muted,
             fontWeight: FontWeight.w600,
@@ -662,7 +662,7 @@ class FloatingNav extends StatelessWidget {
     height: 62,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
-      color: const Color(0xF0FFFFFF),
+      color: AppColors.surface.withValues(alpha: 0.94),
       borderRadius: BorderRadius.circular(31),
       boxShadow: const [
         BoxShadow(
@@ -824,6 +824,8 @@ class Podium extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: onDark
                       ? const [Color(0x40FFFFFF), Color(0x14FFFFFF)]
+                      : AppColors.dark
+                      ? [AppColors.tint, AppColors.surface]
                       : rank == 0
                       ? const [Color(0xFFCFE6F8), Color(0xFFEEF6FD)]
                       : const [Color(0xFFE3F0FB), Color(0xFFF7FBFF)],

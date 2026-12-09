@@ -597,5 +597,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "payDay": "День пожертвования и напоминания",
+  "dayOfMonth": "{day}-го числа",
+  "@dayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDayNote": "Каждый месяц {day}-го числа напомним вам о пожертвовании",
+  "@subscriptionDayNote": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutConfirm": "Выйти из аккаунта?",
+  "cancel": "Отмена",
+  "searchUserHint": "Номер телефона или имя",
+  "alreadyStaff": "Уже сотрудник",
+  "noUsersFound": "Пользователь не найден. Сотрудником можно сделать только зарегистрированного пользователя.",
+  "grantAccess": "Дать доступ",
+  "chooseStaff": "Выберите сотрудника из пользователей",
+  "darkTheme": "Тёмная тема (ночь)",
+  "darkThemeHint": "Удобно вечером и бережёт глаза",
+  "appearance": "Оформление"
 }

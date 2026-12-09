@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/material.dart';
 
 import 'data/session.dart';
 import 'l10n/app_localizations.dart';
@@ -10,15 +12,21 @@ import 'screens/home_screen.dart';
 import 'screens/needy_screen.dart';
 import 'screens/news_screen.dart';
 import 'screens/rating_screen.dart';
+import 'data/store.dart';
 import 'theme.dart';
 
 /// Основной цвет приложения «Беш Ташта».
-const Color kPrimaryColor = AppColors.primary;
+Color get kPrimaryColor => AppColors.primary;
 
 /// Текущий язык приложения. null — язык телефона.
 final ValueNotifier<Locale?> appLocale = ValueNotifier(const Locale('ru'));
 
+/// Тёмная тема («ночь»). При переключении всё приложение перерисовывается.
+final ValueNotifier<bool> appDark = ValueNotifier(false);
+
 void main() {
+  // При запуске: если сегодня день ежемесячной помощи — напомнить.
+  Store.remindIfDue(DateTime.now());
   runApp(const BeshTashtaApp());
 }
 
@@ -30,24 +38,29 @@ class BeshTashtaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale?>(
-      valueListenable: appLocale,
-      builder: (context, locale, _) => MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-        debugShowCheckedModeBanner: false,
-        locale: locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        theme: buildTheme(),
-        home: ValueListenableBuilder<bool>(
-          valueListenable: Session.started,
-          builder: (context, started, _) =>
-              started || skipWelcome ? const AppShell() : const WelcomeScreen(),
+    return ValueListenableBuilder<bool>(
+      valueListenable: appDark,
+      builder: (context, dark, _) => ValueListenableBuilder<Locale?>(
+        valueListenable: appLocale,
+        builder: (context, locale, _) => MaterialApp(
+          key: ValueKey(dark),
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+          debugShowCheckedModeBanner: false,
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: buildTheme(dark: dark),
+          home: ValueListenableBuilder<bool>(
+            valueListenable: Session.started,
+            builder: (context, started, _) => started || skipWelcome
+                ? const AppShell()
+                : const WelcomeScreen(),
+          ),
         ),
       ),
     );
@@ -62,14 +75,18 @@ class AppShell extends StatefulWidget {
   static void goTo(BuildContext context, int index) =>
       context.findAncestorStateOfType<_AppShellState>()?.select(index);
 
+  /// Последняя открытая вкладка (остаётся после смены темы).
+  static int lastTab = 0;
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  /// Запоминаем вкладку, чтобы после смены темы остаться на ней.
+  int _index = AppShell.lastTab;
 
-  void select(int i) => setState(() => _index = i);
+  void select(int i) => setState(() => _index = AppShell.lastTab = i);
 
   @override
   Widget build(BuildContext context) {

@@ -38,10 +38,7 @@ class NewsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       ml.formatMediumDate(n.date),
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: AppColors.muted, fontSize: 13),
                     ),
                     const SizedBox(height: 4),
                     Text(

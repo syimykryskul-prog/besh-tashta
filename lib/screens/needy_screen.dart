@@ -75,7 +75,7 @@ class _NeedyScreenState extends State<NeedyScreen> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 l.closedNote,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ),
           const SizedBox(height: 12),
@@ -85,14 +85,14 @@ class _NeedyScreenState extends State<NeedyScreen> {
               prefixIcon: const Icon(Icons.search),
               hintText: l.searchHint,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.surface,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
+                borderSide: BorderSide(color: AppColors.line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
+                borderSide: BorderSide(color: AppColors.line),
               ),
             ),
           ),
@@ -112,12 +112,12 @@ class _NeedyScreenState extends State<NeedyScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.verified, size: 18, color: AppColors.success),
+              Icon(Icons.verified, size: 18, color: AppColors.success),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l.verifiedByAdmin,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
               ),
             ],

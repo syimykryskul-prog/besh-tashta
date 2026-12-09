@@ -81,7 +81,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 if (n.kind == NotificationKind.thanks)
                                   Text(
                                     l.aiThanks,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w700,
@@ -102,7 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 Text(
                                   '${ml.formatMediumDate(n.time)}, '
                                   '${ml.formatTimeOfDay(TimeOfDay.fromDateTime(n.time), alwaysUse24HourFormat: true)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.muted,
                                     fontSize: 12,
                                   ),

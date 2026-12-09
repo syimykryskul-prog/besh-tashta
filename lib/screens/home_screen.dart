@@ -352,7 +352,7 @@ class HomeScreen extends StatelessWidget {
                             MaterialLocalizations.of(context)
                                 .formatMediumDate(n.date)
                                 .toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,

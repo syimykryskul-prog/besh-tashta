@@ -34,7 +34,7 @@ class NeedyDetailScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.block, size: 48, color: AppColors.urgent),
+            Icon(Icons.block, size: 48, color: AppColors.urgent),
             const SizedBox(height: 12),
             Text(l.fundraiserRemoved, textAlign: TextAlign.center),
           ],
@@ -55,7 +55,7 @@ class NeedyDetailScreen extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: V2.muted),
+            style: TextStyle(fontSize: 12, color: V2.muted),
           ),
         ],
       ),
@@ -92,10 +92,12 @@ class NeedyDetailScreen extends StatelessWidget {
       bottomNavigationBar: f.isClosed
           ? null
           : Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
                 boxShadow: softShadow,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
               ),
               child: SafeArea(
                 top: false,
@@ -157,9 +159,11 @@ class NeedyDetailScreen extends StatelessWidget {
           Transform.translate(
             offset: const Offset(0, -28),
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: V2.bg,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
               ),
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
               child: Column(
@@ -194,8 +198,17 @@ class NeedyDetailScreen extends StatelessWidget {
           )
         else if (f.urgent)
           TagChip(l.urgent, bg: V2.amber, fg: V2.amberInk),
-        TagChip(categoryLabel(l, f.category), bg: Colors.white),
-        TagChip(f.city, bg: Colors.white, icon: Icons.location_on_outlined),
+        TagChip(
+          categoryLabel(l, f.category),
+          bg: AppColors.tint,
+          fg: AppColors.ink,
+        ),
+        TagChip(
+          f.city,
+          bg: AppColors.tint,
+          fg: AppColors.ink,
+          icon: Icons.location_on_outlined,
+        ),
       ],
     ),
     const SizedBox(height: 10),
@@ -204,7 +217,7 @@ class NeedyDetailScreen extends StatelessWidget {
     Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFDFF3E6),
+        color: AppColors.successBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -217,17 +230,14 @@ class NeedyDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   l.verifiedByFund,
-                  style: const TextStyle(
-                    color: Color(0xFF17663A),
+                  style: TextStyle(
+                    color: AppColors.success,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   l.verifiedDetails,
-                  style: const TextStyle(
-                    color: Color(0xFF17663A),
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppColors.success, fontSize: 12),
                 ),
               ],
             ),
@@ -292,7 +302,7 @@ class NeedyDetailScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               l.fundAccount(f.name),
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 4),
             Text(
@@ -313,12 +323,12 @@ class NeedyDetailScreen extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.check_circle, color: AppColors.success),
+            Icon(Icons.check_circle, color: AppColors.success),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 f.collected >= f.goal ? l.fullyCollected : l.fundClosed,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.success,
                   fontWeight: FontWeight.w700,
                 ),
@@ -367,7 +377,7 @@ class NeedyDetailScreen extends StatelessWidget {
     );
     if (r == null || !context.mounted) return;
     final amount = r.amount;
-    if (r.monthly) Store.subscription.value = amount;
+    if (r.monthly) Store.subscribe(amount, DateTime.now().day.clamp(1, 28));
     final bt = beshTashtaFor(amount);
     final (ru, ky) = AiThanks.generateBoth(
       name: Session.user.value?.name,
@@ -402,7 +412,7 @@ class NeedyDetailScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.favorite, color: AppColors.primary, size: 48),
+            Icon(Icons.favorite, color: AppColors.primary, size: 48),
             const SizedBox(height: 10),
             Text(
               l.thanks,
@@ -423,7 +433,7 @@ class NeedyDetailScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.auto_awesome,
                           size: 16,
                           color: AppColors.primary,
@@ -432,7 +442,7 @@ class NeedyDetailScreen extends StatelessWidget {
                         Flexible(
                           child: Text(
                             l.aiThanks,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -457,7 +467,7 @@ class NeedyDetailScreen extends StatelessWidget {
                   Flexible(
                     child: Text(
                       l.beshTashtaEarned(earned),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: AppColors.primary,
                       ),
@@ -609,18 +619,14 @@ class _PaySheetState extends State<_PaySheet> {
                 border: Border.all(color: AppColors.line, width: 2),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(
-                Icons.qr_code_2,
-                size: 120,
-                color: AppColors.ink,
-              ),
+              child: Icon(Icons.qr_code_2, size: 120, color: AppColors.ink),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             l.elqrHint,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           FilledButton(
@@ -668,7 +674,7 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
           const SizedBox(height: 4),
           Text(
             l.receiptHint,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 14),
           TextField(

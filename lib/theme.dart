@@ -1,28 +1,46 @@
 import 'package:flutter/material.dart';
 
-/// Цвета из макетов «Беш Ташта».
+/// Цвета из макетов «Беш Ташта». Для тёмной темы («ночь») — свои оттенки:
+/// [dark] переключается вместе с темой, и всё приложение перестраивается.
 class AppColors {
-  static const primary = Color(0xFF1F6FB2);
+  static bool dark = false;
+
+  static Color get primary =>
+      dark ? const Color(0xFF3D8FD6) : const Color(0xFF1F6FB2);
   static const logoBlue = Color(0xFF4A9EDB);
-  static const ink = Color(0xFF0F1E33);
-  static const inkSoft = Color(0xFF33445A);
-  static const muted = Color(0xFF55667C);
-  static const line = Color(0xFFE2EAF3);
-  static const surface = Color(0xFFFFFFFF);
-  static const background = Color(0xFFEEF3F9);
-  static const tint = Color(0xFFE6F1FA);
-  static const urgentBg = Color(0xFFFDEBD8);
-  static const urgent = Color(0xFF8A4300);
-  static const success = Color(0xFF1E6B3A);
-  static const successBg = Color(0xFFE3F4E8);
+  static Color get ink =>
+      dark ? const Color(0xFFE8EFF8) : const Color(0xFF0F1E33);
+  static Color get inkSoft =>
+      dark ? const Color(0xFFC3D0DF) : const Color(0xFF33445A);
+  static Color get muted =>
+      dark ? const Color(0xFF8FA1B7) : const Color(0xFF55667C);
+  static Color get line =>
+      dark ? const Color(0xFF24364F) : const Color(0xFFE2EAF3);
+  static Color get surface =>
+      dark ? const Color(0xFF15233A) : const Color(0xFFFFFFFF);
+  static Color get background =>
+      dark ? const Color(0xFF0B1422) : const Color(0xFFEEF3F9);
+  static Color get tint =>
+      dark ? const Color(0xFF1A3352) : const Color(0xFFE6F1FA);
+  static Color get urgentBg =>
+      dark ? const Color(0xFF3A2A14) : const Color(0xFFFDEBD8);
+  static Color get urgent =>
+      dark ? const Color(0xFFF4B35E) : const Color(0xFF8A4300);
+  static Color get success =>
+      dark ? const Color(0xFF5CC98A) : const Color(0xFF1E6B3A);
+  static Color get successBg =>
+      dark ? const Color(0xFF16352A) : const Color(0xFFE3F4E8);
 }
 
-ThemeData buildTheme() {
+ThemeData buildTheme({bool dark = false}) {
+  AppColors.dark = dark;
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: 'Manrope',
     fontFamilyFallback: const ['KyrgyzExtra'],
+    brightness: dark ? Brightness.dark : Brightness.light,
     colorScheme: ColorScheme.fromSeed(
+      brightness: dark ? Brightness.dark : Brightness.light,
       seedColor: AppColors.primary,
       primary: AppColors.primary,
       surface: AppColors.surface,
@@ -34,7 +52,7 @@ ThemeData buildTheme() {
       bodyColor: AppColors.ink,
       displayColor: AppColors.ink,
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.ink,
       elevation: 0,
@@ -58,7 +76,7 @@ ThemeData buildTheme() {
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
         minimumSize: const Size(48, 52),
-        side: const BorderSide(color: AppColors.line, width: 1.5),
+        side: BorderSide(color: AppColors.line, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(
           fontFamily: 'Manrope',
@@ -78,26 +96,26 @@ ThemeData buildTheme() {
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      side: const BorderSide(color: AppColors.line),
-      backgroundColor: Colors.white,
+      side: BorderSide(color: AppColors.line),
+      backgroundColor: AppColors.surface,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         selectedBackgroundColor: AppColors.primary,
         selectedForegroundColor: Colors.white,
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
         textStyle: const TextStyle(fontWeight: FontWeight.w800),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Colors.white,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
+    navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
       indicatorColor: AppColors.tint,
     ),

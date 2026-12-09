@@ -8,6 +8,7 @@ import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import '../data/session.dart';
 import '../data/store.dart';
+import '../main.dart';
 import 'admin_screen.dart';
 import 'application_screen.dart';
 import 'auth_screen.dart';
@@ -35,6 +36,31 @@ class _CabinetScreenState extends State<CabinetScreen> {
     builder: (context, _) => _build(context),
   );
 
+  Future<void> _logout(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.logoutConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('logoutYes'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.logout),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      AppShell.lastTab = 0;
+      Session.reset();
+    }
+  }
+
   Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final user = Session.user.value;
@@ -48,7 +74,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
         children: [
           Text(
             v,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
@@ -57,7 +83,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
         ],
       ),
@@ -68,6 +94,14 @@ class _CabinetScreenState extends State<CabinetScreen> {
       body: V2Body(
         header: PageHeader(
           title: l.navCabinet,
+          trailing: user == null
+              ? null
+              : GlassButton(
+                  key: const Key('logoutTop'),
+                  icon: Icons.logout,
+                  tooltip: l.logout,
+                  onTap: () => _logout(context),
+                ),
           child: Row(
             children: [
               Container(
@@ -135,7 +169,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                             if (user.contactPerson.isNotEmpty)
                               user.contactPerson,
                           ].join(' · '),
-                          style: const TextStyle(color: AppColors.muted),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       ),
                     ),
@@ -199,7 +233,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                   const SizedBox(height: 4),
                   Text(
                     l.beshTashtaRule,
-                    style: const TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                   const SizedBox(height: 10),
                   FilledButton.icon(
@@ -299,6 +333,24 @@ class _CabinetScreenState extends State<CabinetScreen> {
           ),
           const SectionHeader('Язык / Тил'),
           const LanguageSwitch(),
+          const SizedBox(height: 12),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: SwitchListTile(
+              key: const Key('darkSwitch'),
+              secondary: Icon(
+                appDark.value ? Icons.dark_mode : Icons.dark_mode_outlined,
+                color: AppColors.primary,
+              ),
+              title: Text(
+                l.darkTheme,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(l.darkThemeHint),
+              value: appDark.value,
+              onChanged: (v) => appDark.value = v,
+            ),
+          ),
           const SizedBox(height: 20),
           ValueListenableBuilder(
             valueListenable: Session.application,
@@ -341,15 +393,21 @@ class _CabinetScreenState extends State<CabinetScreen> {
           ],
           const SizedBox(height: 12),
           if (user != null)
-            TextButton.icon(
-              onPressed: Session.reset,
-              icon: const Icon(Icons.logout),
-              label: Text(l.logout),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFC2410C),
+                ),
+                onPressed: () => _logout(context),
+                icon: const Icon(Icons.logout),
+                label: Text(l.logout),
+              ),
             ),
           Center(
             child: Text(
               l.prototypeNote,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ),
         ],

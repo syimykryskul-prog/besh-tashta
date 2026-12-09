@@ -177,11 +177,11 @@ class FundProgress extends StatelessWidget {
               TextSpan(text: ' ${l.collected}'),
             ],
           ),
-          style: const TextStyle(color: AppColors.ink),
+          style: TextStyle(color: AppColors.ink),
         ),
         Text(
           l.ofGoal(l.som(fmt(f.goal))),
-          style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          style: TextStyle(color: AppColors.muted, fontSize: 13),
         ),
       ],
     );
@@ -254,15 +254,11 @@ class FundCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 14,
-                      color: V2.muted,
-                    ),
+                    Icon(Icons.location_on_outlined, size: 14, color: V2.muted),
                     const SizedBox(width: 3),
                     Text(
                       f.city,
-                      style: const TextStyle(color: V2.muted, fontSize: 12),
+                      style: TextStyle(color: V2.muted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -277,7 +273,7 @@ class FundCard extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: l.som(fmt(f.collected)),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: V2.ink,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
@@ -288,7 +284,7 @@ class FundCard extends StatelessWidget {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: V2.muted, fontSize: 12),
+                        style: TextStyle(color: V2.muted, fontSize: 12),
                       ),
                     ),
                     Text(
@@ -344,9 +340,9 @@ class _NanPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = RadialGradient(
-          colors: const [Color(0xFFE9A94F), Color(0xFFB8692A)],
-          stops: const [0.55, 1],
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFE9A94F), Color(0xFFB8692A)],
+          stops: [0.55, 1],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
     // Середина светлее.
@@ -448,14 +444,17 @@ class OrnamentBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      const Positioned.fill(
+      Positioned.fill(
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFDCEBF8), AppColors.background],
-              stops: [0, 0.45],
+              colors: [
+                AppColors.dark ? AppColors.tint : const Color(0xFFDCEBF8),
+                AppColors.background,
+              ],
+              stops: const [0, 0.45],
             ),
           ),
         ),
@@ -508,13 +507,13 @@ class _OrnamentPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     // Полоса мотивов сверху.
     const s = 22.0;
-    final step = s * 3.2;
+    const step = s * 3.2;
     for (var x = step / 2; x < size.width + step; x += step) {
       _horns(canvas, Offset(x, 34), s, p);
     }
     // Тонкая линия-кайма под полосой.
     canvas.drawLine(
-      Offset(0, 70),
+      const Offset(0, 70),
       Offset(size.width, 70),
       p..strokeWidth = 1.5,
     );

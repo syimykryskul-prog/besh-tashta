@@ -169,7 +169,7 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.favorite, color: AppColors.primary, size: 40),
+        icon: Icon(Icons.favorite, color: AppColors.primary, size: 40),
         content: Text(l.itemSent, textAlign: TextAlign.center),
         actions: [
           FilledButton(
@@ -374,6 +374,7 @@ Future<void> showSubscriptionSheet(BuildContext context) async {
   final l = AppLocalizations.of(context)!;
   const amounts = [300, 500, 1000, 3000];
   var amount = Store.subscription.value ?? 500;
+  var day = Store.subscriptionDay.value;
   final ok = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
@@ -391,7 +392,7 @@ Future<void> showSubscriptionSheet(BuildContext context) async {
             const SizedBox(height: 4),
             Text(
               l.monthlyNote,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 14),
             Wrap(
@@ -407,6 +408,22 @@ Future<void> showSubscriptionSheet(BuildContext context) async {
               ],
             ),
             const SizedBox(height: 16),
+            DropdownButtonFormField<int>(
+              key: const Key('payDay'),
+              initialValue: day,
+              decoration: _deco(l.payDay),
+              items: [
+                for (var d = 1; d <= 28; d++)
+                  DropdownMenuItem(value: d, child: Text(l.dayOfMonth(d))),
+              ],
+              onChanged: (v) => set(() => day = v ?? day),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l.subscriptionDayNote(day),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(l.startSubscription),
@@ -417,7 +434,7 @@ Future<void> showSubscriptionSheet(BuildContext context) async {
     ),
   );
   if (ok == true && context.mounted) {
-    Store.subscription.value = amount;
+    Store.subscribe(amount, day);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l.subscriptionStarted)));
   }
@@ -512,7 +529,7 @@ class FundReportCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.fact_check_outlined, color: AppColors.primary),
+                Icon(Icons.fact_check_outlined, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -526,7 +543,7 @@ class FundReportCard extends StatelessWidget {
             if (f.report.isEmpty)
               Text(
                 l.noReportYet,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
               )
             else ...[
               for (final e in f.report)
@@ -542,7 +559,7 @@ class FundReportCard extends StatelessWidget {
                             Text(e.text),
                             Text(
                               l.photosAndReceipts(e.photos),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -565,7 +582,7 @@ class FundReportCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '${l.som(fmt(f.collected))} ${l.collected}',
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: AppColors.muted),
                     ),
                   ),
                   Text(
@@ -726,7 +743,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
             for (final f in needy)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.favorite, color: AppColors.urgent),
+                leading: Icon(Icons.favorite, color: AppColors.urgent),
                 title: Text(f.name),
                 subtitle: FundProgress(f),
                 onTap: () {
@@ -739,7 +756,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
             for (final p in points)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.inventory_2_outlined,
                   color: AppColors.primary,
                 ),
@@ -747,7 +764,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
                 subtitle: Text(p.hours),
               ),
             if (needy.isEmpty && points.isEmpty)
-              Text(l.mapHint, style: const TextStyle(color: AppColors.muted)),
+              Text(l.mapHint, style: TextStyle(color: AppColors.muted)),
           ],
         ),
       ),
@@ -767,14 +784,14 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
             spacing: 8,
             children: [
               FilterChip(
-                avatar: const Icon(Icons.favorite, color: AppColors.urgent),
+                avatar: Icon(Icons.favorite, color: AppColors.urgent),
                 label: Text(l.needyOnMap),
                 selected: _needy,
                 showCheckmark: false,
                 onSelected: (v) => setState(() => _needy = v),
               ),
               FilterChip(
-                avatar: const Icon(
+                avatar: Icon(
                   Icons.inventory_2_outlined,
                   color: AppColors.primary,
                 ),
@@ -790,7 +807,9 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
             aspectRatio: 1.6,
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F1E4),
+                color: AppColors.dark
+                    ? const Color(0xFF17302A)
+                    : const Color(0xFFE8F1E4),
                 borderRadius: BorderRadius.circular(18),
               ),
               clipBehavior: Clip.antiAlias,
@@ -851,13 +870,13 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
           const SizedBox(height: 6),
           Text(
             l.mapDemoNote,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
           SectionHeader(l.dropPoints),
           for (final p in MockData.dropPoints)
             Card(
               child: ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.inventory_2_outlined,
                   color: AppColors.primary,
                 ),
@@ -1043,7 +1062,7 @@ class _AdminGoodsScreenState extends State<AdminGoodsScreen> {
                                     ),
                               l.photosAdded(o.photos),
                             ].join(' · '),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 12,
                             ),
@@ -1119,7 +1138,7 @@ class _AdminGoodsScreenState extends State<AdminGoodsScreen> {
                         backgroundColor: AppColors.tint,
                         child: Text(
                           s.name.characters.first,
-                          style: const TextStyle(color: AppColors.primary),
+                          style: TextStyle(color: AppColors.primary),
                         ),
                       ),
                       title: Text(
@@ -1168,7 +1187,7 @@ class MyItemsCard extends StatelessWidget {
                       trailing: o.value > 0
                           ? Text(
                               '+${math.max(0, beshTashtaFor(o.value))}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.primary,
                               ),
@@ -1196,7 +1215,7 @@ class SubscriptionCard extends StatelessWidget {
       valueListenable: Store.subscription,
       builder: (context, amount, _) => Card(
         child: ListTile(
-          leading: const Icon(Icons.autorenew, color: AppColors.primary),
+          leading: Icon(Icons.autorenew, color: AppColors.primary),
           title: Text(
             amount == null
                 ? l.monthlyHelp
@@ -1208,7 +1227,12 @@ class SubscriptionCard extends StatelessWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.monthlyNote),
+                    Text(l.subscriptionDayNote(Store.subscriptionDay.value)),
+                    TextButton(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => showSubscriptionSheet(context),
+                      child: Text(l.payDay),
+                    ),
                     TextButton(
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                       onPressed: () => Store.subscription.value = null,
@@ -1350,20 +1374,14 @@ class ComplaintsScreen extends StatelessWidget {
               ),
               SectionHeader(l.underReview),
               if (review.isEmpty)
-                Text(
-                  l.noComplaints,
-                  style: const TextStyle(color: AppColors.muted),
-                ),
+                Text(l.noComplaints, style: TextStyle(color: AppColors.muted)),
               for (final f in review) _reviewCard(context, l, f, canEdit),
               if (below > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     l.belowThreshold(below),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
                 ),
               if (removed.isNotEmpty) ...[
@@ -1371,7 +1389,7 @@ class ComplaintsScreen extends StatelessWidget {
                 for (final f in removed)
                   Card(
                     child: ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.delete_outline,
                         color: AppColors.urgent,
                       ),
@@ -1415,7 +1433,7 @@ class ComplaintsScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.flag, color: AppColors.urgent),
+                Icon(Icons.flag, color: AppColors.urgent),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1425,7 +1443,7 @@ class ComplaintsScreen extends StatelessWidget {
                 ),
                 Text(
                   l.complaintsN(f.complaints),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.urgent,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1448,7 +1466,7 @@ class ComplaintsScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '«${c.comment}» — ${c.from}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
               ),
             const SizedBox(height: 4),

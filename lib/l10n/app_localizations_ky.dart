@@ -1174,4 +1174,48 @@ class AppLocalizationsKy extends AppLocalizations {
   String pendingReviewN(int count) {
     return '$count текшерүүнү күтүүдө';
   }
+
+  @override
+  String get payDay => 'Жардам жана эскертүү күнү';
+
+  @override
+  String dayOfMonth(int day) {
+    return 'айдын $day-күнү';
+  }
+
+  @override
+  String subscriptionDayNote(int day) {
+    return 'Ай сайын айдын $day-күнү жардам тууралуу эскертебиз';
+  }
+
+  @override
+  String get logoutConfirm => 'Аккаунттан чыгасызбы?';
+
+  @override
+  String get cancel => 'Жокко чыгаруу';
+
+  @override
+  String get searchUserHint => 'Телефон номери же аты';
+
+  @override
+  String get alreadyStaff => 'Буга чейин кызматкер';
+
+  @override
+  String get noUsersFound =>
+      'Колдонуучу табылган жок. Катталган колдонуучуну гана кызматкер кылууга болот.';
+
+  @override
+  String get grantAccess => 'Уруксат берүү';
+
+  @override
+  String get chooseStaff => 'Колдонуучулардан кызматкерди тандаңыз';
+
+  @override
+  String get darkTheme => 'Караңгы тема (түн)';
+
+  @override
+  String get darkThemeHint => 'Кечинде ыңгайлуу, көздү сактайт';
+
+  @override
+  String get appearance => 'Көрүнүш';
 }

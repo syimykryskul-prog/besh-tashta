@@ -41,7 +41,7 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   l.welcomeTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
@@ -51,7 +51,7 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   l.welcomeText,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted, height: 1.4),
+                  style: TextStyle(color: AppColors.muted, height: 1.4),
                 ),
                 const Spacer(),
                 const LanguageSwitch(),
@@ -112,7 +112,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
-          Text(l.phoneHint, style: const TextStyle(color: AppColors.muted)),
+          Text(l.phoneHint, style: TextStyle(color: AppColors.muted)),
           const SizedBox(height: 24),
           TextField(
             key: const Key('phone'),
@@ -177,7 +177,7 @@ class _CodeScreenState extends State<CodeScreen> {
           const SizedBox(height: 6),
           Text(
             l.codeSent(widget.phone),
-            style: const TextStyle(color: AppColors.muted),
+            style: TextStyle(color: AppColors.muted),
           ),
           const SizedBox(height: 24),
           TextField(
@@ -206,7 +206,7 @@ class _CodeScreenState extends State<CodeScreen> {
           Text(
             l.codeDemo,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 24),
           FilledButton(
@@ -327,7 +327,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             const SizedBox(height: 6),
             Text(
               l.companyHint,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
           ],
           const SizedBox(height: 16),
@@ -472,13 +472,13 @@ class PhotoPicker extends StatelessWidget {
                 photo: photo,
                 radius: 44,
               ),
-              const Positioned(
+              Positioned(
                 right: 0,
                 bottom: 0,
                 child: CircleAvatar(
                   radius: 14,
                   backgroundColor: AppColors.primary,
-                  child: Icon(
+                  child: const Icon(
                     Icons.photo_camera,
                     size: 16,
                     color: Colors.white,

@@ -28,8 +28,9 @@ class Session {
     final u = user.value;
     if (u == null) return null;
     for (final a in Store.admins.value) {
-      if (a.phone.replaceAll(' ', '') == u.phone.replaceAll(' ', ''))
+      if (a.phone.replaceAll(' ', '') == u.phone.replaceAll(' ', '')) {
         return a.role;
+      }
     }
     return null;
   }

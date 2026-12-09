@@ -55,6 +55,35 @@ class Store {
   /// Ежемесячная подписка текущего пользователя, сом (null — нет).
   static final ValueNotifier<int?> subscription = ValueNotifier(null);
 
+  /// День месяца (1–28), когда напоминать о ежемесячной помощи.
+  static final ValueNotifier<int> subscriptionDay = ValueNotifier(10);
+
+  /// Включить ежемесячную помощь. В приложении напоминание придёт
+  /// push-уведомлением в выбранный день (по расписанию на сервере).
+  static void subscribe(int amount, int day, {DateTime? now}) {
+    subscription.value = amount;
+    subscriptionDay.value = day;
+    remindIfDue(now ?? DateTime.now());
+  }
+
+  /// Напоминание в день ежемесячной помощи.
+  static void remindIfDue(DateTime now) {
+    final amount = subscription.value;
+    if (amount == null || now.day != subscriptionDay.value) return;
+    notify(
+      AppNotification(
+        NotificationKind.thanks,
+        'Сегодня день вашей ежемесячной помощи',
+        'Пожертвуйте $amount сом фонду «Беш Ташта». Спасибо, что вы с нами!',
+        now,
+        titleKy: 'Бүгүн ай сайынкы жардамыңыздын күнү',
+        textKy:
+            '«Беш Ташта» фондуна $amount сом жардам бериңиз. '
+            'Биз менен болгонуңузга рахмат!',
+      ),
+    );
+  }
+
   /// Баланс: 100 сом = 1 Беш Ташта, минус потраченные.
   static int get beshTashta => beshTashtaFor(donated.value) - spent.value;
 
@@ -69,6 +98,7 @@ class Store {
     itemOffers.value = List.of(MockData.itemOffers);
     serviceOffers.value = List.of(MockData.serviceOffers);
     subscription.value = null;
+    subscriptionDay.value = 10;
     complaints.value = List.of(MockData.complaints);
     removed.value = [];
     movedToFund.value = 0;

@@ -41,7 +41,7 @@ class PartnersScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     l.beshTashtaRule,
-                    style: const TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                   const SizedBox(height: 4),
                   Text(l.partnersIntro),
@@ -85,7 +85,7 @@ class PartnersScreen extends StatelessWidget {
                               ),
                               Text(
                                 p.kind,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.muted,
                                   fontSize: 12,
                                 ),
@@ -100,7 +100,7 @@ class PartnersScreen extends StatelessWidget {
                           children: [
                             Text(
                               l.costBt(p.cost),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.primary,
                               ),
@@ -129,7 +129,7 @@ class PartnersScreen extends StatelessWidget {
             Text(
               l.prototypeNote,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ],
         ),
@@ -159,7 +159,7 @@ class PartnersScreen extends StatelessWidget {
             ),
             Text(p.offer),
             const SizedBox(height: 16),
-            Text(l.yourCode, style: const TextStyle(color: AppColors.muted)),
+            Text(l.yourCode, style: TextStyle(color: AppColors.muted)),
             Text(
               code,
               style: const TextStyle(
@@ -173,7 +173,7 @@ class PartnersScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               l.youHave(Store.beshTashta),
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
             const SizedBox(height: 16),
             SizedBox(
