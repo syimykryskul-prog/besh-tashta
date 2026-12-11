@@ -17,10 +17,13 @@ class NeedyScreen extends StatefulWidget {
   State<NeedyScreen> createState() => _NeedyScreenState();
 }
 
+enum _Sort { urgent, newest, almost }
+
 class _NeedyScreenState extends State<NeedyScreen> {
   Category? _cat;
   String _query = '';
   bool _closed = false;
+  _Sort _sort = _Sort.urgent;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -41,6 +44,17 @@ class _NeedyScreenState extends State<NeedyScreen> {
               f.city.toLowerCase().contains(q),
         )
         .toList();
+    switch (_sort) {
+      case _Sort.urgent:
+        list.sort((a, b) {
+          if (a.urgent != b.urgent) return a.urgent ? -1 : 1;
+          return a.postedDaysAgo.compareTo(b.postedDaysAgo);
+        });
+      case _Sort.newest:
+        list.sort((a, b) => a.postedDaysAgo.compareTo(b.postedDaysAgo));
+      case _Sort.almost:
+        list.sort((a, b) => b.progress.compareTo(a.progress));
+    }
 
     Widget chip(String label, Category? c) => Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -109,6 +123,42 @@ class _NeedyScreenState extends State<NeedyScreen> {
                 chip(l.catStudy, Category.study),
               ],
             ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.sort, size: 20, color: AppColors.muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: SegmentedButton<_Sort>(
+                  key: const Key('sort'),
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  segments: [
+                    ButtonSegment(
+                      value: _Sort.urgent,
+                      label: FittedBox(child: Text(l.sortUrgent)),
+                    ),
+                    ButtonSegment(
+                      value: _Sort.newest,
+                      label: FittedBox(child: Text(l.sortNew)),
+                    ),
+                    ButtonSegment(
+                      value: _Sort.almost,
+                      label: FittedBox(child: Text(l.sortAlmost)),
+                    ),
+                  ],
+                  selected: {_sort},
+                  onSelectionChanged: (v) => setState(() => _sort = v.first),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Row(

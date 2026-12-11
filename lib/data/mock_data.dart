@@ -20,6 +20,12 @@ class MockData {
       story:
           'Айбеку нужна операция на сердце. Мама воспитывает троих детей одна. '
           'Сумма на операцию и реабилитацию подтверждена справкой из больницы.',
+      budget: [
+        BudgetLine('Операция на сердце', 220000),
+        BudgetLine('Реабилитация, 3 недели', 60000),
+        BudgetLine('Лекарства и анализы', 20000),
+      ],
+      postedDaysAgo: 1,
     ),
     Fundraiser(
       id: 'toktogulovy',
@@ -34,6 +40,12 @@ class MockData {
       story:
           'Дом семьи пострадал от пожара. Нужны средства на крышу и окна, '
           'чтобы пережить зиму.',
+      budget: [
+        BudgetLine('Стройматериалы для крыши и стен', 120000),
+        BudgetLine('Работа мастеров', 60000),
+        BudgetLine('Окна и двери', 20000),
+      ],
+      postedDaysAgo: 4,
     ),
     Fundraiser(
       id: 'saira',
@@ -45,6 +57,11 @@ class MockData {
       donors: 12,
       needs: [ItemKind.food, ItemKind.clothes],
       story: 'Одинокая пенсионерка. Сбор на продукты и уголь на зиму.',
+      budget: [
+        BudgetLine('Уголь на зиму, 2 тонны', 16000),
+        BudgetLine('Доставка', 4000),
+      ],
+      postedDaysAgo: 2,
     ),
     Fundraiser(
       id: 'eliza',
@@ -57,6 +74,11 @@ class MockData {
       needs: [ItemKind.school, ItemKind.tech],
       complaints: 134,
       story: 'Сирота, учится на медсестру. Сбор на оплату учёбы за семестр.',
+      budget: [
+        BudgetLine('Оплата учёбы за семестр', 40000),
+        BudgetLine('Учебники', 5000),
+      ],
+      postedDaysAgo: 9,
     ),
     Fundraiser(
       id: 'naryn',
@@ -72,9 +94,15 @@ class MockData {
           'Куплено 120 продуктовых наборов (мука, масло, сахар, крупы)',
           138000,
           6,
+          videos: 2,
         ),
-        ReportEntry('Доставка по 9 сёлам', 14400, 3),
+        ReportEntry('Доставка по 9 сёлам', 14400, 3, videos: 1),
       ],
+      budget: [
+        BudgetLine('120 продуктовых наборов', 138000),
+        BudgetLine('Доставка по сёлам', 12000),
+      ],
+      postedDaysAgo: 20,
     ),
     Fundraiser(
       id: 'nuria',
@@ -86,6 +114,11 @@ class MockData {
       donors: 57,
       story: 'Слуховой аппарат для Нурии. Сумма собрана полностью, аппарат куплен.',
       report: [ReportEntry('Слуховой аппарат и настройка у врача', 95000, 4)],
+      budget: [
+        BudgetLine('Слуховой аппарат', 85000),
+        BudgetLine('Настройка у врача', 10000),
+      ],
+      postedDaysAgo: 30,
     ),
   ];
 
@@ -373,6 +406,32 @@ class MockData {
     ('Асель К.', '+996 700 777 888'),
     ('Тимур Б.', '+996 555 999 000'),
   ];
+
+  /// Комментарии к сборам.
+  static Map<String, List<FundComment>> comments() {
+    final t = DateTime.now();
+    return {
+      'aibek': [
+        FundComment(
+          'Добрый Тулпар 12',
+          'Айбек, выздоравливай! Перевела немного, поделилась в WhatsApp.',
+          t.subtract(const Duration(hours: 3)),
+        ),
+        FundComment(
+          'Айжан К.',
+          'Спасибо фонду за смету, всё понятно, на что идут деньги.',
+          t.subtract(const Duration(days: 1, hours: 2)),
+        ),
+      ],
+      'toktogulovy': [
+        FundComment(
+          'Нурлан А.',
+          'Могу помочь с доставкой стройматериалов, есть грузовик.',
+          t.subtract(const Duration(hours: 20)),
+        ),
+      ],
+    };
+  }
 
   /// Поступления за последние 45 дней (стабильные «случайные» данные).
   static List<Income> incomes() {

@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
+import '../widgets/fund_extras.dart';
 import 'help_screens.dart';
 
 /// Карточка сбора: история, реквизиты, оплата через ELQR или чек.
@@ -262,6 +263,7 @@ class NeedyDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FundProgress(f, large: true),
+          if (!f.isClosed) ...[const SizedBox(height: 12), HelpingNowBadge(f)],
           const Divider(height: 28),
           Row(
             children: [
@@ -294,6 +296,7 @@ class NeedyDetailScreen extends StatelessWidget {
         ],
       ),
     ],
+    if (f.budget.isNotEmpty) ...[const SizedBox(height: 14), BudgetCard(f)],
     const SizedBox(height: 18),
     if (f.isClosed || f.report.isNotEmpty) ...[
       FundReportCard(f),
@@ -382,6 +385,8 @@ class NeedyDetailScreen extends StatelessWidget {
         ),
       ],
     ],
+    const SizedBox(height: 22),
+    FundComments(f),
     const SizedBox(height: 24),
   ];
 
@@ -409,7 +414,7 @@ class NeedyDetailScreen extends StatelessWidget {
       beshTashta: bt,
       honoree: r.honoree,
     );
-    Store.donate(f.id, amount, ru, ky);
+    Store.donate(f.id, amount, ru, ky, r.anonymous);
     final lang = Localizations.localeOf(context).languageCode;
     _showThanks(context, aiText: lang == 'ky' ? ky : ru, earned: bt);
   }
@@ -430,85 +435,93 @@ class NeedyDetailScreen extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.favorite, color: AppColors.primary, size: 48),
-            const SizedBox(height: 10),
-            Text(
-              l.thanks,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(l.thanksHint, textAlign: TextAlign.center),
-            if (aiText != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.tint,
-                  borderRadius: BorderRadius.circular(14),
+      builder: (ctx) => Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.favorite, color: AppColors.primary, size: 48),
+                const SizedBox(height: 10),
+                Text(
+                  l.thanks,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                const SizedBox(height: 6),
+                Text(l.thanksHint, textAlign: TextAlign.center),
+                if (aiText != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.tint,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.auto_awesome,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l.aiThanks,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              size: 16,
                               color: AppColors.primary,
                             ),
-                          ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                l.aiThanks,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 6),
+                        Text(aiText, style: const TextStyle(height: 1.4)),
                       ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(aiText, style: const TextStyle(height: 1.4)),
-                  ],
-                ),
-              ),
-            ],
-            if (earned > 0) ...[
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const NanIcon(size: 24),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      l.beshTashtaEarned(earned),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                      ),
                     ),
                   ),
                 ],
-              ),
-            ],
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l.close),
-              ),
+                if (earned > 0) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const NanIcon(size: 24),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          l.beshTashtaEarned(earned),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l.close),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          const Positioned.fill(child: ConfettiBurst()),
+        ],
       ),
     );
   }
@@ -516,9 +529,17 @@ class NeedyDetailScreen extends StatelessWidget {
 
 /// Что выбрал благотворитель в окне оплаты.
 class PayResult {
-  const PayResult(this.amount, {this.monthly = false, this.honoree});
+  const PayResult(
+    this.amount, {
+    this.monthly = false,
+    this.honoree,
+    this.anonymous = false,
+  });
   final int amount;
   final bool monthly;
+
+  /// Скрыть имя и сумму в списках и рейтинге.
+  final bool anonymous;
 
   /// В честь кого пожертвование (имя и повод) или null.
   final String? honoree;
@@ -532,9 +553,12 @@ class _PaySheet extends StatefulWidget {
 }
 
 class _PaySheetState extends State<_PaySheet> {
-  static const _amounts = [500, 1000, 3000, 5000];
-  int _amount = 1000;
+  static const _base = [500, 1000, 3000, 5000];
+  final int _last = Store.lastAmount.value;
+  late int _amount = _last;
+  late final _amounts = _base.contains(_last) ? _base : [..._base, _last];
   bool _monthly = false;
+  bool _anonymous = false;
   bool _honor = false;
   int _occasion = 0;
   final _honoree = TextEditingController();
@@ -551,7 +575,12 @@ class _PaySheetState extends State<_PaySheet> {
       final occ = [l.occBirthday, l.occMemory, l.occThanks][_occasion];
       h = '${_honoree.text.trim()} ($occ)';
     }
-    return PayResult(_amount, monthly: _monthly, honoree: h);
+    return PayResult(
+      _amount,
+      monthly: _monthly,
+      honoree: h,
+      anonymous: _anonymous,
+    );
   }
 
   @override
@@ -590,6 +619,23 @@ class _PaySheetState extends State<_PaySheet> {
                   onSelected: (_) => setState(() => _amount = a),
                 ),
             ],
+          ),
+          if (_amount == _last && _last != 1000)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l.lastAmountNote,
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+            ),
+          SwitchListTile(
+            key: const Key('anonSwitch'),
+            contentPadding: EdgeInsets.zero,
+            value: _anonymous,
+            onChanged: (v) => setState(() => _anonymous = v),
+            secondary: const Icon(Icons.visibility_off_outlined),
+            title: Text(l.anonymousHelp),
+            subtitle: Text(l.anonymousHint),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

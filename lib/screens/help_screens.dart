@@ -10,6 +10,7 @@ import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/v2.dart';
 import 'auction_screen.dart';
 import 'needy_detail_screen.dart';
 
@@ -581,6 +582,48 @@ class FundReportCard extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (e.videos > 0) ...[
+                              const SizedBox(height: 6),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                      SnackBar(
+                                        content: Text(l.videosN(e.videos)),
+                                      ),
+                                    ),
+                                child: Container(
+                                  height: 64,
+                                  width: 110,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    gradient: heroGradient,
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.play_circle_fill,
+                                        color: Colors.white,
+                                        size: 34,
+                                      ),
+                                      Positioned(
+                                        right: 6,
+                                        bottom: 4,
+                                        child: Text(
+                                          l.videosN(e.videos),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

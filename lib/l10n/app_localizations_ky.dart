@@ -1573,4 +1573,65 @@ class AppLocalizationsKy extends AppLocalizations {
   String xPeriod(String from, String to) {
     return 'Мезгил: $from — $to';
   }
+
+  @override
+  String get budgetTitle => 'Смета: акча эмнеге жумшалат';
+
+  @override
+  String get budgetTotal => 'Смета боюнча жыйынтык';
+
+  @override
+  String helpingNow(int n) {
+    return 'Азыр $n адам жардам берип жатат';
+  }
+
+  @override
+  String get anonymousHelp => 'Аноним жардам берүү';
+
+  @override
+  String get anonymousHint =>
+      'Атыңыз жана суммаңыз тизмелерде жана рейтингде көрсөтүлбөйт';
+
+  @override
+  String get lastAmountNote =>
+      'Мурунку суммаңыз тандалды — дароо төлөсөңүз болот';
+
+  @override
+  String videosN(int n) {
+    return '$n видео';
+  }
+
+  @override
+  String get sortUrgent => 'Шашылыш';
+
+  @override
+  String get sortNew => 'Жаңы';
+
+  @override
+  String get sortAlmost => 'Дээрлик чогулду';
+
+  @override
+  String get commentsTitle => 'Комментарийлер';
+
+  @override
+  String get commentHint => 'Колдоо сөзүңүздү жазыңыз…';
+
+  @override
+  String get sendComment => 'Жөнөтүү';
+
+  @override
+  String get noComments => 'Азырынча комментарий жок. Биринчи жазыңыз!';
+
+  @override
+  String get signInToComment => 'Комментарий жазуу үчүн кириңиз';
+
+  @override
+  String get deleteComment => 'Өчүрүү';
+
+  @override
+  String get aiNameHint =>
+      'Атты ИИ ойлоп тапты. Калтырсаңыз болот же өзүңүздүкүн жазыңыз.';
+
+  @override
+  String get aiNameAnother => 'ИИден башка ат';
 }

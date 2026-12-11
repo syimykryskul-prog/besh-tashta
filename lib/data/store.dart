@@ -123,6 +123,32 @@ class Store {
       ..sort((a, b) => b.time.compareTo(a.time));
   }
 
+  /// Последняя сумма помощи — подставляется сразу (помощь в 2 нажатия).
+  static final ValueNotifier<int> lastAmount = ValueNotifier(1000);
+
+  /// Комментарии к сборам.
+  static final ValueNotifier<Map<String, List<FundComment>>> comments =
+      ValueNotifier(MockData.comments());
+
+  static void addComment(String fundId, String author, String text) {
+    final list = comments.value[fundId] ?? const [];
+    comments.value = {
+      ...comments.value,
+      fundId: [FundComment(author, text, DateTime.now(), mine: true), ...list],
+    };
+  }
+
+  /// Удалить комментарий (администратор или автор).
+  static void deleteComment(String fundId, FundComment c) {
+    comments.value = {
+      ...comments.value,
+      fundId: [
+        for (final x in comments.value[fundId] ?? const <FundComment>[])
+          if (!identical(x, c)) x,
+      ],
+    };
+  }
+
   /// Благотворительный аукцион.
   static final ValueNotifier<List<AuctionLot>> auctions = ValueNotifier(
     MockData.auctions(),
@@ -180,6 +206,8 @@ class Store {
     movedToFund.value = 0;
     myComplaints.clear();
     auctions.value = MockData.auctions();
+    comments.value = MockData.comments();
+    lastAmount.value = 1000;
     incomes.value = MockData.incomes();
     expenses.value = MockData.expenses();
     moderation.value = {'996777555666': const Moderation(warnings: 1)};
@@ -197,7 +225,9 @@ class Store {
     int amount,
     String thanksText, [
     String? thanksKy,
+    bool anonymous = false,
   ]) {
+    lastAmount.value = amount;
     fundraisers.value = [
       for (final f in fundraisers.value)
         if (f.id == fundraiserId)
@@ -209,7 +239,7 @@ class Store {
     _income(
       Income(
         DateTime.now(),
-        'Вы',
+        anonymous ? 'Аноним' : 'Вы',
         amount,
         IncomeMethod.elqr,
         fundraiserId: fundraiserId,

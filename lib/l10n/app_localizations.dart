@@ -2944,6 +2944,114 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Период: {from} — {to}'**
   String xPeriod(String from, String to);
+
+  /// No description provided for @budgetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смета: на что пойдут деньги'**
+  String get budgetTitle;
+
+  /// No description provided for @budgetTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого по смете'**
+  String get budgetTotal;
+
+  /// No description provided for @helpingNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{Сейчас помогает {n} человек} few{Сейчас помогают {n} человека} other{Сейчас помогают {n} человек}}'**
+  String helpingNow(int n);
+
+  /// No description provided for @anonymousHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помочь анонимно'**
+  String get anonymousHelp;
+
+  /// No description provided for @anonymousHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваше имя и сумму не покажут в списках и рейтинге'**
+  String get anonymousHint;
+
+  /// No description provided for @lastAmountNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрана ваша прошлая сумма — можно сразу оплатить'**
+  String get lastAmountNote;
+
+  /// No description provided for @videosN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} видео'**
+  String videosN(int n);
+
+  /// No description provided for @sortUrgent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срочные'**
+  String get sortUrgent;
+
+  /// No description provided for @sortNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get sortNew;
+
+  /// No description provided for @sortAlmost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почти собраны'**
+  String get sortAlmost;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарии'**
+  String get commentsTitle;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите слова поддержки…'**
+  String get commentHint;
+
+  /// No description provided for @sendComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get sendComment;
+
+  /// No description provided for @noComments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет комментариев. Напишите первым!'**
+  String get noComments;
+
+  /// No description provided for @signInToComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы писать комментарии, войдите'**
+  String get signInToComment;
+
+  /// No description provided for @deleteComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get deleteComment;
+
+  /// No description provided for @aiNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя придумал ИИ. Можно оставить его или написать своё.'**
+  String get aiNameHint;
+
+  /// No description provided for @aiNameAnother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое имя от ИИ'**
+  String get aiNameAnother;
 }
 
 class _AppLocalizationsDelegate

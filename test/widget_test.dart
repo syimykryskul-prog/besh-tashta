@@ -8,6 +8,9 @@ import 'package:besh_tashta/data/store.dart';
 import 'package:besh_tashta/screens/help_screens.dart';
 import 'package:besh_tashta/screens/needy_detail_screen.dart';
 import 'package:besh_tashta/main.dart';
+import 'package:besh_tashta/data/ai_names.dart';
+import 'package:besh_tashta/widgets/common.dart';
+import 'package:besh_tashta/widgets/fund_extras.dart';
 import 'package:besh_tashta/data/reports.dart';
 import 'package:besh_tashta/l10n/app_localizations_ru.dart';
 import 'package:besh_tashta/screens/reports_screen.dart';
@@ -413,6 +416,108 @@ void main() {
     expect(saved, startsWith('beshtashta_'));
   });
 
+  testWidgets('Сбор: смета, «сейчас помогают», анонимно, запоминание суммы', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Айбек, 7 лет').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('helpingNow')), findsOneWidget);
+    expect(
+      find.byKey(const Key('budget'), skipOffstage: false),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('helpBtn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3\u00a0000 сом'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('anonSwitch')));
+    await tester.pumpAndSettle();
+    final pay = find.text('Оплатить 3\u00a0000 сом');
+    await tester.ensureVisible(pay);
+    await tester.pumpAndSettle();
+    await tester.tap(pay);
+    await tester.pumpAndSettle();
+    expect(find.byType(ConfettiBurst), findsOneWidget);
+    expect(Store.incomes.value.first.donor, 'Аноним');
+    expect(Store.lastAmount.value, 3000);
+    await tester.tap(find.text('Закрыть').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('helpBtn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Оплатить 3\u00a0000 сом'), findsOneWidget);
+  });
+
+  testWidgets('Комментарии в сборе', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Айбек, 7 лет').last);
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('commentField'));
+    await tester.scrollUntilVisible(
+      field,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'Держись, Айбек!');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sendComment')));
+    await tester.pumpAndSettle();
+    expect(Store.comments.value['aibek']!.first.text, 'Держись, Айбек!');
+    expect(find.text('Держись, Айбек!'), findsOneWidget);
+  });
+
+  testWidgets('Сортировка «Почти собраны»', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Почти собраны'));
+    await tester.pumpAndSettle();
+    final active = Store.fundraisers.value.where((f) => !f.isClosed).toList()
+      ..sort((a, b) => b.progress.compareTo(a.progress));
+    final first = tester.widget<FundCard>(find.byType(FundCard).first);
+    expect(first.f.id, active.first.id);
+  });
+
+  testWidgets('Новому пользователю ИИ даёт псевдоним', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    appLocale.value = const Locale('ru');
+    Session.reset();
+    await tester.pumpWidget(const BeshTashtaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Войти по номеру телефона'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('phone')), '700123456');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Получить код'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('code')), '1234');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Подтвердить'));
+    await tester.pumpAndSettle();
+    String name() => tester
+        .widget<TextField>(find.byKey(const Key('name')))
+        .controller!
+        .text;
+    final first = name();
+    expect(first, matches(RegExp(r'^\S+ \S+ \d{2}$')));
+    var changed = false;
+    for (var i = 0; i < 5 && !changed; i++) {
+      await tester.tap(find.byKey(const Key('aiName')));
+      await tester.pumpAndSettle();
+      changed = name() != first;
+    }
+    expect(changed, isTrue);
+    expect(AiNames.generate('ky'), isNot(contains('Добрый')));
+  });
+
   testWidgets('Админ: одобрение заявки', (tester) async {
     await _pumpApp(tester);
     await tester.tap(find.byKey(const Key('nav_4')));
@@ -458,6 +563,11 @@ void main() {
       await tester.ensureVisible(find.text('Нуждающийся'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Нуждающийся'));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('agree')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.byKey(const Key('agree')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('agree')));

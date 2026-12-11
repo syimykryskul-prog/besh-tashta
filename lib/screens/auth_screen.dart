@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../data/ai_names.dart';
 import '../data/models.dart';
 
 import '../data/session.dart';
@@ -249,6 +250,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Uint8List? _photo;
   final _about = TextEditingController();
 
+  /// Имя, которое предложил ИИ (пока пользователь его не изменил).
+  String? _aiName;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_aiName == null && _name.text.isEmpty) _newAiName();
+  }
+
+  void _newAiName() {
+    _aiName = AiNames.generate(Localizations.localeOf(context).languageCode);
+    _name.text = _aiName!;
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -321,7 +336,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 16),
           GenderPicker(
             value: _gender,
-            onChanged: (g) => setState(() => _gender = g),
+            onChanged: (g) => setState(() {
+              _gender = g;
+              // Для компании — её название, а не псевдоним.
+              if (g == Gender.company && _name.text == _aiName) {
+                _name.clear();
+              } else if (g != Gender.company && _name.text.isEmpty) {
+                _newAiName();
+              }
+            }),
           ),
           if (_isCompany) ...[
             const SizedBox(height: 6),
@@ -346,6 +369,30 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             onChanged: (_) => setState(() {}),
             decoration: deco(_isCompany ? l.companyName : l.fullName),
           ),
+          if (!_isCompany) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, size: 16, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l.aiNameHint,
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('aiName'),
+                onPressed: () => setState(_newAiName),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(l.aiNameAnother),
+              ),
+            ),
+          ],
           if (_isCompany) ...[
             const SizedBox(height: 12),
             TextField(

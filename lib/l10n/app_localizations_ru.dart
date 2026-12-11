@@ -1613,4 +1613,72 @@ class AppLocalizationsRu extends AppLocalizations {
   String xPeriod(String from, String to) {
     return 'Период: $from — $to';
   }
+
+  @override
+  String get budgetTitle => 'Смета: на что пойдут деньги';
+
+  @override
+  String get budgetTotal => 'Итого по смете';
+
+  @override
+  String helpingNow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Сейчас помогают $n человек',
+      few: 'Сейчас помогают $n человека',
+      one: 'Сейчас помогает $n человек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anonymousHelp => 'Помочь анонимно';
+
+  @override
+  String get anonymousHint =>
+      'Ваше имя и сумму не покажут в списках и рейтинге';
+
+  @override
+  String get lastAmountNote =>
+      'Выбрана ваша прошлая сумма — можно сразу оплатить';
+
+  @override
+  String videosN(int n) {
+    return '$n видео';
+  }
+
+  @override
+  String get sortUrgent => 'Срочные';
+
+  @override
+  String get sortNew => 'Новые';
+
+  @override
+  String get sortAlmost => 'Почти собраны';
+
+  @override
+  String get commentsTitle => 'Комментарии';
+
+  @override
+  String get commentHint => 'Напишите слова поддержки…';
+
+  @override
+  String get sendComment => 'Отправить';
+
+  @override
+  String get noComments => 'Пока нет комментариев. Напишите первым!';
+
+  @override
+  String get signInToComment => 'Чтобы писать комментарии, войдите';
+
+  @override
+  String get deleteComment => 'Удалить';
+
+  @override
+  String get aiNameHint =>
+      'Имя придумал ИИ. Можно оставить его или написать своё.';
+
+  @override
+  String get aiNameAnother => 'Другое имя от ИИ';
 }

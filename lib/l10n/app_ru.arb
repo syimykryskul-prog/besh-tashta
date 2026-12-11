@@ -855,5 +855,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "budgetTitle": "Смета: на что пойдут деньги",
+  "budgetTotal": "Итого по смете",
+  "helpingNow": "{n, plural, one{Сейчас помогает {n} человек} few{Сейчас помогают {n} человека} other{Сейчас помогают {n} человек}}",
+  "@helpingNow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "anonymousHelp": "Помочь анонимно",
+  "anonymousHint": "Ваше имя и сумму не покажут в списках и рейтинге",
+  "lastAmountNote": "Выбрана ваша прошлая сумма — можно сразу оплатить",
+  "videosN": "{n} видео",
+  "@videosN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortUrgent": "Срочные",
+  "sortNew": "Новые",
+  "sortAlmost": "Почти собраны",
+  "commentsTitle": "Комментарии",
+  "commentHint": "Напишите слова поддержки…",
+  "sendComment": "Отправить",
+  "noComments": "Пока нет комментариев. Напишите первым!",
+  "signInToComment": "Чтобы писать комментарии, войдите",
+  "deleteComment": "Удалить",
+  "aiNameHint": "Имя придумал ИИ. Можно оставить его или написать своё.",
+  "aiNameAnother": "Другое имя от ИИ"
 }

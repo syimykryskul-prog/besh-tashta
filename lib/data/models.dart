@@ -44,7 +44,15 @@ class Fundraiser {
     this.report = const [],
     this.complaints = 0,
     this.removedAuto = false,
+    this.budget = const [],
+    this.postedDaysAgo = 0,
   });
+
+  /// Смета: на что пойдут деньги.
+  final List<BudgetLine> budget;
+
+  /// Сколько дней назад опубликован (для сортировки «Новые»).
+  final int postedDaysAgo;
 
   final String id;
   final String name;
@@ -100,7 +108,33 @@ class Fundraiser {
     report: report ?? this.report,
     complaints: complaints ?? this.complaints,
     removedAuto: removedAuto ?? this.removedAuto,
+    budget: budget,
+    postedDaysAgo: postedDaysAgo,
   );
+}
+
+/// Строка сметы сбора.
+class BudgetLine {
+  const BudgetLine(this.title, this.amount);
+  final String title;
+  final int amount;
+}
+
+/// Комментарий к сбору.
+class FundComment {
+  const FundComment(this.author, this.text, this.time, {this.mine = false});
+  final String author;
+  final String text;
+  final DateTime time;
+  final bool mine;
+}
+
+/// «Сейчас помогают»: в прототипе — правдоподобное число, меняется каждые
+/// несколько минут. В настоящем приложении — счётчик открытых оплат.
+int helpingNow(Fundraiser f, DateTime now) {
+  if (f.isClosed) return 0;
+  final seed = f.id.codeUnits.fold<int>(0, (s, c) => s + c) + now.minute ~/ 5;
+  return 2 + (seed * 37) % (f.urgent ? 24 : 9);
 }
 
 class RatingEntry {
@@ -247,9 +281,12 @@ class FundReport {
 
 /// Строка отчёта по сбору.
 class ReportEntry {
-  const ReportEntry(this.text, this.amount, this.photos);
+  const ReportEntry(this.text, this.amount, this.photos, {this.videos = 0});
   final String text;
   final int amount;
+
+  /// Сколько видео приложено.
+  final int videos;
 
   /// Сколько фото и чеков приложено.
   final int photos;
