@@ -51,6 +51,45 @@ nav .login{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06
 /* hero */
 .hero{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column}
 #scene{position:absolute;inset:0;width:100%;height:100%;animation:zoom 14s cubic-bezier(.2,.7,.2,1) both}
+/* scroll effects */
+.prog{position:fixed;inset:0 0 auto;height:3px;z-index:60;pointer-events:none}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--gold));transform-origin:left;transform:scaleX(0);box-shadow:0 0 12px var(--gold)}
+.wn{display:block;font:500 54px/1 "Cormorant Garamond",serif;color:transparent;-webkit-text-stroke:1px rgba(224,246,120,.6);margin-bottom:6px}
+.hs-meter{display:none}
+.fx .hs{position:relative}
+.fx .hs-sticky{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;perspective:1400px}
+.fx .hs-track{display:flex;gap:24px;width:max-content;padding:0 max(16px,calc((100vw - 1240px)/2 + 40px));transform-style:preserve-3d;will-change:transform}
+.fx .hs .way{flex:none;width:min(400px,78vw);min-height:min(420px,58svh);display:flex;flex-direction:column;justify-content:flex-end;transition:border-color .4s;will-change:transform}
+.fx .hs .way:hover{transform:none}
+.fx .hs .way h3{font:500 34px/1.05 "Cormorant Garamond",serif}
+.fx .hs-meter{display:flex;align-items:center;gap:16px;margin-top:34px;font-weight:800;font-size:13px;color:var(--ink2);width:100%}
+.hs-bar{flex:1;height:2px;background:var(--gl);border-radius:2px;overflow:hidden}.hs-bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.meter{display:none}
+.fx .meter{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:-10px 0 26px}
+.fx .meter b{font:500 clamp(48px,7vw,92px)/1 "Cormorant Garamond",serif;font-variant-numeric:lining-nums tabular-nums;color:var(--gold);text-shadow:0 0 40px rgba(224,246,120,.35)}
+.fx .meter span{font-weight:800;color:var(--ink2)}
+.mbar{flex-basis:100%;height:2px;background:var(--gl);border-radius:2px;overflow:hidden}.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--gold));transform-origin:left;transform:scaleX(0)}
+.fx .lv{opacity:.32;filter:grayscale(.8);transform:translateY(16px);transition:opacity .5s,filter .5s,transform .5s,box-shadow .5s}
+.fx .lv.act{opacity:1;filter:none;transform:none}
+.fx .lv.act:last-child{box-shadow:0 0 60px -10px rgba(224,246,120,.55)}
+.fx .lv.act .medal{animation:mspin .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes mspin{from{transform:rotateY(-360deg) scale(.6)}}
+.fx .pin{position:relative}
+.fx .pin-sticky{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.fx #status,.fx #nan{padding:0}
+.coins{position:absolute;inset:0;pointer-events:none;z-index:2}
+.coin{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4FBC8,#E0F678 45%,#9DB83A);color:#21360A;font:800 14px/54px Manrope,sans-serif;text-align:center;box-shadow:0 10px 24px -6px rgba(0,0,0,.6),inset 0 -3px 0 rgba(0,0,0,.15);opacity:0}
+.nmeter{display:none!important}
+.fx .nmeter{display:flex!important;align-items:baseline;gap:4px;color:var(--ink)!important;font-weight:800}
+.fx .nmeter::before{display:none}
+.fx .nmeter b{font:500 52px/1 "Cormorant Garamond",serif;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.statement{font:500 clamp(30px,4.4vw,56px)/1.15 "Cormorant Garamond",serif;max-width:22ch;margin:0 0 clamp(50px,7vw,90px)}
+.statement .sw{transition:opacity .3s,color .3s;opacity:.16}
+.statement .sw.on{opacity:1}
+.statement .sw.hl{color:var(--gold)}
+.fx .fin{perspective:1400px}
+.fx #stage{will-change:transform}
+.fx .auc{will-change:transform}
 /* portal: scroll into the түндүк */
 .portal{display:none}
 .pmode .pw{height:230svh}
@@ -104,7 +143,7 @@ html:not(.gl-on) #gl{display:none}
 @media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}.fs small{display:none}}
 
 /* sections */
-section{position:relative;overflow:hidden;padding:clamp(80px,11vw,140px) 0}
+section{position:relative;overflow:hidden;overflow:clip;padding:clamp(80px,11vw,140px) 0}
 .sub{font-size:clamp(16px,1.4vw,18px);color:var(--ink2);max-width:600px;margin-top:20px}
 .head{margin-bottom:clamp(36px,5vw,64px)}
 .rv{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1),filter 1s}
@@ -209,6 +248,7 @@ footer .brand{margin:0;color:var(--ink)}
 </head>
 <body>
 
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
 <nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="logo_white.png" alt=""><span>Беш Ташта</span></a>
@@ -327,13 +367,16 @@ footer .brand{margin:0;color:var(--ink)}
       <h2><span data-ky="Жардам берүүнүн">Помочь можно</span><br><span class="g" data-ky="жолу көп">по-разному</span></h2>
       <p class="sub" data-ky="Колуңуздан келгенди тандаңыз — ар бир салым рейтингге жана нанга эсептелет.">Выберите то, что вам по силам — каждый вклад засчитывается в рейтинг и лепёшки.</p>
     </div>
-    <div class="grid" id="ways-grid"></div>
   </div>
+  <div class="hs" id="hs"><div class="hs-sticky">
+    <div class="hs-track grid" id="ways-grid"></div>
+    <div class="hs-meter wrap"><span id="hsn">01 / 06</span><div class="hs-bar"><i id="hsbar"></i></div></div>
+  </div></div>
 </section>
 
 <section id="status">
   <div class="halo" style="width:600px;height:400px;background:#C9E35A;right:-200px;top:30%;opacity:.18"></div>
-  <div class="wrap">
+  <div class="pin" id="stpin"><div class="pin-sticky"><div class="wrap">
     <div class="head rv">
       <h2><span data-ky="Жакшылыктын">Герои</span> <span class="g" data-ky="баатырлары">добрых дел</span></h2>
       <p class="sub" data-ky="Статустар бардык колдонуучуларга көрүнөт. Рейтинг — айлык жана бардык убакыт үчүн: эркектер, аялдар жана компаниялар арасында.">Статусы видны всем. Рейтинги — за месяц и за всё время: среди мужчин, женщин и компаний.</p>
@@ -343,12 +386,14 @@ footer .brand{margin:0;color:var(--ink)}
       <button role="tab" id="t-v" aria-selected="false" data-ky="Волонтёрлор">Волонтёры</button>
     </div>
     <div class="ladder" id="ladder"></div>
+    <div class="meter" id="meter" aria-hidden="true"><b id="cnt">0</b> <span id="cntu">сом</span><div class="mbar"><i id="mbar"></i></div></div>
     <p class="note rv" data-ky="Кайрымдуу жана волонтёр болсоңуз — эки статус тең көрүнөт.">Если вы и благотворитель, и волонтёр — у вас будут оба статуса.</p>
   </div>
+</div></div>
 </section>
 
 <section id="nan">
-  <div class="wrap nan">
+  <div class="pin" id="nanpin"><div class="pin-sticky"><div class="wrap nan">
     <div class="bread rv">
       <svg viewBox="0 0 400 400" aria-hidden="true">
         <defs><radialGradient id="cr" cx="45%" cy="40%"><stop offset="0" stop-color="#FFD79A"/><stop offset=".7" stop-color="#F4B35E"/><stop offset="1" stop-color="#B8691F"/></radialGradient>
@@ -358,18 +403,21 @@ footer .brand{margin:0;color:var(--ink)}
         <g fill="none" stroke="#B5671F" stroke-width="3" opacity=".5"><circle cx="200" cy="200" r="150" stroke-dasharray="6 14"/><circle cx="200" cy="200" r="170" stroke-dasharray="2 10"/></g>
         <g id="dots" fill="#A35A16" opacity=".55"></g>
       </svg>
+      <div class="coins" id="coins" aria-hidden="true"></div>
       <div class="eq"><div>100 <span data-ky="сом">сом</span><small>=</small>1 <span data-ky="нан">лепёшка</span></div></div>
     </div>
     <div class="rv d2">
       <h2><span data-ky="Жакшылык үчүн —">За добро —</span><br><span class="g" data-ky="нан">лепёшки</span></h2>
       <p class="sub" data-ky="Ар бир 100 сом же баалуу буюм үчүн нан топтолот. Аларды фонддун өнөктөштөрүнөн арзандатууга алмаштырыңыз.">За каждые 100 сом или ценную вещь копятся лепёшки. Обменивайте их на скидки у партнёров фонда.</p>
       <ul class="ul">
+        <li class="nmeter" aria-hidden="true"><b id="nanN">0</b>&nbsp;<span data-ky="нан топтолду">лепёшек накоплено</span></li>
         <li data-ky="Фондго жардам берген сайын эсепке түшөт">Начисляются за каждую помощь фонду</li>
         <li data-ky="«Өнөктөштөр» бөлүмүндө арзандатууга алмаштырылат">Меняются на скидки в разделе «Партнёры»</li>
         <li data-ky="Бизнес өнөктөш болуп, жакшылыкка кошула алат">Бизнес может стать партнёром и присоединиться к добру</li>
       </ul>
     </div>
   </div>
+</div></div>
 </section>
 
 <section id="auction" style="padding-top:0">
@@ -396,6 +444,7 @@ footer .brand{margin:0;color:var(--ink)}
 
 <section id="trust" style="padding-top:0">
   <div class="wrap">
+    <p class="statement" id="stmt" data-ky="Бир да сом жоголбойт: ар бир чогултуу текшерилет, ар бир чыгым отчётто, ар бир сумма баарына көрүнөт.">Ни один сом не теряется: каждый сбор проверен, каждый расход в отчёте, каждая сумма видна всем.</p>
     <div class="head rv">
       <h2><span data-ky="Ар бир сом —">Каждый сом —</span> <span class="g" data-ky="ачык">на виду</span></h2>
       <p class="sub" data-ky="Ишеним эрежелер менен курулат. Мына алар.">Доверие строится на правилах. Вот они.</p>
@@ -414,7 +463,7 @@ footer .brand{margin:0;color:var(--ink)}
         <span class="store glass"><svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.3.3-.4.7-.4 1.2v17c0 .5.1.9.4 1.2L13 12zM14.2 13.2l2.6 2.6-11.5 6.6zM14.2 10.8L5.3 1.6l11.5 6.6zM17.9 8.9l3 1.7c.9.5.9 1.5 0 2l-3 1.7-2.6-2.3z"/></svg><span><small data-ky="Жакында">Скоро в</small><b>Google Play</b></span></span>
       </div>
     </div>
-    <div class="stage rv d2" id="stage">
+    <div class="stage" id="stage">
       <div class="phone" id="phone">
         <div class="scr">
           <div class="ph"><small data-ky="Саламатсызбы!">Здравствуйте!</small><b data-ky="Бүгүн жардам бериңиз">Помогите сегодня</b></div>
@@ -519,7 +568,7 @@ addEventListener('resize',fitScene);fitScene();
 
 /* ---------- content ---------- */
 function render(){
- $('ways-grid').innerHTML=ways.map((w,i)=>`<div class="way glass rv in">${svg(w[0])}<h3>${K()?w[2]:w[1]}</h3><p>${K()?w[4]:w[3]}</p></div>`).join('');
+ $('ways-grid').innerHTML=ways.map((w,i)=>`<div class="way glass rv in"><span class="wn">0${i+1}</span>${svg(w[0])}<h3>${K()?w[2]:w[1]}</h3><p>${K()?w[4]:w[3]}</p></div>`).join('');
  $('trust-grid').innerHTML=trust.map(t=>`<div class="tr glass rv in"><div class="ic">${svg(t[0])}</div><div><h3>${K()?t[2]:t[1]}</h3><p>${K()?t[4]:t[3]}</p></div></div>`).join('');
  $('ladder').innerHTML=lv[tab].map((l,i)=>`<div class="lv glass">${medal(l[3],l[4],i)}<h3>${l[0]}</h3><p>${K()?l[2]:l[1]}</p></div>`).join('');
  const h=$('h1'),parts=(h.dataset[lang]||'').split('|');let n=0;
@@ -580,5 +629,6 @@ setLang(lang);
 </script>
 <script src="three.min.js"></script>
 <script src="hero3d.js"></script>
+<script src="scrollfx.js"></script>
 </body>
 </html>
