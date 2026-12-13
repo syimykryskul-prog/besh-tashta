@@ -51,6 +51,16 @@ nav .login{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06
 /* hero */
 .hero{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column}
 #scene{position:absolute;inset:0;width:100%;height:100%;animation:zoom 14s cubic-bezier(.2,.7,.2,1) both}
+/* portal: scroll into the түндүк */
+.portal{display:none}
+.pmode .pw{height:230svh}
+.pmode .pw .hero{position:sticky;top:0;height:100svh;min-height:0}
+.pmode .portal{display:flex;align-items:center;padding-top:22svh;position:absolute;inset:0;z-index:6;background:radial-gradient(ellipse at 50% 55%,rgba(224,246,120,.16),transparent 60%),var(--bg);clip-path:circle(0px at 50% 50%);will-change:clip-path}
+.pmode .portal .head{margin:0;text-align:center}.pmode .portal .head .sub{margin:20px auto 0}
+.pmode .portal h2{font-size:clamp(46px,7vw,96px)}
+.pmode #ways{padding-top:0}
+.pmode .hero-in,.pmode .hero .flow,.pmode .scroll-hint{will-change:opacity,transform}
+@media(max-width:860px){.pmode .hero .stats{display:none}.pmode .hero-in{padding-top:44svh}}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;animation:glin 2.4s ease-out both}
 @keyframes glin{from{opacity:0}}
 .gl-on #scene,.gl-on .cloud{display:none}
@@ -218,6 +228,7 @@ footer .brand{margin:0;color:var(--ink)}
   </div>
 </nav>
 
+<div class="pw" id="pw">
 <header class="hero" id="top">
   <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -305,10 +316,12 @@ footer .brand{margin:0;color:var(--ink)}
     </div>
     <div class="scroll-hint" data-ky="Ылдый түшүңүз">Листайте вниз</div>
   </div>
+  <div class="portal" id="portal" aria-hidden="true"><div class="wrap" id="portal-in"></div></div>
 </header>
+</div>
 
 <section id="ways">
-  <div class="halo" style="width:500px;height:500px;background:#0A6C8F;left:-200px;top:0"></div>
+  <div class="halo" style="width:500px;height:500px;background:#0A6C8F;left:-200px;top:45%"></div>
   <div class="wrap">
     <div class="head rv">
       <h2><span data-ky="Жардам берүүнүн">Помочь можно</span><br><span class="g" data-ky="жолу көп">по-разному</span></h2>

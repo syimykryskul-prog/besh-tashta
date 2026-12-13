@@ -180,13 +180,42 @@
   addEventListener('resize', resize);
   if (matchMedia('(pointer:fine)').matches) hero.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
 
+  /* ---------- портал: прокрутка внутрь түндүка ---------- */
+  const pw = document.getElementById('pw'), portal = document.getElementById('portal');
+  const fadeEls = [...hero.querySelectorAll('.hero-in, .flow, .scroll-hint')];
+  let pmode = false;
+  if (!reduce && pw && portal) {
+    pmode = true;
+    document.documentElement.classList.add('pmode');
+    const head = document.querySelector('#ways .head');
+    if (head) { head.classList.add('in'); document.getElementById('portal-in').appendChild(head); }
+    const fl = hero.querySelector('.flow');
+    if (fl && innerWidth <= 860) { const w = document.querySelector('#ways .wrap'); w.insertBefore(fl.parentElement.removeChild(fl), w.firstChild); fl.style.marginBottom = '40px'; }
+  }
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), endPos = new THREE.Vector3(), endLook = new THREE.Vector3(), pos = new THREE.Vector3(), lk = new THREE.Vector3();
+  function progress() { const r = pw.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, pw.offsetHeight - innerHeight))); }
+
   const clock = new THREE.Clock();
   function frame(t) {
-    const sc = Math.min(1.2, scrollY / Math.max(1, H));
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
-    camera.position.set(base.x + mx * 1.6, base.y - my * 0.8 + sc * 1.2, base.z - sc * 9);
-    camera.lookAt(look.x + mx * 0.6, look.y - my * 0.3, look.z);
-    T.rotation.y = Math.sin(t * 0.25) * 0.22 + mx * 0.3;
+    let e = 0;
+    if (pmode) {
+      const p = progress(); e = ease(p);
+      endPos.set(T.position.x, T.position.y, T.position.z + 1.4);
+      endLook.set(T.position.x, T.position.y, T.position.z - 10);
+      pos.set(base.x + mx * 1.6 * (1 - e), base.y - my * 0.8 * (1 - e), base.z).lerp(endPos, e);
+      lk.set(look.x + mx * 0.6, look.y - my * 0.3, look.z).lerp(endLook, ss(0, .6, p));
+      camera.position.copy(pos); camera.lookAt(lk);
+      const fo = 1 - ss(0, .28, p);
+      fadeEls.forEach(el => { el.style.opacity = fo; el.style.transform = `translateY(${(-p * 120).toFixed(1)}px)`; el.style.pointerEvents = fo < .5 ? 'none' : ''; });
+    } else {
+      const sc = Math.min(1.2, scrollY / Math.max(1, H));
+      camera.position.set(base.x + mx * 1.6, base.y - my * 0.8 + sc * 1.2, base.z - sc * 9);
+      camera.lookAt(look.x + mx * 0.6, look.y - my * 0.3, look.z);
+    }
+    T.rotation.y = (Math.sin(t * 0.25) * 0.22 + mx * 0.3) * (1 - e);
     T.rotation.z = Math.sin(t * 0.17) * 0.03;
     const pulse = 1 + Math.sin(t * 1.6) * 0.06;
     core.scale.setScalar(7.5 * pulse); halo.material.opacity = 0.5 + Math.sin(t * 0.8) * 0.08;
@@ -195,9 +224,22 @@
     for (let i = 0; i < NF; i++) { p[i * 3 + 1] += 0.006 * fs[i]; p[i * 3] += Math.sin(t * fs[i] + i) * 0.003; if (p[i * 3 + 1] > 10) p[i * 3 + 1] = 0; }
     fg.attributes.position.needsUpdate = true;
     renderer.render(scene, camera);
+    if (pmode) {
+      const p = progress();
+      T.updateMatrixWorld(); camera.updateMatrixWorld();
+      v1.copy(T.position).project(camera);
+      v2.set(T.position.x + (R - 0.42) * T.scale.x, T.position.y, T.position.z).project(camera);
+      const cx = (v1.x + 1) / 2 * W, cy = (1 - v1.y) / 2 * H;
+      let r = Math.hypot((v2.x - v1.x) / 2 * W, (v2.y - v1.y) / 2 * H) * 0.9;
+      if (v1.z > 1 || camera.position.z < T.position.z + 0.6) r = Math.hypot(W, H);
+      const k = ss(.12, .55, p);
+      r = p > .97 ? Math.hypot(W, H) : r * k;
+      portal.style.clipPath = `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+      portal.style.visibility = r < 1 ? 'hidden' : 'visible';
+    }
   }
   let on = true;
-  new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(hero);
+  new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(pw || hero);
   function loop() { requestAnimationFrame(loop); if (on) frame(clock.getElapsedTime()); }
   resize();
   if (reduce) { setTimeout(() => frame(0), 300); } else loop();
