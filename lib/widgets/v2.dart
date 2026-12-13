@@ -51,7 +51,9 @@ TextStyle numberStyle(double size, {Color? color}) => TextStyle(
   color: color,
 );
 
-/// Орнамент «кочкор мүйүз», повторяющийся узор.
+/// Фоновый узор «созвездие»: точки-люди, соединённые линиями,
+/// — образ взаимопомощи. (Раньше здесь был орнамент «кочкор мүйүз».)
+/// Имя класса оставлено, чтобы не менять все экраны.
 class OrnamentPattern extends CustomPainter {
   const OrnamentPattern({
     this.color = Colors.white,
@@ -62,46 +64,41 @@ class OrnamentPattern extends CustomPainter {
   final double opacity;
   final double tile;
 
-  static Path _motif() {
-    final p = Path()
-      ..moveTo(28, 44)
-      ..lineTo(28, 26)
-      ..moveTo(28, 26)
-      ..cubicTo(28, 16, 18, 11, 13, 16)
-      ..cubicTo(8, 21, 13, 29, 19, 25)
-      ..moveTo(28, 26)
-      ..cubicTo(28, 16, 38, 11, 43, 16)
-      ..cubicTo(48, 21, 43, 29, 37, 25)
-      ..moveTo(0, 12)
-      ..cubicTo(0, 6, 6, 3, 9, 6)
-      ..moveTo(56, 12)
-      ..cubicTo(56, 6, 50, 3, 47, 6)
-      ..moveTo(0, 52)
-      ..cubicTo(4, 52, 6, 48, 4, 45)
-      ..moveTo(56, 52)
-      ..cubicTo(52, 52, 50, 48, 52, 45);
-    return p;
-  }
+  /// Точка в ячейке (i, j): стабильное «случайное» смещение.
+  static Offset _pt(int i, int j, double t) {
+    double h(int a, int b, int k) {
+      var x = (a * 73856093) ^ (b * 19349663) ^ (k * 83492791);
+      x = (x ^ (x >> 13)) * 1274126177;
+      return ((x ^ (x >> 16)) & 0xffff) / 0xffff;
+    }
 
-  static final _path = _motif();
+    return Offset(
+      (i + 0.15 + h(i, j, 1) * 0.7) * t,
+      (j + 0.15 + h(i, j, 2) * 0.7) * t,
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color.withValues(alpha: opacity)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round;
-    final scale = tile / 56;
+    final line = Paint()
+      ..color = color.withValues(alpha: opacity * 0.9)
+      ..strokeWidth = 1;
+    final dot = Paint()
+      ..color = color.withValues(alpha: (opacity * 2.4).clamp(0, 1));
+    final cols = (size.width / tile).ceil() + 1,
+        rows = (size.height / tile).ceil() + 1;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    for (var y = 0.0; y < size.height; y += tile) {
-      for (var x = 0.0; x < size.width; x += tile) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.scale(scale);
-        canvas.drawPath(_path, paint);
-        canvas.restore();
+    for (var j = -1; j < rows; j++) {
+      for (var i = -1; i < cols; i++) {
+        final p = _pt(i, j, tile);
+        // соединяем с соседями справа и снизу, если они достаточно близко
+        for (final (di, dj) in const [(1, 0), (0, 1), (1, 1)]) {
+          final q = _pt(i + di, j + dj, tile);
+          if ((q - p).distance < tile * 1.25) canvas.drawLine(p, q, line);
+        }
+        final big = ((i * 7 + j * 13) % 9) == 0;
+        canvas.drawCircle(p, big ? 2.6 : 1.5, dot);
       }
     }
     canvas.restore();
