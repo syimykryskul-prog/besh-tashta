@@ -67,6 +67,7 @@
       c.style.transform = `translate(${(sx * (1 - q)).toFixed(1)}px,${y.toFixed(1)}px) rotate(${(q * 540).toFixed(0)}deg) scale(${(1 - q * .55).toFixed(3)})`;
       if (q >= 1) landed++;
     });
+    window.__nanP = p;
     $('nanN').textContent = landed;
     bread.style.animation = 'none';
     bread.style.transform = `rotate(${(p * 420).toFixed(1)}deg) scale(${(1 + Math.sin(landed * 1.7) * .012 + landed * .004).toFixed(3)})`;
