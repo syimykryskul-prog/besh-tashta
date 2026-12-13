@@ -9,18 +9,18 @@ import '../theme.dart';
 const heroGradient = LinearGradient(
   begin: Alignment(-0.6, -1),
   end: Alignment(0.6, 1),
-  colors: [Color(0xFF0E4A86), Color(0xFF1F6FB2), Color(0xFF4A9EDB)],
+  colors: [Color(0xFF004965), Color(0xFF0A6C8F), Color(0xFF5FA8BF)],
   stops: [0, 0.45, 1],
 );
 
 const adminGradient = LinearGradient(
   begin: Alignment(-0.6, -1),
   end: Alignment(0.6, 1),
-  colors: [Color(0xFF0A1628), Color(0xFF13325A)],
+  colors: [Color(0xFF011820), Color(0xFF03344A)],
 );
 
 const softShadow = [
-  BoxShadow(color: Color(0x1A0E3A6E), blurRadius: 30, offset: Offset(0, 10)),
+  BoxShadow(color: Color(0x1A003A4E), blurRadius: 30, offset: Offset(0, 10)),
 ];
 
 /// Заголовки: Unbounded. В нём нет «ң ө ү», поэтому на кыргызском — Manrope.
@@ -235,7 +235,7 @@ class GlassButton extends StatelessWidget {
             isLabelVisible: (badge ?? 0) > 0,
             label: Text('${badge ?? 0}'),
             backgroundColor: V2.amber,
-            textColor: const Color(0xFF3D2500),
+            textColor: V2.amberInk,
             child: Icon(icon, color: Colors.white, size: 22),
           ),
         ),
@@ -294,17 +294,21 @@ class V2Body extends StatelessWidget {
 }
 
 class V2 {
-  static const deep = Color(0xFF0E4A86);
-  static const amber = Color(0xFFF4A62A);
-  static const amberInk = Color(0xFF3D2500);
+  static const deep = Color(0xFF004965);
+  static const amber = Color(0xFFE0F678);
+  static const amberInk = Color(0xFF00283A);
+
+  /// Лайм для иконок и цифр на светлом фоне (чистый лайм там не читается).
+  static Color get limeInk =>
+      AppColors.dark ? const Color(0xFFE0F678) : const Color(0xFF6B8A10);
   static Color get bg => AppColors.background;
   static Color get ink => AppColors.ink;
   static Color get muted => AppColors.muted;
   static Color get line => AppColors.line;
   static const green = Color(0xFF1E8A4C);
   static const avatarColors = [
-    Color(0xFF1F6FB2),
-    Color(0xFFE8961C),
+    Color(0xFF004965),
+    Color(0xFF7A9A1E),
     Color(0xFF1E8A4C),
     Color(0xFF5B45D6),
     Color(0xFFC2410C),
@@ -313,7 +317,7 @@ class V2 {
   /// Градиент и иконка «фото» по категории сбора.
   static (List<Color>, IconData) categoryLook(Category c) => switch (c) {
     Category.treatment => (
-      [const Color(0xFFCFE6F8), const Color(0xFF8DC3EE)],
+      [const Color(0xFFDDEDF2), const Color(0xFF9CC7D4)],
       Icons.favorite_border,
     ),
     Category.housing => (
@@ -325,7 +329,7 @@ class V2 {
       Icons.shopping_basket_outlined,
     ),
     Category.study => (
-      [const Color(0xFFE6E1FF), const Color(0xFFAB9CF5)],
+      [const Color(0xFFF1FBD0), const Color(0xFFC9E35A)],
       Icons.menu_book_outlined,
     ),
   };
@@ -333,9 +337,9 @@ class V2 {
   /// Медаль статуса: цвета фона, текста и градиент точки.
   static (Color, Color, List<Color>) medal(Status s) => switch (s) {
     Status.krasavchik => (
-      const Color(0xFFE3F0FB),
-      const Color(0xFF175A92),
-      [const Color(0xFF8CC8F2), const Color(0xFF1F6FB2)],
+      const Color(0xFFDDEDF2),
+      const Color(0xFF004965),
+      [const Color(0xFF9CC7D4), const Color(0xFF0A6C8F)],
     ),
     Status.seitek => (
       const Color(0xFFDFF3E6),
@@ -504,7 +508,7 @@ class GradientProgress extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(height / 2),
           gradient: const LinearGradient(
-            colors: [Color(0xFF4A9EDB), Color(0xFF1F6FB2)],
+            colors: [Color(0xFF5FA8BF), Color(0xFF004965)],
           ),
         ),
       ),

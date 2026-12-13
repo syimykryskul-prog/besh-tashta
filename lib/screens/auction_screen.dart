@@ -10,7 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import 'auth_screen.dart';
 
-const _auctionGradient = [Color(0xFF7A4B00), Color(0xFFE8961C), V2.amber];
+const _auctionGradient = [Color(0xFF003247), Color(0xFF004965), Color(0xFF0A6C8F)];
 
 String _lang(BuildContext context) =>
     Localizations.localeOf(context).languageCode;

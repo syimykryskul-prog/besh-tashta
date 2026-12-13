@@ -493,7 +493,7 @@ class OrnamentBackground extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.dark ? AppColors.tint : const Color(0xFFDCEBF8),
+                AppColors.dark ? AppColors.tint : const Color(0xFFDDEDF2),
                 AppColors.background,
               ],
               stops: const [0, 0.45],
