@@ -321,8 +321,8 @@ class _ConfettiPainter extends CustomPainter {
   final double t;
   final List<(double, double, double, double, int)> pieces;
   static const _colors = [
-    Color(0xFF1F6FB2),
-    Color(0xFFF4A62A),
+    Color(0xFF004965),
+    Color(0xFFB7D23F),
     Color(0xFF1E8A4C),
     Color(0xFFE85D75),
     Color(0xFF5B45D6),

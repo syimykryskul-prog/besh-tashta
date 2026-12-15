@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
 
-/// Цвета из макетов «Беш Ташта». Для тёмной темы («ночь») — свои оттенки:
+/// Цвета «Беш Ташта» (палитра 13.12: Deep Teal #004965, Mist Blue #B5D3DC,
+/// Acid Lime #E0F678 — как на сайте). Для тёмной темы («ночь») — свои оттенки:
 /// [dark] переключается вместе с темой, и всё приложение перестраивается.
 class AppColors {
   static bool dark = false;
 
   static Color get primary =>
-      dark ? const Color(0xFF3D8FD6) : const Color(0xFF1F6FB2);
+      dark ? const Color(0xFF8CC9DA) : const Color(0xFF004965);
   static const logoBlue = Color(0xFF4A9EDB);
+  static const teal = Color(0xFF004965);
+  static const mist = Color(0xFFB5D3DC);
+  static const lime = Color(0xFFE0F678);
+  static const onLime = Color(0xFF00283A);
   static Color get ink =>
-      dark ? const Color(0xFFE8EFF8) : const Color(0xFF0F1E33);
+      dark ? const Color(0xFFEEF6F8) : const Color(0xFF0B2A36);
   static Color get inkSoft =>
-      dark ? const Color(0xFFC3D0DF) : const Color(0xFF33445A);
+      dark ? const Color(0xFFB5D3DC) : const Color(0xFF2E4D5A);
   static Color get muted =>
-      dark ? const Color(0xFF8FA1B7) : const Color(0xFF55667C);
+      dark ? const Color(0xFF7FA2AE) : const Color(0xFF557280);
   static Color get line =>
-      dark ? const Color(0xFF24364F) : const Color(0xFFE2EAF3);
+      dark ? const Color(0xFF144556) : const Color(0xFFD5E5EA);
   static Color get surface =>
-      dark ? const Color(0xFF15233A) : const Color(0xFFFFFFFF);
+      dark ? const Color(0xFF052A3A) : const Color(0xFFFFFFFF);
   static Color get background =>
-      dark ? const Color(0xFF0B1422) : const Color(0xFFEEF3F9);
+      dark ? const Color(0xFF021A24) : const Color(0xFFEDF4F6);
   static Color get tint =>
-      dark ? const Color(0xFF1A3352) : const Color(0xFFE6F1FA);
+      dark ? const Color(0xFF0A3A4C) : const Color(0xFFDDECF1);
   static Color get urgentBg =>
       dark ? const Color(0xFF3A2A14) : const Color(0xFFFDEBD8);
   static Color get urgent =>
@@ -61,7 +66,9 @@ ThemeData buildTheme({bool dark = false}) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.lime,
+        foregroundColor: AppColors.onLime,
+        disabledBackgroundColor: AppColors.line,
         minimumSize: const Size(48, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(
@@ -89,7 +96,7 @@ ThemeData buildTheme({bool dark = false}) {
     cardTheme: CardThemeData(
       color: AppColors.surface,
       elevation: 6,
-      shadowColor: const Color(0x400E3A6E),
+      shadowColor: const Color(0x40003A4E),
       surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -102,8 +109,8 @@ ThemeData buildTheme({bool dark = false}) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: AppColors.surface,
-        selectedBackgroundColor: AppColors.primary,
-        selectedForegroundColor: Colors.white,
+        selectedBackgroundColor: AppColors.dark ? AppColors.lime : AppColors.teal,
+        selectedForegroundColor: AppColors.dark ? AppColors.onLime : Colors.white,
         side: BorderSide(color: AppColors.line),
         textStyle: const TextStyle(fontWeight: FontWeight.w800),
       ),

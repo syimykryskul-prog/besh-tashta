@@ -62,7 +62,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Icons.assignment_turned_in_outlined,
                       AppColors.primary,
                     ),
-                    NotificationKind.auction => (Icons.gavel, V2.amber),
+                    NotificationKind.auction => (Icons.gavel, V2.limeInk),
                   };
                   return Card(
                     child: Padding(

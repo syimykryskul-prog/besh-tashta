@@ -362,7 +362,7 @@ class _AdminScreenState extends State<AdminScreen> {
           key: const Key('auctionTile'),
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const AuctionScreen())),
-          leading: const Icon(Icons.gavel, color: V2.amber),
+          leading: Icon(Icons.gavel, color: V2.limeInk),
           title: Text(
             l.auction,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -372,10 +372,10 @@ class _AdminScreenState extends State<AdminScreen> {
             valueListenable: Store.auctions,
             builder: (context, lots, _) => Text(
               '${lots.where((a) => !a.isEnded(DateTime.now())).length}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: V2.amber,
+                color: V2.limeInk,
               ),
             ),
           ),
