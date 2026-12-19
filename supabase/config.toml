@@ -1,0 +1,62 @@
+# Настройки локального Supabase (supabase start) и деплоя функций.
+project_id = "besh-tashta"
+
+[api]
+port = 54321
+schemas = ["public"]          # схема private через API не видна
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+port = 54323
+
+[storage]
+file_size_limit = "200MiB"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = false         # вход только по телефону
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = false
+template = "Беш Ташта: код {{ .Code }}"
+max_frequency = "60s"
+
+# Локально коды не отправляются: эти номера входят с кодом 123456.
+[auth.sms.test_otp]
+996700000001 = "123456"
+996555123456 = "123456"
+996777654321 = "123456"
+996700333333 = "123456"
+996700999999 = "123456"
+
+# На боевом проекте включить хук отправки SMS (см. functions/send-sms):
+# [auth.hook.send_sms]
+# enabled = true
+# uri = "https://<project>.supabase.co/functions/v1/send-sms"
+# secrets = "env(SEND_SMS_HOOK_SECRET)"
+
+[auth.rate_limit]
+sms_sent = 30                 # в час на проект (поднять для боевого)
+
+[functions.elqr-webhook]
+verify_jwt = false            # вызывает банк; проверяется подписью
+[functions.push-dispatch]
+verify_jwt = false            # вызывает БД; проверяется секретом
+[functions.send-sms]
+verify_jwt = false            # вызывает Auth; проверяется подписью хука
