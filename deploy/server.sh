@@ -428,6 +428,67 @@ SQL
   else warn "Не назначено: номер $phone должен сначала один раз войти в приложение или админку (или уже сотрудник)"; fi
 }
 
+# --------------------------------------------------------------------------
+# dev-otp: один код входа для всех номеров (пока нет SMS-шлюза).
+# GoTrue хранит не код, а sha224(телефон || код) в auth.users.confirmation_token
+# и auth.one_time_tokens.token_hash; триггеры подменяют хэш на хэш постоянного
+# кода. Клиентов это не касается. ТОЛЬКО на время тестов: войти можно в любой
+# аккаунт, включая владельца. Не миграция — в боевую схему не попадает.
+# --------------------------------------------------------------------------
+cmd_dev_otp() {
+  local code=${2:-${DEV_OTP_CODE:-123456}}
+  case "${1:-status}" in
+    on)
+      [[ "$code" =~ ^[0-9]{6}$ ]] || die "Код — 6 цифр"
+      PSQL_USER=supabase_admin psql_db -v code="$code" <<'SQL'
+create schema if not exists besh_dev;
+revoke all on schema besh_dev from public;
+select format($f$create or replace function besh_dev.code() returns text language sql immutable as $b$ select %L::text $b$$f$, :'code') \gexec
+
+create or replace function besh_dev.fix_user_otp() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(new.phone, '') <> '' and coalesce(new.confirmation_token, '') <> '' then
+    new.confirmation_token := encode(sha224(convert_to(new.phone || besh_dev.code(), 'UTF8')), 'hex');
+  end if;
+  return new;
+end $$;
+
+create or replace function besh_dev.fix_token_otp() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.token_type = 'confirmation_token' and new.relates_to ~ '^[0-9]+$' then
+    new.token_hash := encode(sha224(convert_to(new.relates_to || besh_dev.code(), 'UTF8')), 'hex');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists besh_dev_fixed_otp on auth.users;
+create trigger besh_dev_fixed_otp before insert or update of confirmation_token on auth.users
+  for each row execute function besh_dev.fix_user_otp();
+drop trigger if exists besh_dev_fixed_otp on auth.one_time_tokens;
+create trigger besh_dev_fixed_otp before insert or update of token_hash on auth.one_time_tokens
+  for each row execute function besh_dev.fix_token_otp();
+SQL
+      warn "Код $code подходит для ЛЮБОГО номера, в том числе для владельца. Выключить: dev-otp off"
+      ;;
+    off)
+      PSQL_USER=supabase_admin psql_db <<'SQL'
+drop trigger if exists besh_dev_fixed_otp on auth.users;
+drop trigger if exists besh_dev_fixed_otp on auth.one_time_tokens;
+drop schema if exists besh_dev cascade;
+SQL
+      log "Постоянный код выключен: снова только коды из SMS"
+      ;;
+    status)
+      if [ "$(psql_db -At -c "select count(*) from pg_trigger where tgname = 'besh_dev_fixed_otp'")" -gt 0 ]; then
+        warn "Постоянный код ВКЛЮЧЁН: $(psql_db -At -c 'select besh_dev.code()') для всех номеров"
+      else
+        log "Постоянный код выключен"
+      fi
+      ;;
+    *) die "dev-otp on [код] | off | status" ;;
+  esac
+}
+
 cmd_upgrade() {
   [ -f "$SB/update.sh" ] || die "Supabase ещё не установлен"
   local cur
@@ -451,6 +512,7 @@ cmd_status() {
     d=${d%%,*}
     echo "Web  https://$d → $(curl -s -o /dev/null -w '%{http_code}' "https://$d" || true)"
   done
+  cmd_dev_otp status
   echo "Диск: $(df -h "$ROOT" | awk 'NR==2 {print $3 " из " $2 " (" $5 ")"}')"
 }
 
@@ -489,6 +551,7 @@ usage() {
   backup              бэкап базы и файлов    cron — бэкап каждый день
   owner <телефон>     назначить владельца админки
   seed                демо-данные (только тестовый сервер)
+  dev-otp on|off      один код 123456 для всех номеров, пока нет SMS-шлюза
   psql                консоль базы
   info                адреса, ключи, пароль Studio
   upgrade             обновить Supabase до SUPABASE_REF из deploy.env
@@ -515,6 +578,7 @@ case "$cmd" in
   cron)             cmd_cron ;;
   owner)            cmd_owner "$@" ;;
   seed)             cmd_seed ;;
+  dev-otp)          cmd_dev_otp "$@" ;;
   psql)             dc exec -e PGPASSWORD="$(env_get POSTGRES_PASSWORD)" db psql -h 127.0.0.1 -U postgres -d postgres ;;
   info|keys)        cmd_info ;;
   upgrade)          cmd_upgrade ;;
