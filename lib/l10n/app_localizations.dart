@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3052,6 +3055,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Другое имя от ИИ'**
   String get aiNameAnother;
+
+  /// No description provided for @mCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличные'**
+  String get mCash;
+
+  /// No description provided for @payCreating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создаём QR…'**
+  String get payCreating;
+
+  /// No description provided for @payWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём оплату. Отсканируйте QR в приложении любого банка или откройте ссылку банка.'**
+  String get payWaiting;
+
+  /// No description provided for @payOpenBank.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть в приложении банка'**
+  String get payOpenBank;
+
+  /// No description provided for @payTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить (тест, без банка)'**
+  String get payTest;
+
+  /// No description provided for @payExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время QR вышло. Создайте новый.'**
+  String get payExpired;
+
+  /// No description provided for @payFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата не прошла. Деньги не списаны — попробуйте ещё раз.'**
+  String get payFailed;
+
+  /// No description provided for @payCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я оплатил — проверить'**
+  String get payCheck;
+
+  /// No description provided for @payNotYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата ещё не пришла. Подождите минуту.'**
+  String get payNotYet;
+
+  /// No description provided for @payTimeLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'QR действует ещё {min} мин'**
+  String payTimeLeft(int min);
+
+  /// No description provided for @vsLastMonthPct.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} к прошлому месяцу'**
+  String vsLastMonthPct(String value);
+
+  /// No description provided for @appStateNeedInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонд просит дослать: {note}'**
+  String appStateNeedInfo(String note);
+
+  /// No description provided for @appStateRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отклонена: {note}'**
+  String appStateRejected(String note);
+
+  /// No description provided for @appStateApproved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка одобрена — сбор опубликован'**
+  String get appStateApproved;
+
+  /// No description provided for @codeSms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код из SMS ({n} цифр)'**
+  String codeSms(int n);
+
+  /// No description provided for @sending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправляем…'**
+  String get sending;
+
+  /// No description provided for @loadingEvidence.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружаем файлы…'**
+  String get loadingEvidence;
+
+  /// No description provided for @noFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлов нет'**
+  String get noFiles;
+
+  /// No description provided for @retry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retry;
+
+  /// No description provided for @signInToHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы помочь, войдите по номеру телефона'**
+  String get signInToHelp;
+
+  /// No description provided for @sendMoreFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дослать файлы'**
+  String get sendMoreFiles;
 }
 
 class _AppLocalizationsDelegate

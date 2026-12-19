@@ -218,7 +218,7 @@ class FundCard extends StatelessWidget {
         children: [
           Stack(
             children: [
-              FundPhoto(f.category),
+              FundPhoto(f.category, url: f.coverUrl),
               Positioned(
                 left: 10,
                 top: 10,
@@ -417,10 +417,14 @@ class UserAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.photo,
+    this.url,
     this.radius = 28,
   });
   final String name;
   final Uint8List? photo;
+
+  /// Фото с сервера (если нет байтов с телефона).
+  final String? url;
   final double radius;
 
   @override
@@ -435,8 +439,12 @@ class UserAvatar extends StatelessWidget {
       radius: radius,
       backgroundColor: AppColors.tint,
       foregroundColor: AppColors.primary,
-      backgroundImage: photo == null ? null : MemoryImage(photo!),
-      child: photo == null
+      backgroundImage: photo != null
+          ? MemoryImage(photo!)
+          : url != null
+          ? NetworkImage(url!)
+          : null,
+      child: photo == null && url == null
           ? Text(
               initials,
               style: TextStyle(

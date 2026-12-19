@@ -18,6 +18,7 @@ class NewsScreen extends StatelessWidget {
   Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final ml = MaterialLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: V2Body(
@@ -42,14 +43,14 @@ class NewsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      n.title,
+                      n.titleFor(lang),
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(n.text, style: const TextStyle(height: 1.4)),
+                    Text(n.textFor(lang), style: const TextStyle(height: 1.4)),
                   ],
                 ),
               ),

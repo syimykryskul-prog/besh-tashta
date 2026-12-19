@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import 'auction_screen.dart';
+import 'auth_screen.dart';
 import 'needy_detail_screen.dart';
 
 // Другие способы помочь: вещи, помощь делом, подписка, карта, отчёты.
@@ -141,6 +142,8 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
   ItemCondition _condition = ItemCondition.used;
   ItemDelivery _delivery = ItemDelivery.dropOff;
   int _photos = 0;
+  final List<PickedFile> _files = [];
+  bool _busy = false;
 
   @override
   void initState() {
@@ -159,9 +162,13 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
 
   bool get _valid => _kind != null && _desc.text.trim().isNotEmpty;
 
-  void _send() {
+  int get _photoCount => Repo.remote ? _files.length : _photos;
+
+  Future<void> _send() async {
     final l = AppLocalizations.of(context)!;
-    Store.offerItem(
+    if (askSignInIfGuest(context)) return;
+    setState(() => _busy = true);
+    final ok = await Repo.guard(() => Repo.offerItem(
       ItemOffer(
         id: 'my${DateTime.now().microsecondsSinceEpoch}',
         donor: Session.user.value?.name ?? 'Гость',
@@ -170,10 +177,14 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
         condition: _condition,
         delivery: _delivery,
         fundraiserId: _target,
-        photos: _photos,
+        photos: Repo.remote ? _files.length : _photos,
         mine: true,
       ),
-    );
+      _files,
+    ).then((_) => true));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok != true) return;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -262,7 +273,7 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
                   value: ItemDelivery.dropOff,
                   title: Text(l.dropOff),
                   subtitle: Text(
-                    MockData.dropPoints.map((p) => p.city).join(', '),
+                    Store.dropPoints.value.map((p) => p.city).join(', '),
                   ),
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -276,16 +287,21 @@ class _ItemDonationScreenState extends State<ItemDonationScreen> {
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _photos++),
+            onPressed: () async {
+              await addPhotos(_files, () => _photos++);
+              if (mounted) setState(() {});
+            },
             icon: Icon(
-              _photos > 0 ? Icons.check_circle : Icons.add_a_photo_outlined,
+              _photoCount > 0 ? Icons.check_circle : Icons.add_a_photo_outlined,
             ),
-            label: Text(_photos > 0 ? l.photosAdded(_photos) : l.addItemPhoto),
+            label: Text(
+              _photoCount > 0 ? l.photosAdded(_photoCount) : l.addItemPhoto,
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton(
             key: const Key('sendItem'),
-            onPressed: _valid ? _send : null,
+            onPressed: _valid && !_busy ? _send : null,
             child: Text(l.send),
           ),
         ],
@@ -354,8 +370,10 @@ class _ServiceOfferScreenState extends State<ServiceOfferScreen> {
           const SizedBox(height: 8),
           FilledButton(
             onPressed: valid
-                ? () {
-                    Store.offerService(
+                ? () async {
+                    if (askSignInIfGuest(context)) return;
+                    final messenger = ScaffoldMessenger.of(context);
+                    final ok = await Repo.guard(() => Repo.offerService(
                       ServiceOffer(
                         'my${DateTime.now().microsecondsSinceEpoch}',
                         Session.user.value?.name ?? 'Гость',
@@ -363,9 +381,10 @@ class _ServiceOfferScreenState extends State<ServiceOfferScreen> {
                         _text.text.trim(),
                         _hours.round(),
                       ),
-                    );
+                    ).then((_) => true));
+                    if (ok != true || !context.mounted) return;
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context)
+                    messenger
                         .showSnackBar(SnackBar(content: Text(l.serviceSent)));
                   }
                 : null,
@@ -377,9 +396,29 @@ class _ServiceOfferScreenState extends State<ServiceOfferScreen> {
   }
 }
 
+/// С сервером помогать может только вошедший пользователь.
+/// true — гостя отправили на вход.
+bool askSignInIfGuest(BuildContext context) {
+  if (!Repo.remote || Session.user.value != null) return false;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(AppLocalizations.of(context)!.signInToHelp)),
+  );
+  Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const PhoneScreen()));
+  return true;
+}
+
+/// Фото для формы: с сервером — настоящий выбор из галереи,
+/// в демо — просто счётчик.
+Future<void> addPhotos(List<PickedFile> files, VoidCallback demoIncrement) async {
+  if (!Repo.remote) return demoIncrement();
+  files.addAll(await FilePick.photos());
+}
+
 /// Оформление ежемесячной помощи фонду.
 Future<void> showSubscriptionSheet(BuildContext context) async {
   final l = AppLocalizations.of(context)!;
+  if (askSignInIfGuest(context)) return;
   const amounts = [300, 500, 1000, 3000];
   var amount = Store.subscription.value ?? 500;
   var day = Store.subscriptionDay.value;
@@ -442,9 +481,13 @@ Future<void> showSubscriptionSheet(BuildContext context) async {
     ),
   );
   if (ok == true && context.mounted) {
-    Store.subscribe(amount, day);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l.subscriptionStarted)));
+    final messenger = ScaffoldMessenger.of(context);
+    final done = await Repo.guard(
+      () => Repo.subscribe(amount, day).then((_) => true),
+    );
+    if (done == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l.subscriptionStarted)));
+    }
   }
 }
 
@@ -671,6 +714,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
   final _amount = TextEditingController();
   String? _target;
   int _photos = 0;
+  final List<PickedFile> _files = [];
+  bool _busy = false;
+
+  int get _count => Repo.remote ? _files.length : _photos;
 
   @override
   void dispose() {
@@ -721,27 +768,32 @@ class _NewReportScreenState extends State<NewReportScreen> {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _photos++),
-            icon: Icon(_photos > 0 ? Icons.check_circle : Icons.attach_file),
+            onPressed: () async {
+              await addPhotos(_files, () => _photos++);
+              if (mounted) setState(() {});
+            },
+            icon: Icon(_count > 0 ? Icons.check_circle : Icons.attach_file),
             label: Text(
-              _photos > 0
-                  ? l.photosAndReceipts(_photos)
-                  : l.attachReceiptsPhotos,
+              _count > 0 ? l.photosAndReceipts(_count) : l.attachReceiptsPhotos,
             ),
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: valid
-                ? () {
-                    Store.addReport(
+            onPressed: valid && !_busy
+                ? () async {
+                    setState(() => _busy = true);
+                    final ok = await Repo.guard(() => Repo.addReport(
                       _target!,
                       ReportEntry(
                         _text.text.trim(),
                         int.parse(_amount.text),
-                        _photos,
+                        _count,
                       ),
-                    );
-                    Navigator.pop(context);
+                      _files,
+                    ).then((_) => true));
+                    if (!context.mounted) return;
+                    setState(() => _busy = false);
+                    if (ok == true) Navigator.pop(context);
                   }
                 : null,
             child: Text(l.publish),
@@ -786,7 +838,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
     final needy = Store.fundraisers.value
         .where((f) => f.city == city && !f.isClosed)
         .toList();
-    final points = MockData.dropPoints.where((p) => p.city == city).toList();
+    final points = Store.dropPoints.value.where((p) => p.city == city).toList();
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -879,7 +931,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
                   _cities.forEach((city, ll) {
                     final p = _pos(ll.$1, ll.$2, size);
                     final n = active.where((f) => f.city == city).length;
-                    final hasPoint = MockData.dropPoints.any(
+                    final hasPoint = Store.dropPoints.value.any(
                       (d) => d.city == city,
                     );
                     final showNeedy = _needy && n > 0;
@@ -932,7 +984,7 @@ class _HelpMapScreenState extends State<HelpMapScreen> {
             style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
           SectionHeader(l.dropPoints),
-          for (final p in MockData.dropPoints)
+          for (final p in Store.dropPoints.value)
             Card(
               child: ListTile(
                 leading: Icon(
@@ -1043,7 +1095,7 @@ class _AdminGoodsScreenState extends State<AdminGoodsScreen> {
         ],
       ),
     );
-    if (value != null) Store.acceptItem(o.id, value);
+    if (value != null) await Repo.guard(() => Repo.acceptItem(o.id, value));
   }
 
   @override
@@ -1169,7 +1221,9 @@ class _AdminGoodsScreenState extends State<AdminGoodsScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: OutlinedButton(
-                                      onPressed: () => Store.rejectItem(o.id),
+                                      onPressed: () => Repo.guard(
+                                        () => Repo.rejectItem(o.id),
+                                      ),
                                       child: Text(l.reject),
                                     ),
                                   ),
@@ -1180,7 +1234,9 @@ class _AdminGoodsScreenState extends State<AdminGoodsScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: OutlinedButton.icon(
-                                onPressed: () => Store.deliverItem(o.id),
+                                onPressed: () => Repo.guard(
+                                  () => Repo.deliverItem(o.id),
+                                ),
                                 icon: const Icon(Icons.local_shipping_outlined),
                                 label: Text(l.markDelivered),
                               ),
@@ -1294,7 +1350,7 @@ class SubscriptionCard extends StatelessWidget {
                     ),
                     TextButton(
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                      onPressed: () => Store.subscription.value = null,
+                      onPressed: () => Repo.guard(Repo.cancelSubscription),
                       child: Text(l.cancelSubscription),
                     ),
                   ],
@@ -1318,6 +1374,7 @@ String complaintReasonLabel(AppLocalizations l, ComplaintReason r) =>
 /// Жалоба на сбор: видна администратору.
 Future<void> showComplaintSheet(BuildContext context, Fundraiser f) async {
   final l = AppLocalizations.of(context)!;
+  if (askSignInIfGuest(context)) return;
   final comment = TextEditingController();
   var reason = ComplaintReason.fraud;
   final ok = await showModalBottomSheet<bool>(
@@ -1372,7 +1429,8 @@ Future<void> showComplaintSheet(BuildContext context, Fundraiser f) async {
     ),
   );
   if (ok == true && context.mounted) {
-    final added = Store.addComplaint(
+    final messenger = ScaffoldMessenger.of(context);
+    final added = await Repo.guard(() => Repo.addComplaint(
       Complaint(
         id: 'c${DateTime.now().microsecondsSinceEpoch}',
         fundraiserId: f.id,
@@ -1380,10 +1438,12 @@ Future<void> showComplaintSheet(BuildContext context, Fundraiser f) async {
         comment: comment.text.trim(),
         from: Session.user.value?.name ?? 'Гость',
       ),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(added ? l.complaintSent : l.alreadyComplained)),
-    );
+    ));
+    if (added != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(added ? l.complaintSent : l.alreadyComplained)),
+      );
+    }
   }
   comment.dispose();
 }
@@ -1546,7 +1606,8 @@ class ComplaintsScreen extends StatelessWidget {
                 ),
                 if (canEdit) ...[
                   FilledButton(
-                    onPressed: () => Store.clearComplaints(f.id),
+                    onPressed: () =>
+                        Repo.guard(() => Repo.clearComplaints(f.id)),
                     child: Text(l.allGood),
                   ),
                   FilledButton(
@@ -1554,7 +1615,8 @@ class ComplaintsScreen extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.urgent,
                     ),
-                    onPressed: () => Store.removeFundraiser(f.id),
+                    onPressed: () =>
+                        Repo.guard(() => Repo.removeFundraiser(f.id)),
                     child: Text(l.removeFundraiser),
                   ),
                 ],

@@ -2,7 +2,7 @@
 
 Мобильное приложение благотворительного фонда «Беш Ташта» (Android + iOS, языки: кыргызский и русский).
 
-Приложение пока **кликабельный прототип** на тестовых данных. Сервер (Supabase) и веб-админка уже готовы, но приложение к ним ещё не подключено. Подробности: [docs/BACKEND.md](docs/BACKEND.md).
+Приложение подключено к серверу (Supabase); без настроек сервера оно работает в демо-режиме на тестовых данных, как прототип. Есть веб-админка для сотрудников. Подробности: [docs/BACKEND.md](docs/BACKEND.md).
 
 - Спецификация: https://claude.ai/artifact/3XBX5ePFmG4KximyVVynqR
 - Макеты: https://claude.ai/artifact/NZS2szFN8Tfhn3ojHagTkM
@@ -18,6 +18,16 @@ flutter run
 flutter test
 ```
 
+С сервером (адрес и ключ — из проекта Supabase):
+
+```
+flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=... \
+            --dart-define=ELQR_MOCK=true
+```
+
+Все флаги — в [docs/BACKEND.md](docs/BACKEND.md), раздел 12.
+
 Тексты лежат в `lib/l10n/app_ru.arb` и `app_ky.arb`. После правки запустите `flutter gen-l10n`.
 
 ## Структура
@@ -30,7 +40,9 @@ flutter test
   - `store.dart`, `session.dart`: состояние приложения через `ValueNotifier`;
   - `ai_thanks.dart`: шаблоны благодарностей;
   - `ai_names.dart`: псевдоним для нового пользователя (в настоящем приложении — ИИ на сервере);
-  - `reports.dart`: отчёты по дням и выгрузка в Excel (.xlsx).
+  - `reports.dart`: отчёты по дням и выгрузка в Excel (.xlsx);
+  - `repo.dart`: действия экранов (демо — в памяти, с сервером — Supabase);
+  - `backend/`: подключение к Supabase, загрузка файлов, push.
 - `lib/screens/`: экраны:
   - вход и профиль;
   - заявка нуждающегося;
@@ -87,12 +99,12 @@ flutter test
 
 ## Что нужно сделать для запуска
 
-Готово на сервере (`supabase/`, `admin/`): вход по SMS, база, файлы, права доступа, все правила (статусы, жалобы, блокировки, аукцион, лепёшки), отчёты и Excel, оплата ELQR (формат API банка уточнить), push (FCM), ИИ через Edge Functions, веб-админка.
+Готово на сервере (`supabase/`, `admin/`): вход по SMS, база, файлы, права доступа, все правила (статусы, жалобы, блокировки, аукцион, лепёшки), отчёты и Excel, оплата ELQR (формат API банка уточнить), push (FCM), ИИ через Edge Functions, веб-админка. Приложение подключено к серверу (`lib/data/repo.dart`, `lib/data/backend/`).
 
 Осталось:
 
 1. Договор с Элдик Банком на ELQR: сверить формат API и подписи с `supabase/functions/_shared/elqr.ts`. Договор с SMS-шлюзом.
 2. Создать боевой проект Supabase, проект Firebase и ключ Claude API, затем развернуть всё по [docs/BACKEND.md](docs/BACKEND.md), раздел 9.
-3. Подключить приложение к серверу: заменить `Store`/`Session` на запросы к Supabase (таблица соответствия: [docs/BACKEND.md](docs/BACKEND.md), раздел 12). На iOS оплату открывать в браузере, по правилам App Store.
+3. Добавить Firebase в приложение (`flutterfire configure`) и включить push флагом `PUSH=true`.
 4. Настоящая карта (Google Maps или 2ГИС), видео в отчётах.
 5. Публикация в Google Play и App Store (аккаунты разработчика лучше оформить на фонд).

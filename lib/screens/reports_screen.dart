@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/reports.dart';
 import '../data/session.dart';
 import '../data/store.dart';
@@ -384,6 +385,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   DateTime _date = dayOf(DateTime.now());
   String? _fund;
   int _receipts = 0;
+  final List<PickedFile> _files = [];
+  bool _busy = false;
+  int get _receiptCount => Repo.remote ? _files.length : _receipts;
 
   @override
   void dispose() {
@@ -470,20 +474,28 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _receipts++),
+            onPressed: () async {
+              if (!Repo.remote) return setState(() => _receipts++);
+              final f = await FilePick.photo();
+              if (f != null && mounted) setState(() => _files.add(f));
+            },
             icon: const Icon(Icons.receipt_long),
             label: Text(
-              _receipts == 0 ? l.attachReceipt : l.receiptsN(_receipts),
+              _receiptCount == 0
+                  ? l.attachReceipt
+                  : l.receiptsN(_receiptCount),
             ),
           ),
           const SizedBox(height: 18),
           FilledButton(
             key: const Key('saveExpense'),
-            onPressed: !_valid
+            onPressed: !_valid || _busy
                 ? null
-                : () {
+                : () async {
                     final now = DateTime.now();
-                    Store.addExpense(
+                    final messenger = ScaffoldMessenger.of(context);
+                    setState(() => _busy = true);
+                    final ok = await Repo.guard(() => Repo.addExpense(
                       Expense(
                         _date.add(
                           Duration(hours: now.hour, minutes: now.minute),
@@ -493,10 +505,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         _note.text.trim(),
                         fundraiserId: _fund,
                         addedBy: Session.user.value?.name ?? '—',
-                        receipts: _receipts,
+                        receipts: _receiptCount,
                       ),
-                    );
-                    ScaffoldMessenger.of(context)
+                      _files,
+                    ).then((_) => true));
+                    if (!context.mounted) return;
+                    setState(() => _busy = false);
+                    if (ok != true) return;
+                    messenger
                         .showSnackBar(SnackBar(content: Text(l.expenseAdded)));
                     Navigator.pop(context);
                   },

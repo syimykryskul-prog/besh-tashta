@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
+import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -23,7 +24,9 @@ class _RatingScreenState extends State<RatingScreen> {
 
   /// Статус считается по сумме (проектам) за всё время.
   Status _statusOf(RatingEntry e) {
-    final all = _donors ? MockData.donorsAll : MockData.volunteersAll;
+    // С сервера статус приходит готовым.
+    if (e.status != null) return e.status!;
+    final all = _donors ? Store.donorsAll.value : Store.volunteersAll.value;
     final total = all
         .firstWhere((a) => a.name == e.name, orElse: () => e)
         .value;
@@ -31,12 +34,25 @@ class _RatingScreenState extends State<RatingScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      Store.donorsMonth,
+      Store.donorsAll,
+      Store.volunteersMonth,
+      Store.volunteersAll,
+    ]),
+    builder: (context, _) => RefreshIndicator(
+      onRefresh: Repo.refresh,
+      child: _build(context),
+    ),
+  );
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (!_donors && _group == Gender.company) _group = null;
     final source = _donors
-        ? (_month ? MockData.donorsMonth : MockData.donorsAll)
-        : (_month ? MockData.volunteersMonth : MockData.volunteersAll);
+        ? (_month ? Store.donorsMonth.value : Store.donorsAll.value)
+        : (_month ? Store.volunteersMonth.value : Store.volunteersAll.value);
     final rows =
         source.where((e) => _group == null || e.gender == _group).toList()
           ..sort((a, b) => b.value.compareTo(a.value));

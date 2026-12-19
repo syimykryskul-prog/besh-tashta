@@ -105,6 +105,7 @@ String methodLabel(AppLocalizations l, IncomeMethod m) => switch (m) {
   IncomeMethod.items => l.mItems,
   IncomeMethod.auction => l.mAuction,
   IncomeMethod.monthly => l.mMonthly,
+  IncomeMethod.cash => l.mCash,
 };
 
 String expenseLabel(AppLocalizations l, ExpenseKind k) => switch (k) {

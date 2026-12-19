@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -20,7 +21,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     // Открыли — значит прочитали.
-    WidgetsBinding.instance.addPostFrameCallback((_) => Store.unread.value = 0);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => Repo.markNotificationsRead(),
+    );
   }
 
   @override

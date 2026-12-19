@@ -887,5 +887,61 @@
   "signInToComment": "Чтобы писать комментарии, войдите",
   "deleteComment": "Удалить",
   "aiNameHint": "Имя придумал ИИ. Можно оставить его или написать своё.",
-  "aiNameAnother": "Другое имя от ИИ"
+  "aiNameAnother": "Другое имя от ИИ",
+  "mCash": "Наличные",
+  "payCreating": "Создаём QR…",
+  "payWaiting": "Ждём оплату. Отсканируйте QR в приложении любого банка или откройте ссылку банка.",
+  "payOpenBank": "Открыть в приложении банка",
+  "payTest": "Оплатить (тест, без банка)",
+  "payExpired": "Время QR вышло. Создайте новый.",
+  "payFailed": "Оплата не прошла. Деньги не списаны — попробуйте ещё раз.",
+  "payCheck": "Я оплатил — проверить",
+  "payNotYet": "Оплата ещё не пришла. Подождите минуту.",
+  "payTimeLeft": "QR действует ещё {min} мин",
+  "@payTimeLeft": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "vsLastMonthPct": "{value} к прошлому месяцу",
+  "@vsLastMonthPct": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "appStateNeedInfo": "Фонд просит дослать: {note}",
+  "@appStateNeedInfo": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "appStateRejected": "Заявка отклонена: {note}",
+  "@appStateRejected": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "appStateApproved": "Заявка одобрена — сбор опубликован",
+  "codeSms": "Введите код из SMS ({n} цифр)",
+  "@codeSms": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sending": "Отправляем…",
+  "loadingEvidence": "Загружаем файлы…",
+  "noFiles": "Файлов нет",
+  "retry": "Повторить",
+  "signInToHelp": "Чтобы помочь, войдите по номеру телефона",
+  "sendMoreFiles": "Дослать файлы"
 }

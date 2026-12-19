@@ -1,9 +1,8 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -24,7 +23,11 @@ class PartnersScreen extends StatelessWidget {
         ),
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([Store.donated, Store.spent]),
+        listenable: Listenable.merge([
+          Store.donated,
+          Store.spent,
+          Store.partners,
+        ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
@@ -49,7 +52,7 @@ class PartnersScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            for (final p in MockData.partners)
+            for (final p in Store.partners.value)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Card(
@@ -126,6 +129,7 @@ class PartnersScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            if (!Repo.remote)
             Text(
               l.prototypeNote,
               textAlign: TextAlign.center,
@@ -137,14 +141,17 @@ class PartnersScreen extends StatelessWidget {
     );
   }
 
-  void _redeem(BuildContext context, Partner p) {
+  Future<void> _redeem(BuildContext context, Partner p) async {
     final l = AppLocalizations.of(context)!;
-    if (!Store.redeem(p)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.notEnough)));
+    final messenger = ScaffoldMessenger.of(context);
+    // Сервер списывает лепёшки и выдаёт код для кассира.
+    final res = await Repo.guard(() async => (await Repo.redeem(p),));
+    if (res == null || !context.mounted) return;
+    final code = res.$1;
+    if (code == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l.notEnough)));
       return;
     }
-    final code = 'BT-${1000 + Random().nextInt(9000)}';
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

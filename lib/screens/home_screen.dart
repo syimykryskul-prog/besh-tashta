@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
+import '../data/repo.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
@@ -17,14 +17,27 @@ import 'partners_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  /// Сумма за всё время (статус считается по ней).
+  static int _totalOf(RatingEntry e) => Store.donorsAll.value
+      .firstWhere((a) => a.name == e.name, orElse: () => e)
+      .value;
+
   void _open(BuildContext context, String id) =>
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => NeedyDetailScreen(id)));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([Store.fundraisers, Store.news, Store.unread]),
-    builder: (context, _) => _build(context),
+    listenable: Listenable.merge([
+      Store.fundraisers,
+      Store.news,
+      Store.unread,
+      Store.stats,
+      Store.donorsMonth,
+      Store.auctions,
+    ]),
+    builder: (context, _) =>
+        RefreshIndicator(onRefresh: Repo.refresh, child: _build(context)),
   );
 
   Widget _build(BuildContext context) {
@@ -34,7 +47,7 @@ class HomeScreen extends StatelessWidget {
       ...active.where((f) => f.urgent),
       ...active.where((f) => !f.urgent),
     ].take(4).toList();
-    final top = [...MockData.donorsMonth]
+    final top = [...Store.donorsMonth.value]
       ..sort((a, b) => b.value.compareTo(a.value));
 
     Widget counter(IconData icon, int value, String label, int tab) => Expanded(
@@ -173,21 +186,21 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     counter(
                       Icons.volunteer_activism_outlined,
-                      MockData.donorsCount,
+                      Store.stats.value.donors,
                       l.statDonors,
                       2,
                     ),
                     const SizedBox(width: 8),
                     counter(
                       Icons.groups_outlined,
-                      MockData.volunteersCount,
+                      Store.stats.value.volunteers,
                       l.statVolunteers,
                       2,
                     ),
                     const SizedBox(width: 8),
                     counter(
                       Icons.favorite_border,
-                      MockData.needyCount,
+                      Store.stats.value.needy,
                       l.statNeedy,
                       1,
                     ),
@@ -289,7 +302,10 @@ class HomeScreen extends StatelessWidget {
                 entries: top.take(3).toList(),
                 value: (e) => l.som(fmt(e.value)),
                 status: (e) =>
-                    StatusChip(MockData.donorStatusOf(e), gender: e.gender),
+                    StatusChip(
+                      e.status ?? donorStatus(_totalOf(e)),
+                      gender: e.gender,
+                    ),
               ),
             ),
           ),

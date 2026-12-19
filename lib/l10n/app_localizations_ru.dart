@@ -1681,4 +1681,79 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiNameAnother => 'Другое имя от ИИ';
+
+  @override
+  String get mCash => 'Наличные';
+
+  @override
+  String get payCreating => 'Создаём QR…';
+
+  @override
+  String get payWaiting =>
+      'Ждём оплату. Отсканируйте QR в приложении любого банка или откройте ссылку банка.';
+
+  @override
+  String get payOpenBank => 'Открыть в приложении банка';
+
+  @override
+  String get payTest => 'Оплатить (тест, без банка)';
+
+  @override
+  String get payExpired => 'Время QR вышло. Создайте новый.';
+
+  @override
+  String get payFailed =>
+      'Оплата не прошла. Деньги не списаны — попробуйте ещё раз.';
+
+  @override
+  String get payCheck => 'Я оплатил — проверить';
+
+  @override
+  String get payNotYet => 'Оплата ещё не пришла. Подождите минуту.';
+
+  @override
+  String payTimeLeft(int min) {
+    return 'QR действует ещё $min мин';
+  }
+
+  @override
+  String vsLastMonthPct(String value) {
+    return '$value к прошлому месяцу';
+  }
+
+  @override
+  String appStateNeedInfo(String note) {
+    return 'Фонд просит дослать: $note';
+  }
+
+  @override
+  String appStateRejected(String note) {
+    return 'Заявка отклонена: $note';
+  }
+
+  @override
+  String get appStateApproved => 'Заявка одобрена — сбор опубликован';
+
+  @override
+  String codeSms(int n) {
+    return 'Введите код из SMS ($n цифр)';
+  }
+
+  @override
+  String get sending => 'Отправляем…';
+
+  @override
+  String get loadingEvidence => 'Загружаем файлы…';
+
+  @override
+  String get noFiles => 'Файлов нет';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get signInToHelp => 'Чтобы помочь, войдите по номеру телефона';
+
+  @override
+  String get sendMoreFiles => 'Дослать файлы';
 }

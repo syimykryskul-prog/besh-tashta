@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
+import '../widgets/payment_sheet.dart';
 import 'auth_screen.dart';
 
 const _auctionGradient = [Color(0xFF003247), Color(0xFF004965), Color(0xFF0A6C8F)];
@@ -584,10 +586,21 @@ class AuctionLotScreen extends StatelessWidget {
                   key: const Key('payLot'),
                   icon: Icons.qr_code_2,
                   label: l.payLot(fmt(lot.current)),
-                  onPressed: () {
-                    Store.payAuction(lot.id);
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(l.lotPaid)));
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (Repo.remote) {
+                      // Победитель платит через ELQR; сервер засчитает
+                      // сумму в сбор, рейтинг и лепёшки после вебхука банка.
+                      final paid = await showPaymentSheet(
+                        context,
+                        purpose: 'auction',
+                        lotId: lot.id,
+                      );
+                      if (paid == null) return;
+                    } else {
+                      Repo.payAuctionDemo(lot.id);
+                    }
+                    messenger.showSnackBar(SnackBar(content: Text(l.lotPaid)));
                   },
                 )
               : GradientButton(
@@ -621,7 +634,7 @@ class AuctionLotScreen extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) Store.finishAuction(lot.id);
+    if (ok == true) await Repo.guard(() => Repo.finishAuction(lot.id));
   }
 
   Future<void> _bid(BuildContext context, AuctionLot lot) async {
@@ -640,13 +653,8 @@ class AuctionLotScreen extends StatelessWidget {
       builder: (ctx) => _BidSheet(lot: lot),
     );
     if (amount == null) return;
-    final me = Session.user.value;
-    final r = Store.placeBid(
-      lot.id,
-      amount,
-      me?.name,
-      blocked: Store.isBlocked(me?.phone),
-    );
+    final r = await Repo.guard(() => Repo.placeBid(lot.id, amount));
+    if (r == null) return;
     messenger.showSnackBar(
       SnackBar(
         content: Text(switch (r) {
@@ -862,8 +870,8 @@ class _NewLotScreenState extends State<NewLotScreen> {
             key: const Key('publishLot'),
             onPressed: !_valid
                 ? null
-                : () {
-                    Store.addAuction(
+                : () async {
+                    final ok = await Repo.guard(() => Repo.addAuction(
                       AuctionLot(
                         id: 'lot${DateTime.now().microsecondsSinceEpoch}',
                         title: _title.text.trim(),
@@ -874,8 +882,8 @@ class _NewLotScreenState extends State<NewLotScreen> {
                         endsAt: DateTime.now().add(Duration(days: _days)),
                         fundraiserId: _target,
                       ),
-                    );
-                    Navigator.pop(context);
+                    ).then((_) => true));
+                    if (ok == true && context.mounted) Navigator.pop(context);
                   },
             child: Text(l.publishAndNotify),
           ),

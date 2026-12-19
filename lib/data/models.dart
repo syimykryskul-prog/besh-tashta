@@ -1,4 +1,5 @@
-// Модели прототипа. Позже их будут заполнять данные из Supabase.
+// Модели приложения. В демо-режиме их заполняет mock_data.dart,
+// с сервером — lib/data/backend/mappers.dart.
 
 /// Статус участника: Красавчик/Красавица → Сейтек → Семетей → Манас.
 enum Status { krasavchik, seitek, semetei, manas }
@@ -46,7 +47,20 @@ class Fundraiser {
     this.removedAuto = false,
     this.budget = const [],
     this.postedDaysAgo = 0,
+    this.coverUrl,
+    this.nameKy,
+    this.storyKy,
   });
+
+  /// Обложка сбора (с сервера). null — рисуется картинка по категории.
+  final String? coverUrl;
+
+  /// Название и история на кыргызском (если фонд заполнил).
+  final String? nameKy;
+  final String? storyKy;
+
+  String nameFor(String lang) => lang == 'ky' ? nameKy ?? name : name;
+  String storyFor(String lang) => lang == 'ky' ? storyKy ?? story : story;
 
   /// Смета: на что пойдут деньги.
   final List<BudgetLine> budget;
@@ -110,6 +124,9 @@ class Fundraiser {
     removedAuto: removedAuto ?? this.removedAuto,
     budget: budget,
     postedDaysAgo: postedDaysAgo,
+    coverUrl: coverUrl,
+    nameKy: nameKy,
+    storyKy: storyKy,
   );
 }
 
@@ -122,24 +139,51 @@ class BudgetLine {
 
 /// Комментарий к сбору.
 class FundComment {
-  const FundComment(this.author, this.text, this.time, {this.mine = false});
+  const FundComment(
+    this.author,
+    this.text,
+    this.time, {
+    this.mine = false,
+    this.id,
+  });
+
+  /// id на сервере (null в демо-режиме).
+  final String? id;
   final String author;
   final String text;
   final DateTime time;
   final bool mine;
 }
 
-/// «Сейчас помогают»: в прототипе — правдоподобное число, меняется каждые
-/// несколько минут. В настоящем приложении — счётчик открытых оплат.
+/// «Сейчас помогают» с сервера: id сбора → открытые QR.
+/// null — демо-режим (число придумывается).
+Map<String, int>? liveHelpingNow;
+
+/// «Сейчас помогают»: с сервером — открытые оплаты по сбору, в демо —
+/// правдоподобное число, меняется каждые несколько минут.
 int helpingNow(Fundraiser f, DateTime now) {
   if (f.isClosed) return 0;
+  final live = liveHelpingNow;
+  if (live != null) return live[f.id] ?? 0;
   final seed = f.id.codeUnits.fold<int>(0, (s, c) => s + c) + now.minute ~/ 5;
   return 2 + (seed * 37) % (f.urgent ? 24 : 9);
 }
 
 class RatingEntry {
-  const RatingEntry(this.name, this.value, this.gender);
+  const RatingEntry(
+    this.name,
+    this.value,
+    this.gender, {
+    this.status,
+    this.mine = false,
+  });
   final String name;
+
+  /// Статус с сервера (в демо считается по сумме).
+  final Status? status;
+
+  /// Это текущий пользователь.
+  final bool mine;
 
   /// Сумма в сомах (благотворители) или число проектов (волонтёры).
   final int value;
@@ -156,7 +200,15 @@ class AppNotification {
     this.time, {
     this.titleKy,
     this.textKy,
+    this.id,
+    this.data = const {},
   });
+
+  /// id на сервере (null в демо-режиме).
+  final String? id;
+
+  /// Куда вести по нажатию: {"fundraiser_id": ...}, {"lot_id": ...}.
+  final Map<String, dynamic> data;
   final NotificationKind kind;
   final String title;
   final String text;
@@ -212,14 +264,21 @@ class Partner {
 enum AdminRole { owner, editor, viewer }
 
 class AdminAccess {
-  const AdminAccess(this.name, this.phone, this.role);
+  const AdminAccess(this.name, this.phone, this.role, {this.userId});
+
+  /// id пользователя на сервере (null в демо-режиме).
+  final String? userId;
   final String name;
   final String phone;
   final AdminRole role;
 }
 
 class NewsItem {
-  const NewsItem(this.date, this.title, this.text);
+  const NewsItem(this.date, this.title, this.text, {this.titleKy, this.textKy});
+  final String? titleKy;
+  final String? textKy;
+  String titleFor(String lang) => lang == 'ky' ? titleKy ?? title : title;
+  String textFor(String lang) => lang == 'ky' ? textKy ?? text : text;
   final DateTime date;
   final String title;
   final String text;
@@ -486,7 +545,7 @@ class Moderation {
 const maxWarnings = 2;
 
 /// Способ поступления денег.
-enum IncomeMethod { elqr, receipt, items, auction, monthly }
+enum IncomeMethod { elqr, receipt, items, auction, monthly, cash }
 
 /// Поступление (приход) — для отчётов по дням.
 class Income {
@@ -530,3 +589,48 @@ class Expense {
   /// Сколько чеков приложено.
   final int receipts;
 }
+
+/// Сводка для кабинета администратора.
+class AdminDash {
+  const AdminDash({
+    required this.collectedMonth,
+    required this.collectedPrevMonth,
+    required this.collectedTotal,
+    required this.activeFundraisers,
+    required this.closedFundraisers,
+    required this.onlineShare,
+    required this.newMembers,
+    required this.monthly,
+    required this.monthLabels,
+  });
+  final int collectedMonth;
+  final int collectedPrevMonth;
+  final int collectedTotal;
+  final int activeFundraisers;
+  final int closedFundraisers;
+
+  /// Доля онлайн-оплат (ELQR, ежемесячно, аукцион) за месяц, %.
+  final int onlineShare;
+  final int newMembers;
+
+  /// Приход по месяцам (последние 6) и подписи «07», «08»…
+  final List<int> monthly;
+  final List<String> monthLabels;
+
+  /// Изменение к прошлому месяцу, % (null — в прошлом месяце было 0).
+  int? get changePct => collectedPrevMonth == 0
+      ? null
+      : ((collectedMonth - collectedPrevMonth) * 100 / collectedPrevMonth)
+            .round();
+}
+
+/// Публичные цифры для главной.
+class PublicStats {
+  const PublicStats(this.donors, this.volunteers, this.needy);
+  final int donors;
+  final int volunteers;
+  final int needy;
+}
+
+/// Заявка нуждающегося на сервере: что с ней сейчас.
+enum ApplicationState { pending, needInfo, approved, rejected }

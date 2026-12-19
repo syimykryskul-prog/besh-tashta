@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
@@ -34,7 +34,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
     final l = AppLocalizations.of(context)!;
     final q = _query.trim().toLowerCase();
     final qd = _digits(q).replaceFirst(RegExp(r'^0'), '');
-    final users = MockData.users
+    final users = Store.users.value
         .where(
           (u) =>
               q.isEmpty ||
@@ -46,7 +46,9 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
       appBar: AppBar(title: Text(l.users)),
       body: ValueListenableBuilder(
         valueListenable: Store.moderation,
-        builder: (context, _, _) => ListView(
+        builder: (context, _, _) => RefreshIndicator(
+          onRefresh: Repo.refresh,
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
             Container(
@@ -88,6 +90,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
             ],
           ],
         ),
+        ),
       ),
     );
   }
@@ -107,7 +110,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
     } else if (m.blocked) {
       action = TextButton(
         key: Key('unblock_$d'),
-        onPressed: () => Store.unblockUser(phone),
+        onPressed: () => Repo.guard(() => Repo.unblockUser(phone)),
         child: Text(l.unblockUser),
       );
     } else if (m.warnings >= maxWarnings) {
@@ -206,7 +209,10 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
     final text = reason.text.trim();
     reason.dispose();
     if (ok != true) return;
-    final n = Store.warnUser(phone, reason: text, isMe: _isMe(phone));
+    final n = await Repo.guard(
+      () => Repo.warnUser(phone, reason: text, isMe: _isMe(phone)),
+    );
+    if (n == null) return;
     messenger.showSnackBar(SnackBar(content: Text(l.warnedSnack(n))));
   }
 
@@ -233,6 +239,6 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
         ],
       ),
     );
-    if (ok == true) Store.blockUser(phone);
+    if (ok == true) await Repo.guard(() => Repo.blockUser(phone));
   }
 }
