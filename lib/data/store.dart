@@ -3,7 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'mock_data.dart';
 import 'models.dart';
 
-/// Изменяемые данные прототипа (позже — таблицы Supabase).
+/// Данные, которые показывают экраны.
+///
+/// В демо-режиме заполняются из mock_data.dart, и методы ниже меняют их
+/// прямо в памяти (так работают прототип и тесты). С сервером их
+/// заполняет lib/data/backend/remote.dart, а экраны вызывают действия
+/// через lib/data/repo.dart: деньги, статусы и счётчики считает сервер.
 class Store {
   static final ValueNotifier<List<Fundraiser>> fundraisers = ValueNotifier(
     List.of(MockData.fundraisers),
@@ -26,6 +31,63 @@ class Store {
 
   static final ValueNotifier<List<AdminAccess>> admins = ValueNotifier(
     List.of(MockData.admins),
+  );
+
+  /// Цифры на главной: благотворители, волонтёры, нуждающиеся.
+  static final ValueNotifier<PublicStats> stats = ValueNotifier(_mockStats);
+  static const _mockStats = PublicStats(
+    MockData.donorsCount,
+    MockData.volunteersCount,
+    MockData.needyCount,
+  );
+
+  static final ValueNotifier<List<Partner>> partners = ValueNotifier(
+    List.of(MockData.partners),
+  );
+  static final ValueNotifier<List<DropPoint>> dropPoints = ValueNotifier(
+    List.of(MockData.dropPoints),
+  );
+
+  /// Рейтинг: благотворители и волонтёры, за месяц и за всё время.
+  static final ValueNotifier<List<RatingEntry>> donorsMonth = ValueNotifier(
+    MockData.donorsMonth,
+  );
+  static final ValueNotifier<List<RatingEntry>> donorsAll = ValueNotifier(
+    MockData.donorsAll,
+  );
+  static final ValueNotifier<List<RatingEntry>> volunteersMonth =
+      ValueNotifier(MockData.volunteersMonth);
+  static final ValueNotifier<List<RatingEntry>> volunteersAll = ValueNotifier(
+    MockData.volunteersAll,
+  );
+
+  /// Мои пожертвования (кабинет).
+  static final ValueNotifier<List<Donation>> myDonations = ValueNotifier(
+    MockData.myDonations,
+  );
+
+  /// Кабинет администратора: очередь проверки, сводка, отчёты по сборам,
+  /// пользователи (имя, телефон).
+  static final ValueNotifier<List<ReviewItem>> reviewQueue = ValueNotifier(
+    MockData.reviewQueue,
+  );
+  static final ValueNotifier<AdminDash> dash = ValueNotifier(_mockDash);
+  static const _mockDash = AdminDash(
+    collectedMonth: 486200,
+    collectedPrevMonth: 412000,
+    collectedTotal: 3140000,
+    activeFundraisers: 12,
+    closedFundraisers: 57,
+    onlineShare: 74,
+    newMembers: 38,
+    monthly: MockData.monthly,
+    monthLabels: ['07', '08', '09', '10', '11', '12'],
+  );
+  static final ValueNotifier<List<FundReport>> fundReports = ValueNotifier(
+    MockData.reports,
+  );
+  static final ValueNotifier<List<(String, String)>> users = ValueNotifier(
+    MockData.users,
   );
 
   /// Вещи, которые предложили благотворители.
@@ -189,7 +251,65 @@ class Store {
   /// Баланс: 100 сом = 1 Беш Ташта, минус потраченные.
   static int get beshTashta => beshTashtaFor(donated.value) - spent.value;
 
+  /// Сервер: убрать тестовые данные до первой загрузки.
+  static void clearForServer() {
+    fundraisers.value = [];
+    news.value = [];
+    admins.value = [];
+    stats.value = const PublicStats(0, 0, 0);
+    partners.value = [];
+    dropPoints.value = [];
+    donorsMonth.value = [];
+    donorsAll.value = [];
+    volunteersMonth.value = [];
+    volunteersAll.value = [];
+    auctions.value = [];
+    comments.value = {};
+    clearPersonal();
+    clearStaff();
+  }
+
+  /// Сервер: выйти — убрать всё личное.
+  static void clearPersonal() {
+    notifications.value = [];
+    unread.value = 0;
+    donated.value = 0;
+    spent.value = 0;
+    lastAmount.value = 1000;
+    subscription.value = null;
+    subscriptionDay.value = 10;
+    myComplaints.clear();
+    myDonations.value = [];
+    moderation.value = {};
+    itemOffers.value = [];
+    serviceOffers.value = [];
+  }
+
+  /// Сервер: данные кабинета администратора.
+  static void clearStaff() {
+    reviewQueue.value = [];
+    fundReports.value = [];
+    users.value = [];
+    complaints.value = [];
+    removed.value = [];
+    movedToFund.value = 0;
+    incomes.value = [];
+    expenses.value = [];
+  }
+
   static void reset() {
+    stats.value = _mockStats;
+    partners.value = List.of(MockData.partners);
+    dropPoints.value = List.of(MockData.dropPoints);
+    donorsMonth.value = MockData.donorsMonth;
+    donorsAll.value = MockData.donorsAll;
+    volunteersMonth.value = MockData.volunteersMonth;
+    volunteersAll.value = MockData.volunteersAll;
+    myDonations.value = MockData.myDonations;
+    reviewQueue.value = MockData.reviewQueue;
+    dash.value = _mockDash;
+    fundReports.value = MockData.reports;
+    users.value = MockData.users;
     fundraisers.value = List.of(MockData.fundraisers);
     news.value = List.of(MockData.news);
     notifications.value = List.of(MockData.notifications);

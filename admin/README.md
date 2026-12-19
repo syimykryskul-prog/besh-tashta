@@ -42,4 +42,6 @@ npm run build             # готовые файлы в dist/
 
 ## Публикация
 
-`npm run build`, затем папку `dist/` выложить на любой статический хостинг (Netlify, Vercel, Cloudflare Pages). Переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` задаются при сборке. Все пути должны отдавать `index.html`. В Supabase (Auth → URL Configuration) добавьте адрес админки.
+На свой сервер вместе со всем остальным: `./deploy/deploy.sh admin` (образ из `admin/Dockerfile`, см. [../deploy/README.md](../deploy/README.md)).
+
+На статический хостинг: `npm run build`, затем папку `dist/` выложить на любой статический хостинг (Netlify, Vercel, Cloudflare Pages). Переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` задаются при сборке. Все пути должны отдавать `index.html`. В Supabase (Auth → URL Configuration) добавьте адрес админки.

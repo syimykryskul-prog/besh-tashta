@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data/ai_names.dart';
 import '../data/models.dart';
-
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
@@ -117,10 +117,12 @@ class WelcomeScreen extends StatelessWidget {
                       onPressed: () => Session.started.value = true,
                       child: Text(l.browseAsGuest),
                     ),
-                    TextButton(
-                      onPressed: Session.demoOwner,
-                      child: Text(l.demoOwner),
-                    ),
+                    // Демо-вход владельцем — только без сервера.
+                    if (!Repo.remote)
+                      TextButton(
+                        onPressed: Session.demoOwner,
+                        child: Text(l.demoOwner),
+                      ),
                   ],
                 ),
               ),
@@ -359,6 +361,19 @@ class PhoneScreen extends StatefulWidget {
 
 class _PhoneScreenState extends State<PhoneScreen> {
   final _ctrl = TextEditingController();
+  bool _busy = false;
+
+  Future<void> _send() async {
+    final phone = '+996 ${_ctrl.text}';
+    setState(() => _busy = true);
+    final ok = await Repo.guard(() => Repo.sendCode(phone).then((_) => true));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok != true) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CodeScreen(phone: phone)),
+    );
+  }
 
   @override
   void dispose() {
@@ -405,14 +420,13 @@ class _PhoneScreenState extends State<PhoneScreen> {
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _valid
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CodeScreen(phone: '+996 ${_ctrl.text}'),
-                    ),
+            onPressed: _valid && !_busy ? _send : null,
+            child: _busy
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : null,
-            child: Text(l.getCode),
+                : Text(l.getCode),
           ),
         ],
       ),
@@ -430,6 +444,44 @@ class CodeScreen extends StatefulWidget {
 
 class _CodeScreenState extends State<CodeScreen> {
   String _code = '';
+  bool _busy = false;
+
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    final isNew = await Repo.guard(
+      () => Repo.verifyCode(widget.phone, _code),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (isNew == null) return;
+    final nav = Navigator.of(context);
+    if (isNew) {
+      nav.push(
+        MaterialPageRoute(
+          builder: (_) => ProfileSetupScreen(phone: widget.phone),
+        ),
+      );
+    } else {
+      // Уже был в приложении — профиль загружен с сервера.
+      nav.popUntil((r) => r.isFirst);
+      Session.started.value = true;
+    }
+  }
+
+  Future<void> _resend() async {
+    final ok = await Repo.guard(
+      () => Repo.sendCode(widget.phone).then((_) => true),
+    );
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.codeSent(widget.phone),
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +508,7 @@ class _CodeScreenState extends State<CodeScreen> {
             textAlign: TextAlign.center,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(4),
+              LengthLimitingTextInputFormatter(Repo.codeLength),
             ],
             onChanged: (v) => setState(() => _code = v),
             style: const TextStyle(
@@ -465,7 +517,7 @@ class _CodeScreenState extends State<CodeScreen> {
               letterSpacing: 16,
             ),
             decoration: InputDecoration(
-              hintText: '••••',
+              hintText: '•' * Repo.codeLength,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -473,22 +525,23 @@ class _CodeScreenState extends State<CodeScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            l.codeDemo,
+            Repo.remote ? l.codeSms(Repo.codeLength) : l.codeDemo,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _code.length == 4
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ProfileSetupScreen(phone: widget.phone),
-                    ),
-                  )
+            onPressed: _code.length == Repo.codeLength && !_busy
+                ? _confirm
                 : null,
-            child: Text(l.confirm),
+            child: _busy
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l.confirm),
           ),
-          TextButton(onPressed: () {}, child: Text(l.resendCode)),
+          TextButton(onPressed: _resend, child: Text(l.resendCode)),
         ],
       ),
     );
@@ -528,9 +581,22 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   void _newAiName() {
-    _aiName = AiNames.generate(Localizations.localeOf(context).languageCode);
+    final lang = Localizations.localeOf(context).languageCode;
+    _aiName = AiNames.generate(lang);
     _name.text = _aiName!;
+    if (!Repo.remote) return;
+    // С сервером имя придумывает ИИ (ai-nickname); пока ждём — шаблон.
+    final asked = _aiName;
+    Repo.nickname(_gender, lang).then((n) {
+      if (!mounted || _name.text != asked) return;
+      setState(() {
+        _aiName = n;
+        _name.text = n;
+      });
+    });
   }
+
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -551,8 +617,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _agree &&
       (_donor || _volunteer || _needy);
 
-  void _finish() {
-    Session.user.value = UserProfile(
+  Future<void> _finish() async {
+    final u = UserProfile(
+      id: Session.user.value?.id,
+      // Имя от ИИ — это и псевдоним (виден, если имя скрыто).
+      nickname: _aiName,
       phone: widget.phone,
       name: _name.text.trim(),
       city: _city.text.trim(),
@@ -566,6 +635,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       isNeedy: _needy,
       showName: _showName,
     );
+    setState(() => _busy = true);
+    final ok = await Repo.guard(
+      () => Repo.saveProfile(u, photo: _photo, onboarding: true).then((_) => true),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok != true) return;
+    if (_photo != null) Session.user.value = Session.user.value?.copyWith(photo: _photo);
     final nav = Navigator.of(context);
     nav.popUntil((r) => r.isFirst);
     Session.started.value = true;
@@ -721,7 +798,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _valid ? _finish : null,
+            onPressed: _valid && !_busy ? _finish : null,
             child: Text(_needy ? l.next : l.finish),
           ),
         ],
@@ -757,8 +834,12 @@ class PhotoPicker extends StatelessWidget {
     required this.photo,
     required this.onPicked,
     this.label,
+    this.url,
   });
   final String? label;
+
+  /// Текущее фото с сервера.
+  final String? url;
   final String name;
   final Uint8List? photo;
   final ValueChanged<Uint8List> onPicked;
@@ -785,6 +866,7 @@ class PhotoPicker extends StatelessWidget {
               UserAvatar(
                 name: name.isEmpty ? '?' : name,
                 photo: photo,
+                url: url,
                 radius: 44,
               ),
               Positioned(
@@ -805,7 +887,11 @@ class PhotoPicker extends StatelessWidget {
         ),
         TextButton(
           onPressed: _pick,
-          child: Text(photo == null ? label ?? l.addPhoto : l.changePhoto),
+          child: Text(
+            photo == null && url == null
+                ? label ?? l.addPhoto
+                : l.changePhoto,
+          ),
         ),
       ],
     );

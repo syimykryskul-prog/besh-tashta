@@ -1,0 +1,64 @@
+# Беш Ташта: три домена за одним Caddy. Сертификаты Let's Encrypt — автоматически.
+# Домены берутся из deploy/deploy.env (SITE_DOMAIN, ADMIN_DOMAIN, API_DOMAIN).
+# После правки: ./deploy/deploy.sh proxy
+
+{
+	# Только Let's Encrypt и только HTTP-01: так сертификат получается и за чужим
+	# шлюзом (PROXY_MODE=gateway), а путь к файлам сертификатов предсказуем.
+	cert_issuer acme {
+		disable_tlsalpn_challenge
+	}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Сайт-лендинг
+{$SITE_DOMAIN} {
+	import common
+	header X-Frame-Options SAMEORIGIN
+	reverse_proxy site:80
+}
+
+# Админка для сотрудников
+{$ADMIN_DOMAIN} {
+	import common
+	header X-Frame-Options DENY
+	reverse_proxy admin:80
+}
+
+# API Supabase (приложение и админка) + Studio под паролем
+{$API_DOMAIN} {
+	import common
+
+	@supabase_api path /auth/v1/* /rest/v1/* /graphql/v1 /realtime/v1/* /storage/v1/* /functions/v1/* /sso/* /.well-known/oauth-authorization-server/auth/v1
+
+	handle @supabase_api {
+		# Видео до 200 МБ
+		request_body {
+			max_size 210MB
+		}
+		reverse_proxy api-gw:8000
+	}
+
+	handle {
+		basic_auth {
+			import /config/dashboard-auth
+		}
+		reverse_proxy studio:3000
+	}
+}

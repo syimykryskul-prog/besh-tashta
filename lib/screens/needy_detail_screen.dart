@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/ai_thanks.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
@@ -9,6 +10,8 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/v2.dart';
 import '../widgets/fund_extras.dart';
+import '../widgets/payment_sheet.dart';
+import 'auth_screen.dart';
 import 'help_screens.dart';
 
 /// Карточка сбора: история, реквизиты, оплата через ELQR или чек.
@@ -146,7 +149,13 @@ class NeedyDetailScreen extends StatelessWidget {
         children: [
           Stack(
             children: [
-              FundPhoto(f.category, height: 320, radius: 0, iconSize: 72),
+              FundPhoto(
+                f.category,
+                height: 320,
+                radius: 0,
+                iconSize: 72,
+                url: f.coverUrl,
+              ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -353,7 +362,7 @@ class NeedyDetailScreen extends StatelessWidget {
     else ...[
       OutlinedButton.icon(
         key: const Key('receipt'),
-        onPressed: () => _showReceipt(context),
+        onPressed: () => _showReceipt(context, f),
         icon: const Icon(Icons.receipt_long),
         label: Text(l.iTransferred),
       ),
@@ -379,7 +388,7 @@ class NeedyDetailScreen extends StatelessWidget {
       if (canEdit) ...[
         const SizedBox(height: 10),
         TextButton.icon(
-          onPressed: () => Store.closeFundraiser(f.id),
+          onPressed: () => Repo.guard(() => Repo.closeFundraiser(f.id)),
           icon: const Icon(Icons.lock_outline),
           label: Text(l.closeFundraiser),
         ),
@@ -391,6 +400,10 @@ class NeedyDetailScreen extends StatelessWidget {
   ];
 
   Future<void> _showPay(BuildContext context, Fundraiser f) async {
+    if (Repo.remote && Session.user.value == null) {
+      _askSignIn(context);
+      return;
+    }
     if (Store.isBlocked(Session.user.value?.phone)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.youAreBlocked)),
@@ -405,6 +418,42 @@ class NeedyDetailScreen extends StatelessWidget {
     );
     if (r == null || !context.mounted) return;
     final amount = r.amount;
+    final lang = Localizations.localeOf(context).languageCode;
+    if (Repo.remote) {
+      if (r.monthly) {
+        await Repo.guard(
+          () => Repo.subscribe(amount, DateTime.now().day.clamp(1, 28)),
+        );
+        if (!context.mounted) return;
+      }
+      // Сумма засчитается, когда банк подтвердит оплату.
+      final paid = await showPaymentSheet(
+        context,
+        purpose: 'donation',
+        amount: amount,
+        fundraiserId: f.id,
+        anonymous: r.anonymous,
+      );
+      if (paid == null || !context.mounted) return;
+      final bt = beshTashtaFor(amount);
+      final ai = await Repo.thanks(amount, f.id, lang);
+      if (!context.mounted) return;
+      final (ru, ky) = AiThanks.generateBoth(
+        name: Session.user.value?.name,
+        amount: amount,
+        target: f.name,
+        beshTashta: bt,
+        honoree: r.honoree,
+      );
+      var text = ai ?? (lang == 'ky' ? ky : ru);
+      if (ai != null && r.honoree != null) {
+        text += lang == 'ky'
+            ? '\n${r.honoree} урматына жасалган жардам.'
+            : '\nПожертвование сделано в честь: ${r.honoree}.';
+      }
+      _showThanks(context, aiText: text, earned: bt);
+      return;
+    }
     if (r.monthly) Store.subscribe(amount, DateTime.now().day.clamp(1, 28));
     final bt = beshTashtaFor(amount);
     final (ru, ky) = AiThanks.generateBoth(
@@ -415,16 +464,27 @@ class NeedyDetailScreen extends StatelessWidget {
       honoree: r.honoree,
     );
     Store.donate(f.id, amount, ru, ky, r.anonymous);
-    final lang = Localizations.localeOf(context).languageCode;
     _showThanks(context, aiText: lang == 'ky' ? ky : ru, earned: bt);
   }
 
-  Future<void> _showReceipt(BuildContext context) async {
+  void _askSignIn(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.signInToHelp)),
+    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const PhoneScreen()));
+  }
+
+  Future<void> _showReceipt(BuildContext context, Fundraiser f) async {
+    if (Repo.remote && Session.user.value == null) {
+      _askSignIn(context);
+      return;
+    }
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _ReceiptSheet(),
+      builder: (_) => _ReceiptSheet(fundraiserId: f.id),
     );
     if (ok == true && context.mounted) _showThanks(context);
   }
@@ -679,6 +739,8 @@ class _PaySheetState extends State<_PaySheet> {
               ],
             ),
           ],
+          // С сервером настоящий QR появится на следующем шаге.
+          if (!Repo.remote) ...[
           const SizedBox(height: 16),
           Center(
             child: Container(
@@ -697,6 +759,7 @@ class _PaySheetState extends State<_PaySheet> {
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
+          ],
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.pop(context, _result(l)),
@@ -713,7 +776,8 @@ class _PaySheetState extends State<_PaySheet> {
 }
 
 class _ReceiptSheet extends StatefulWidget {
-  const _ReceiptSheet();
+  const _ReceiptSheet({required this.fundraiserId});
+  final String fundraiserId;
 
   @override
   State<_ReceiptSheet> createState() => _ReceiptSheetState();
@@ -721,6 +785,38 @@ class _ReceiptSheet extends StatefulWidget {
 
 class _ReceiptSheetState extends State<_ReceiptSheet> {
   bool _attached = false;
+  final _amount = TextEditingController();
+  final List<PickedFile> _files = [];
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _attach() async {
+    if (!Repo.remote) return setState(() => _attached = true);
+    final f = await FilePick.photo();
+    if (f != null) setState(() => _files..clear()..add(f));
+  }
+
+  bool get _ok =>
+      !Repo.remote || ((int.tryParse(_amount.text) ?? 0) > 0 && _files.isNotEmpty);
+
+  Future<void> _send() async {
+    setState(() => _busy = true);
+    final ok = await Repo.guard(
+      () => Repo.sendReceipt(
+        widget.fundraiserId,
+        int.parse(_amount.text),
+        _files,
+      ).then((_) => true),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok == true) Navigator.pop(context, true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -747,7 +843,9 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
           ),
           const SizedBox(height: 14),
           TextField(
+            controller: _amount,
             keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.amountSom,
               border: OutlineInputBorder(
@@ -757,14 +855,26 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _attached = true),
-            icon: Icon(_attached ? Icons.check_circle : Icons.attach_file),
-            label: Text(_attached ? l.receiptAttached : l.attachReceipt),
+            onPressed: _attach,
+            icon: Icon(
+              _attached || _files.isNotEmpty
+                  ? Icons.check_circle
+                  : Icons.attach_file,
+            ),
+            label: Text(
+              _attached || _files.isNotEmpty
+                  ? l.receiptAttached
+                  : l.attachReceipt,
+            ),
           ),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.sendForReview),
+            onPressed: !_ok || _busy
+                ? null
+                : Repo.remote
+                ? _send
+                : () => Navigator.pop(context, true),
+            child: Text(_busy ? l.sending : l.sendForReview),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -33,6 +33,9 @@ class _CabinetScreenState extends State<CabinetScreen> {
       Store.spent,
       Store.admins,
       Store.moderation,
+      Store.myDonations,
+      Store.reviewQueue,
+      Store.subscription,
     ]),
     builder: (context, _) => _build(context),
   );
@@ -58,7 +61,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
     );
     if (ok == true) {
       AppShell.lastTab = 0;
-      Session.reset();
+      await Repo.signOut();
     }
   }
 
@@ -114,6 +117,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                 child: UserAvatar(
                   name: user?.name ?? '?',
                   photo: user?.photo,
+                  url: user?.avatarUrl,
                   radius: 32,
                 ),
               ),
@@ -330,7 +334,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
           Card(
             child: Column(
               children: [
-                for (final d in MockData.myDonations)
+                for (final d in Store.myDonations.value)
                   ListTile(
                     title: Text(
                       '${d.target} · ${d.method}',
@@ -412,7 +416,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                   style: const TextStyle(color: Color(0xFFB8C4D3)),
                 ),
                 trailing: Badge(
-                  label: Text('${MockData.reviewQueue.length}'),
+                  label: Text('${Store.reviewQueue.value.length}'),
                   child: const Icon(Icons.chevron_right, color: Colors.white),
                 ),
               ),
@@ -431,6 +435,7 @@ class _CabinetScreenState extends State<CabinetScreen> {
                 label: Text(l.logout),
               ),
             ),
+          if (!Repo.remote)
           Center(
             child: Text(
               l.prototypeNote,
@@ -470,6 +475,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final _about = TextEditingController(text: _u.about);
   late Gender _gender = _u.gender;
   late var _photo = _u.photo;
+  bool _photoChanged = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -494,7 +501,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: PhotoPicker(
               name: _name.text,
               photo: _photo,
-              onPicked: (b) => setState(() => _photo = b),
+              url: _photoChanged ? null : _u.avatarUrl,
+              onPicked: (b) => setState(() {
+                _photo = b;
+                _photoChanged = true;
+              }),
             ),
           ),
           const SizedBox(height: 16),
@@ -513,15 +524,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: () {
-              Session.user.value = _u.copyWith(
-                name: _name.text.trim().isEmpty ? _u.name : _name.text.trim(),
-                about: _about.text.trim(),
-                photo: _photo,
-                gender: _gender,
-              );
-              Navigator.pop(context);
-            },
+            onPressed: _busy
+                ? null
+                : () async {
+                    final u = _u.copyWith(
+                      name: _name.text.trim().isEmpty
+                          ? _u.name
+                          : _name.text.trim(),
+                      about: _about.text.trim(),
+                      photo: _photo,
+                      gender: _gender,
+                    );
+                    setState(() => _busy = true);
+                    final ok = await Repo.guard(
+                      () => Repo.saveProfile(
+                        u,
+                        photo: _photoChanged ? _photo : null,
+                      ).then((_) => true),
+                    );
+                    if (!context.mounted) return;
+                    setState(() => _busy = false);
+                    if (ok != true) return;
+                    if (Repo.remote && _photo != null) {
+                      Session.user.value = Session.user.value?.copyWith(
+                        photo: _photo,
+                      );
+                    }
+                    Navigator.pop(context);
+                  },
             child: Text(l.save),
           ),
         ],

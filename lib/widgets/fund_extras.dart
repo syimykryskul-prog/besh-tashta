@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
@@ -140,6 +141,13 @@ class FundComments extends StatefulWidget {
 
 class _FundCommentsState extends State<FundComments> {
   final _ctrl = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Repo.loadComments(widget.f.id);
+  }
 
   @override
   void dispose() {
@@ -147,7 +155,7 @@ class _FundCommentsState extends State<FundComments> {
     super.dispose();
   }
 
-  void _send(AppLocalizations l) {
+  Future<void> _send(AppLocalizations l) async {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     final me = Session.user.value;
@@ -162,7 +170,13 @@ class _FundCommentsState extends State<FundComments> {
       messenger.showSnackBar(SnackBar(content: Text(l.youAreBlocked)));
       return;
     }
-    Store.addComment(widget.f.id, me.name, text);
+    setState(() => _busy = true);
+    final ok = await Repo.guard(
+      () => Repo.addComment(widget.f.id, me.name, text).then((_) => true),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok != true) return;
     _ctrl.clear();
     FocusScope.of(context).unfocus();
     setState(() {});
@@ -205,7 +219,9 @@ class _FundCommentsState extends State<FundComments> {
                   key: const Key('sendComment'),
                   tooltip: l.sendComment,
                   color: AppColors.primary,
-                  onPressed: _ctrl.text.trim().isEmpty ? null : () => _send(l),
+                  onPressed: _ctrl.text.trim().isEmpty || _busy
+                      ? null
+                      : () => _send(l),
                   icon: const Icon(Icons.send),
                 ),
               ),
@@ -259,7 +275,9 @@ class _FundCommentsState extends State<FundComments> {
                         IconButton(
                           tooltip: l.deleteComment,
                           color: AppColors.muted,
-                          onPressed: () => Store.deleteComment(widget.f.id, c),
+                          onPressed: () => Repo.guard(
+                            () => Repo.deleteComment(widget.f.id, c),
+                          ),
                           icon: const Icon(Icons.delete_outline, size: 20),
                         ),
                     ],

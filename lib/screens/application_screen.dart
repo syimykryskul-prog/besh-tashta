@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -27,6 +28,34 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
   final _amount = TextEditingController();
   final _story = TextEditingController();
   final Map<_Ev, int> _files = {for (final e in _Ev.values) e: 0};
+
+  /// С сервером: настоящие файлы (счётчики _files считаются по ним).
+  final Map<_Ev, List<PickedFile>> _picked = {for (final e in _Ev.values) e: []};
+  bool _busy = false;
+
+  Future<void> _add(_Ev kind) async {
+    if (!Repo.remote) {
+      setState(() => _files[kind] = _files[kind]! + 1);
+      return;
+    }
+    final List<PickedFile> got = switch (kind) {
+      _Ev.photos => await FilePick.photos(),
+      _Ev.video => [?await FilePick.video()],
+      _Ev.docs || _Ev.id => [
+        if (await FilePick.photo() case final f?) f.asDoc(),
+      ],
+    };
+    if (!mounted) return;
+    setState(() {
+      _picked[kind]!.addAll(got);
+      _files[kind] = _picked[kind]!.length;
+    });
+  }
+
+  void _remove(_Ev kind, int i) => setState(() {
+    if (Repo.remote) _picked[kind]!.removeAt(i);
+    _files[kind] = _files[kind]! - 1;
+  });
 
   static const _minPhotos = 3;
   static const _minStory = 100;
@@ -59,13 +88,27 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
       _files[_Ev.docs]! >= 1 &&
       _files[_Ev.id]! >= 1;
 
-  void _submit() {
-    Session.application.value = SubmittedApplication(
+  Future<void> _submit() async {
+    final local = SubmittedApplication(
       name: _name.text.trim(),
       photos: _files[_Ev.photos]!,
       videos: _files[_Ev.video]!,
       docs: _files[_Ev.docs]! + _files[_Ev.id]!,
     );
+    setState(() => _busy = true);
+    final ok = await Repo.guard(() => Repo.submitApplication(
+      fullName: _name.text.trim(),
+      age: int.tryParse(_age.text),
+      city: _city.text.trim(),
+      category: _category,
+      story: _story.text.trim(),
+      goal: int.parse(_amount.text),
+      files: [for (final l in _picked.values) ...l],
+      local: local,
+    ).then((_) => true));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok != true) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const ApplicationStatusScreen()),
     );
@@ -228,7 +271,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
           ),
           const SizedBox(height: 18),
           FilledButton(
-            onPressed: _valid ? _submit : null,
+            onPressed: _valid && !_busy ? _submit : null,
             child: Text(l.submitApplication),
           ),
           if (!_valid)
@@ -310,7 +353,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                             right: 0,
                             top: 0,
                             child: InkWell(
-                              onTap: () => setState(() => _files[kind] = n - 1),
+                              onTap: () => _remove(kind, i),
                               child: Icon(
                                 Icons.close,
                                 size: 16,
@@ -328,7 +371,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(56, 56),
                       ),
-                      onPressed: () => setState(() => _files[kind] = n + 1),
+                      onPressed: () => _add(kind),
                       icon: const Icon(Icons.add),
                       label: Text(l.add),
                     ),
@@ -356,9 +399,24 @@ class ApplicationStatusScreen extends StatelessWidget {
   const ApplicationStatusScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Session.application,
+    builder: (context, _, _) => _build(context),
+  );
+
+  Future<void> _sendMore(BuildContext context, SubmittedApplication app) async {
+    final files = await FilePick.photos();
+    if (files.isEmpty) return;
+    await Repo.guard(
+      () => Repo.resendApplication(app.id!, [for (final f in files) f.asDoc()]),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final app = Session.application.value;
+    final state = app?.state ?? ApplicationState.pending;
+    final approved = state == ApplicationState.approved;
     Widget step(String text, {required bool done, required bool current}) =>
         Row(
           children: [
@@ -426,15 +484,39 @@ class ApplicationStatusScreen extends StatelessWidget {
                 children: [
                   step(l.stepSent, done: true, current: false),
                   const SizedBox(height: 14),
-                  step(l.stepReview, done: false, current: true),
+                  step(l.stepReview, done: approved, current: !approved),
                   const SizedBox(height: 14),
-                  step(l.stepApproved, done: false, current: false),
+                  step(l.stepApproved, done: approved, current: false),
                   const SizedBox(height: 14),
-                  step(l.stepDetails, done: false, current: false),
+                  step(l.stepDetails, done: false, current: approved),
                 ],
               ),
             ),
           ),
+          if (app != null && state != ApplicationState.pending) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: approved ? AppColors.tint : AppColors.urgentBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(switch (state) {
+                ApplicationState.needInfo => l.appStateNeedInfo(app.note),
+                ApplicationState.rejected => l.appStateRejected(app.note),
+                _ => l.appStateApproved,
+              }),
+            ),
+            if (state == ApplicationState.needInfo && app.id != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: OutlinedButton.icon(
+                  onPressed: () => _sendMore(context, app),
+                  icon: const Icon(Icons.upload_file),
+                  label: Text(l.sendMoreFiles),
+                ),
+              ),
+          ],
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
@@ -454,7 +536,8 @@ void openApplication(BuildContext context) {
       SnackBar(content: Text(AppLocalizations.of(context)!.signInToApply)),
     );
     nav.push(MaterialPageRoute(builder: (_) => const PhoneScreen()));
-  } else if (Session.application.value != null) {
+  } else if (Session.application.value != null &&
+      Session.application.value!.state != ApplicationState.rejected) {
     nav.push(
       MaterialPageRoute(builder: (_) => const ApplicationStatusScreen()),
     );

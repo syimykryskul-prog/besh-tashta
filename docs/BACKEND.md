@@ -186,7 +186,10 @@ npm install && npm run dev     # http://localhost:5173
 ```
 Вход в админку: `+996 700 000 001`, код `123456` (владелец). Ещё: `555 123 456` — «изменение», `777 654 321` — «только просмотр».
 
-### Боевой проект
+### Свой сервер (Docker, одной командой)
+Весь стек — self-hosted Supabase, сайт, админка, HTTPS — поднимается `./deploy/deploy.sh`; частичный деплой: `admin`, `site`, `functions`, `db`… Подробно: [deploy/README.md](../deploy/README.md). Шаги ниже — для варианта с Supabase Cloud.
+
+### Боевой проект (Supabase Cloud)
 1. Создать проект Supabase (регион — ближайший к КР, например Франкфурт). `supabase link`, `supabase db push`. Seed на боевую базу **не** применять.
 2. Создать владельца: войти в приложение своим номером, затем один раз в SQL-редакторе: `insert into staff (user_id, role) select id, 'owner' from profiles where phone = '996…';`
 3. Секреты функций: `supabase secrets set --env-file supabase/functions/.env` (образец — `supabase/functions/.env.example`), `supabase functions deploy`.
@@ -210,24 +213,52 @@ Edge Functions: `npx deno check supabase/functions/*/index.ts`. Админка: 
 - **SMS** (`functions/send-sms`): реализован шлюз SMSPRO (Nikita) — формат XML и коды ответа сверить с провайдером; можно заменить на другой шлюз в одном месте.
 - **ИИ**: без `ANTHROPIC_API_KEY` благодарности и псевдонимы берутся из шаблонов. Модель задаётся `ANTHROPIC_MODEL`.
 
-## 12. Подключение приложения (следующий шаг)
+## 12. Приложение и сервер
 
-Состояние из `lib/data/store.dart` и `session.dart` переносится так:
+Приложение работает в двух режимах, код один:
 
-| В прототипе | На сервере |
+- **Демо** (по умолчанию, без настроек): тестовые данные в памяти, как в прототипе. Так запускаются тесты (`flutter test`).
+- **Сервер**: при сборке заданы адрес и ключ Supabase.
+
+```
+flutter run \
+  --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<anon / publishable key> \
+  --dart-define=ELQR_MOCK=true    # кнопка «Оплатить (тест)», пока нет договора с банком
+  --dart-define=PUSH=true         # после flutterfire configure
+```
+
+Локальный сервер с эмулятора Android: `SUPABASE_URL=http://10.0.2.2:54321`, с iOS-симулятора — `http://127.0.0.1:54321`. Демо-номера и код `123456` — в `supabase/config.toml`.
+
+Как устроено (`lib/data/`):
+
+| Файл | Что делает |
 |---|---|
-| `Session.user`, вход «любой код» | Supabase Auth по телефону, `me()` |
-| `Store.fundraisers`, `removed` | `fundraisers` (удалённые видит только админ) |
-| `Store.donate()`, `donated`, `lastAmount` | `elqr-create` → вебхук; `me().total_donated`, `last_amount` |
-| `Store.beshTashta`, `redeem()` | `me().nan_balance`, `redeem()` |
-| `Store.addComplaint()`, `myComplaints` | `insert into complaints` (уникальность — в базе) |
-| `Store.moderation`, `warnUser`, `blockUser` | `profiles.warnings/blocked`, `warn_user()` / `block_user()` |
-| `Store.placeBid()`, `finishAuction()`, `payAuction()` | `place_bid()`, `finish_lot()`, `elqr-create {purpose: auction}` |
-| `Store.incomes`, `expenses`, `buildReport()` | `donations`, `expenses`, `admin_report()` |
-| `Store.comments` | `comments_feed`, `insert into comments`, `delete_comment()` |
-| `Store.subscription`, `remindIfDue()` | `set_subscription()`, cron `daily()` |
-| `Store.notifications`, `unread` | `notifications`, `unread_count()`, `mark_notifications_read()` |
-| `ai_thanks.dart`, `ai_names.dart` | `ai-thanks`, `ai-nickname` |
-| `Store.admins`, `Session.adminRole` | `staff`, `me().staff_role` |
+| `repo.dart` | все действия экранов: в демо меняет `Store` в памяти, с сервером — запрос в Supabase |
+| `backend/remote.dart` | загрузка с сервера в `Store`, realtime (сборы, лоты, ставки, уведомления), все запросы |
+| `backend/mappers.dart` | строки базы → модели приложения |
+| `backend/errors.dart` | коды ошибок сервера → понятный текст на русском и кыргызском |
+| `backend/files.dart` | выбор фото, видео и документов и загрузка в Storage |
+| `backend/push.dart` | токен FCM в `push_tokens`, темы `all_ru` / `all_ky` |
+| `widgets/payment_sheet.dart` | окно оплаты ELQR: QR, ссылка банка, ожидание подтверждения |
 
-Пакеты для Flutter: `supabase_flutter`, `firebase_messaging`.
+Что меняется с сервером:
+
+| Где | В демо | С сервером |
+|---|---|---|
+| Вход | любой код из 4 цифр | SMS-код (6 цифр), Supabase Auth; повторный вход — без анкеты |
+| Псевдоним | шаблон на телефоне | `ai-nickname` (ИИ), при ошибке — шаблон |
+| Помощь деньгами | засчитывается сразу | `elqr-create` → QR / ссылка банка → ждём вебхук → благодарность `ai-thanks` |
+| Чек перевода | кнопка-заглушка | фото чека в `private/<uid>/receipts`, проверка фондом |
+| Заявка нуждающегося | счётчики файлов | настоящие фото, видео, документы в `private/<uid>/applications`; статус и «дослать файлы» |
+| Вещи, отчёты, расходы | счётчики фото | файлы в Storage + `attachments` |
+| Аукцион | ставки в памяти | `place_bid`, продление и «перебили» на сервере; оплата лота через ELQR |
+| Лепёшки у партнёров | случайный код | `redeem` списывает лепёшки и выдаёт код |
+| Рейтинг, цифры на главной | тестовые | `rating`, `public_stats` |
+| «Сейчас помогают» | придуманное число | открытые QR (`helping_now_all`) |
+| Кабинет администратора | тестовая очередь | очередь из базы, решения через RPC, вложения по временным ссылкам, сводка `admin_dashboard`, отчёты `admin_report` |
+| Гость | может всё | смотрит; чтобы помочь, комментировать, жаловаться — вход |
+
+Права проверяет сервер: если интерфейс что-то пропустит, база всё равно откажет, а приложение покажет причину.
+
+Push: добавить Firebase (`flutterfire configure` создаст `google-services.json` и `GoogleService-Info.plist`), затем собирать с `--dart-define=PUSH=true`. Без флага приложение работает без push.

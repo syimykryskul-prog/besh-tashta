@@ -1,0 +1,18 @@
+# Режим PROXY_MODE=gateway: порты 80/443 на сервере уже занимает чужой шлюз nginx.
+# Наш Caddy наружу не открыт; он в общей сети с шлюзом (EDGE_NETWORK) и сам
+# получает сертификаты Let's Encrypt (HTTP-01 через шлюз). Шлюз берёт эти
+# сертификаты из тома besh_caddy_data и проксирует наши домены в besh-caddy.
+# Конфиг для шлюза создаёт server.sh gateway.
+
+services:
+  caddy:
+    ports: !reset []
+    networks:
+      default: {}
+      edge:
+        aliases: [besh-caddy]
+
+networks:
+  edge:
+    name: ${EDGE_NETWORK:-edge}
+    external: true

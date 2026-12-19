@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../data/models.dart';
+import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/store.dart';
 import '../l10n/app_localizations.dart';
@@ -34,9 +36,10 @@ class _AdminScreenState extends State<AdminScreen> {
   /// id → решение администратора.
   final Map<String, _Decision> _decisions = {};
 
-  /// Очередь: новая заявка из прототипа (если отправлена) + примеры.
+  /// Очередь: с сервером — заявки, реквизиты, чеки, участие из базы.
+  /// В демо — новая заявка из прототипа (если отправлена) + примеры.
   List<ReviewItem> get _queueItems {
-    final app = Session.application.value;
+    final app = Repo.remote ? null : Session.application.value;
     return [
       if (app != null)
         ReviewItem(
@@ -49,12 +52,43 @@ class _AdminScreenState extends State<AdminScreen> {
           videos: app.videos,
           docs: app.docs,
         ),
-      ...MockData.reviewQueue,
+      ...Store.reviewQueue.value,
     ];
   }
 
+  /// Решение по записи из очереди (с сервером — сразу в базу).
+  Future<void> _decide(ReviewItem it, _Decision d, {String note = ''}) async {
+    setState(() => _decisions[it.id] = d);
+    if (!Repo.remote) return;
+    final ok = await Repo.guard(
+      () => Repo.review(it, switch (d) {
+        _Decision.approved => 'approved',
+        _Decision.rejected => 'rejected',
+        _Decision.more => 'need_info',
+      }, note: note).then((_) => true),
+    );
+    if (ok != true && mounted) setState(() => _decisions.remove(it.id));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    // Свежие цифры при каждом открытии кабинета.
+    if (Repo.remote) Repo.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      Store.reviewQueue,
+      Store.dash,
+      Store.fundReports,
+      Store.admins,
+    ]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final pending = _queueItems
         .where((r) => !_decisions.containsKey(r.id))
@@ -190,8 +224,11 @@ class _AdminScreenState extends State<AdminScreen> {
       ),
     );
 
-    final maxMonth = MockData.monthly.reduce((a, b) => a > b ? a : b);
-    const months = ['07', '08', '09', '10', '11', '12'];
+    final dash = Store.dash.value;
+    final monthly = dash.monthly.isEmpty ? const [0] : dash.monthly;
+    final months = dash.monthLabels;
+    final maxMonth = monthly.reduce((a, b) => a > b ? a : b).clamp(1, 1 << 62);
+    final pct = dash.changePct;
 
     return [
       Container(
@@ -208,17 +245,23 @@ class _AdminScreenState extends State<AdminScreen> {
               style: const TextStyle(color: Color(0xFFDCE9F5)),
             ),
             Text(
-              l.som(fmt(486200)),
+              l.som(fmt(dash.collectedMonth)),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            Text(l.vsLastMonth, style: const TextStyle(color: Colors.white)),
+            if (!Repo.remote)
+              Text(l.vsLastMonth, style: const TextStyle(color: Colors.white))
+            else if (pct != null)
+              Text(
+                l.vsLastMonthPct('${pct >= 0 ? '+' : ''}$pct%'),
+                style: const TextStyle(color: Colors.white),
+              ),
             const SizedBox(height: 6),
             Text(
-              '${l.allTime}: ${l.som(fmt(3140000))}',
+              '${l.allTime}: ${l.som(fmt(dash.collectedTotal))}',
               style: const TextStyle(color: Color(0xFFDCE9F5)),
             ),
           ],
@@ -228,18 +271,18 @@ class _AdminScreenState extends State<AdminScreen> {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: tile('12', l.activeFundraisers, '')),
+          Expanded(child: tile('${dash.activeFundraisers}', l.activeFundraisers, '')),
           const SizedBox(width: 10),
-          Expanded(child: tile('57', l.closedFundraisers, '')),
+          Expanded(child: tile('${dash.closedFundraisers}', l.closedFundraisers, '')),
         ],
       ),
       const SizedBox(height: 10),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: tile('74%', l.viaElqr, l.byReceipts)),
+          Expanded(child: tile('${dash.onlineShare}%', l.viaElqr, l.byReceipts)),
           const SizedBox(width: 10),
-          Expanded(child: tile('+38', l.newMembers, '')),
+          Expanded(child: tile('+${dash.newMembers}', l.newMembers, '')),
         ],
       ),
       const SizedBox(height: 10),
@@ -395,7 +438,7 @@ class _AdminScreenState extends State<AdminScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (var i = 0; i < MockData.monthly.length; i++)
+                for (var i = 0; i < monthly.length; i++)
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -403,9 +446,9 @@ class _AdminScreenState extends State<AdminScreen> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Container(
-                            height: 110 * MockData.monthly[i] / maxMonth,
+                            height: 110 * monthly[i] / maxMonth,
                             decoration: BoxDecoration(
-                              color: i == MockData.monthly.length - 1
+                              color: i == monthly.length - 1
                                   ? AppColors.primary
                                   : AppColors.logoBlue.withValues(alpha: 0.45),
                               borderRadius: const BorderRadius.vertical(
@@ -415,7 +458,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            months[i],
+                            i < months.length ? months[i] : '',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.muted,
@@ -448,7 +491,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         ],
       ),
-      for (final r in MockData.reports)
+      for (final r in Store.fundReports.value)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Card(
@@ -598,9 +641,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         FilledButton(
                           onPressed: !_canEdit
                               ? null
-                              : () => setState(
-                                  () => _decisions[it.id] = _Decision.approved,
-                                ),
+                              : () => _decide(it, _Decision.approved),
                           child: Text(
                             it.kind == ReviewKind.receipt ||
                                     it.kind == ReviewKind.volunteer
@@ -618,9 +659,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         OutlinedButton(
                           onPressed: !_canEdit
                               ? null
-                              : () => setState(
-                                  () => _decisions[it.id] = _Decision.rejected,
-                                ),
+                              : () => _decide(it, _Decision.rejected),
                           child: Text(l.reject),
                         ),
                       ],
@@ -651,6 +690,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Future<void> _askMore(BuildContext context, ReviewItem it) async {
     final l = AppLocalizations.of(context)!;
+    final note = TextEditingController();
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -672,6 +712,7 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
             const SizedBox(height: 12),
             TextField(
+              controller: note,
               minLines: 3,
               maxLines: 5,
               decoration: InputDecoration(
@@ -690,7 +731,8 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
       ),
     );
-    if (ok == true) setState(() => _decisions[it.id] = _Decision.more);
+    if (ok == true) await _decide(it, _Decision.more, note: note.text.trim());
+    note.dispose();
   }
 
   void _showEvidence(BuildContext context, ReviewItem it) {
@@ -725,6 +767,9 @@ class _AdminScreenState extends State<AdminScreen> {
                 style: TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 12),
+              if (Repo.remote)
+                _RemoteEvidence(it, tile: tile)
+              else ...[
               GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
@@ -744,6 +789,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 l.demoFiles,
                 style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
+              ],
             ],
           ),
         ),
@@ -797,20 +843,25 @@ class _AdminScreenState extends State<AdminScreen> {
                   else
                     PopupMenuButton<String>(
                       tooltip: roleLabel(a.role),
-                      onSelected: (v) => setState(() {
+                      onSelected: (v) {
                         final r = switch (v) {
                           'editor' => AdminRole.editor,
                           'viewer' => AdminRole.viewer,
                           _ => null,
                         };
-                        Store.admins.value = [
-                          for (final x in Store.admins.value)
-                            if (x.phone != a.phone)
-                              x
-                            else if (r != null)
-                              AdminAccess(x.name, x.phone, r),
-                        ];
-                      }),
+                        Repo.guard(
+                          () => r == null
+                              ? Repo.removeStaff(a)
+                              : Repo.setStaff(
+                                  AdminAccess(
+                                    a.name,
+                                    a.phone,
+                                    r,
+                                    userId: a.userId,
+                                  ),
+                                ),
+                        );
+                      },
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'editor',
@@ -867,7 +918,7 @@ class _AdminScreenState extends State<AdminScreen> {
           final q = query.trim().toLowerCase();
           // «0700 111 222» и «+996 700 111 222» — один и тот же номер.
           final qd = digits(q).replaceFirst(RegExp(r'^0'), '');
-          final found = MockData.users
+          final found = Store.users.value
               .where(
                 (u) =>
                     q.isEmpty ||
@@ -973,12 +1024,12 @@ class _AdminScreenState extends State<AdminScreen> {
       ),
     );
     if (ok == true && picked != null) {
-      setState(() {
-        Store.admins.value = [
-          ...Store.admins.value,
-          AdminAccess(picked!.$1, picked!.$2, role),
-        ];
-      });
+      final u = picked!;
+      await Repo.guard(
+        () => Repo.setStaff(
+          AdminAccess(u.$1, u.$2, role, userId: Repo.userIdFor(u.$2)),
+        ),
+      );
     }
   }
 
@@ -1141,8 +1192,8 @@ class _NewFundraiserScreenState extends State<NewFundraiserScreen> {
           FilledButton(
             onPressed: !_valid
                 ? null
-                : () {
-                    Store.addFundraiser(
+                : () async {
+                    final ok = await Repo.guard(() => Repo.addFundraiser(
                       Fundraiser(
                         id: 'new_${DateTime.now().microsecondsSinceEpoch}',
                         name: _name.text.trim(),
@@ -1154,8 +1205,8 @@ class _NewFundraiserScreenState extends State<NewFundraiserScreen> {
                         story: _story.text.trim(),
                         urgent: _urgent,
                       ),
-                    );
-                    Navigator.pop(context);
+                    ).then((_) => true));
+                    if (ok == true && context.mounted) Navigator.pop(context);
                   },
             child: Text(l.publishAndNotify),
           ),
@@ -1213,15 +1264,15 @@ class _NewNewsScreenState extends State<NewNewsScreen> {
           FilledButton(
             onPressed: _title.text.trim().isEmpty
                 ? null
-                : () {
-                    Store.addNews(
+                : () async {
+                    final ok = await Repo.guard(() => Repo.addNews(
                       NewsItem(
                         DateTime.now(),
                         _title.text.trim(),
                         _text.text.trim(),
                       ),
-                    );
-                    Navigator.pop(context);
+                    ).then((_) => true));
+                    if (ok == true && context.mounted) Navigator.pop(context);
                   },
             child: Text(l.publishAndNotify),
           ),
@@ -1232,3 +1283,68 @@ class _NewNewsScreenState extends State<NewNewsScreen> {
 }
 
 enum _Decision { approved, rejected, more }
+
+/// Вложения заявки или чека с сервера: фото — превью, видео и документы —
+/// открываются по временной ссылке.
+class _RemoteEvidence extends StatelessWidget {
+  const _RemoteEvidence(this.it, {required this.tile});
+  final ReviewItem it;
+  final Widget Function(IconData) tile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return FutureBuilder(
+      future: Repo.attachments(it),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text(l.loadingEvidence),
+              ],
+            ),
+          );
+        }
+        final files = snap.data ?? const [];
+        if (files.isEmpty) return Text(l.noFiles);
+        return GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            for (final (kind, url) in files)
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => launchUrl(
+                  Uri.parse(url),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: kind == 'photo'
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => tile(Icons.image_outlined),
+                        ),
+                      )
+                    : tile(
+                        kind == 'video'
+                            ? Icons.play_circle_outline
+                            : Icons.description_outlined,
+                      ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

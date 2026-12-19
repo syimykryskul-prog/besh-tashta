@@ -1634,4 +1634,80 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get aiNameAnother => 'ИИден башка ат';
+
+  @override
+  String get mCash => 'Накталай';
+
+  @override
+  String get payCreating => 'QR түзүлүүдө…';
+
+  @override
+  String get payWaiting =>
+      'Төлөм күтүлүүдө. QRди каалаган банктын тиркемесинде сканерлеңиз же банктын шилтемесин ачыңыз.';
+
+  @override
+  String get payOpenBank => 'Банктын тиркемесинде ачуу';
+
+  @override
+  String get payTest => 'Төлөө (тест, банксыз)';
+
+  @override
+  String get payExpired => 'QR убактысы бүттү. Жаңысын түзүңүз.';
+
+  @override
+  String get payFailed =>
+      'Төлөм өткөн жок. Акча кармалган жок — кайра аракет кылыңыз.';
+
+  @override
+  String get payCheck => 'Төлөдүм — текшерүү';
+
+  @override
+  String get payNotYet => 'Төлөм али келе элек. Бир мүнөт күтүңүз.';
+
+  @override
+  String payTimeLeft(int min) {
+    return 'QR дагы $min мүнөт иштейт';
+  }
+
+  @override
+  String vsLastMonthPct(String value) {
+    return 'Өткөн айга салыштырмалуу $value';
+  }
+
+  @override
+  String appStateNeedInfo(String note) {
+    return 'Фонд кошумча сурайт: $note';
+  }
+
+  @override
+  String appStateRejected(String note) {
+    return 'Арыз четке кагылды: $note';
+  }
+
+  @override
+  String get appStateApproved => 'Арыз жактырылды — чогултуу жарыяланды';
+
+  @override
+  String codeSms(int n) {
+    return 'SMSтеги кодду жазыңыз ($n сан)';
+  }
+
+  @override
+  String get sending => 'Жөнөтүлүүдө…';
+
+  @override
+  String get loadingEvidence => 'Файлдар жүктөлүүдө…';
+
+  @override
+  String get noFiles => 'Файл жок';
+
+  @override
+  String get retry => 'Кайталоо';
+
+  @override
+  String get signInToHelp =>
+      'Жардам берүү үчүн телефон номериңиз менен кириңиз';
+
+  @override
+  String get sendMoreFiles => 'Файлдарды кошуп жөнөтүү';
 }

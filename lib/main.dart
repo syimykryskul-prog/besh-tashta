@@ -10,7 +10,7 @@ import 'screens/home_screen.dart';
 import 'screens/needy_screen.dart';
 import 'screens/news_screen.dart';
 import 'screens/rating_screen.dart';
-import 'data/store.dart';
+import 'data/repo.dart';
 import 'theme.dart';
 
 /// Основной цвет приложения «Беш Ташта».
@@ -22,9 +22,13 @@ final ValueNotifier<Locale?> appLocale = ValueNotifier(const Locale('ru'));
 /// Тёмная тема («ночь»). При переключении всё приложение перерисовывается.
 final ValueNotifier<bool> appDark = ValueNotifier(false);
 
-void main() {
-  // При запуске: если сегодня день ежемесячной помощи — напомнить.
-  Store.remindIfDue(DateTime.now());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Демо-режим: тестовые данные. С SUPABASE_URL — сервер (см. data/repo.dart).
+  await Repo.init();
+  appLocale.addListener(
+    () => Repo.setLang(appLocale.value?.languageCode ?? 'ru'),
+  );
   runApp(const BeshTashtaApp());
 }
 
@@ -42,6 +46,7 @@ class BeshTashtaApp extends StatelessWidget {
         valueListenable: appLocale,
         builder: (context, locale, _) => MaterialApp(
           key: ValueKey(dark),
+          scaffoldMessengerKey: Repo.messenger,
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           debugShowCheckedModeBanner: false,
           locale: locale,

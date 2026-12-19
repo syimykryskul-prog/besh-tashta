@@ -402,8 +402,13 @@ class FundPhoto extends StatelessWidget {
     this.height = 150,
     this.radius = 18,
     this.iconSize = 54,
+    this.url,
   });
   final Category category;
+
+  /// Обложка с сервера; без неё (или если не загрузилась) — рисунок
+  /// по категории.
+  final String? url;
   final double height;
   final double radius;
   final double iconSize;
@@ -411,6 +416,24 @@ class FundPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (colors, icon) = V2.categoryLook(category);
+    final u = url;
+    if (u != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Image.network(
+          u,
+          height: height,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => FundPhoto(
+            category,
+            height: height,
+            radius: radius,
+            iconSize: iconSize,
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Container(
