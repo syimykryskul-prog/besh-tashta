@@ -1,0 +1,134 @@
+# Беш Ташта: наши сервисы и настройки поверх официального self-hosted Supabase.
+#
+# server.sh копирует этот файл в <REMOTE_DIR>/supabase/docker-compose.override.yml.
+# Официальный update.sh этот файл не трогает. Пути ниже считаются от папки
+# <REMOTE_DIR>/supabase, поэтому код приложения доступен как ../app/...
+#
+# Порядок: docker compose -f docker-compose.yml -f docker-compose.override.yml
+#   [+ -f docker-compose.gateway.yml, если 80/443 занимает чужой шлюз]
+
+name: besh-tashta
+
+services:
+
+  # ---------------------------------------------------------------- наружу
+  # Снаружи открыты только 80/443 (Caddy). Шлюз API и пул соединений с базой
+  # доступны только внутри сервера.
+  api-gw:
+    ports: !reset []
+
+  supavisor:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+      - "127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION}:6543"
+
+  # ------------------------------------------------------------- Auth (SMS)
+  auth:
+    environment:
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "true"
+      GOTRUE_SMS_AUTOCONFIRM: "true"
+      GOTRUE_SMS_OTP_EXP: ${SMS_OTP_EXP:-300}
+      GOTRUE_SMS_OTP_LENGTH: ${SMS_OTP_LENGTH:-6}
+      GOTRUE_SMS_MAX_FREQUENCY: ${SMS_MAX_FREQUENCY:-60s}
+      GOTRUE_SMS_TEMPLATE: "Беш Ташта: код {{ .Code }}"
+      GOTRUE_RATE_LIMIT_SMS_SENT: ${SMS_RATE_LIMIT:-300}
+      # Номера с постоянным кодом (для проверки): 996700000001:123456,...
+      GOTRUE_SMS_TEST_OTP: ${SMS_TEST_OTP:-}
+      # Коды входа отправляет Edge Function send-sms (шлюз КР).
+      GOTRUE_HOOK_SEND_SMS_ENABLED: "true"
+      GOTRUE_HOOK_SEND_SMS_URI: ${SEND_SMS_HOOK_URI}
+      GOTRUE_HOOK_SEND_SMS_SECRETS: ${SEND_SMS_HOOK_SECRET}
+
+  # ---------------------------------------------------------------- файлы
+  storage:
+    environment:
+      FILE_SIZE_LIMIT: 209715200 # 200 МБ: видео в заявках и отчётах
+
+  imgproxy:
+    environment:
+      IMGPROXY_MAX_SRC_FILE_SIZE: 209715200
+
+  # -------------------------------------------------------- Edge Functions
+  functions:
+    env_file:
+      # Ключи ELQR, SMS, FCM, Claude. Образец: app/supabase/functions/.env.example
+      - path: ./functions.env
+        required: false
+    environment:
+      SEND_SMS_HOOK_SECRET: ${SEND_SMS_HOOK_SECRET}
+      PUSH_DISPATCH_SECRET: ${PUSH_DISPATCH_SECRET}
+      ELQR_CALLBACK_URL: ${SUPABASE_PUBLIC_URL}/functions/v1/elqr-webhook
+
+  # ------------------------------------------------------------ сайт
+  site:
+    container_name: besh-site
+    image: besh-tashta/site:latest
+    build:
+      context: ../app/website
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ------------------------------------------------------------ админка
+  admin:
+    container_name: besh-admin
+    image: besh-tashta/admin:latest
+    build:
+      context: ../app/admin
+      args:
+        VITE_SUPABASE_URL: ${SUPABASE_PUBLIC_URL}
+        VITE_SUPABASE_ANON_KEY: ${ANON_KEY}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ---------------------------------------- Caddy: HTTPS (Let's Encrypt)
+  caddy:
+    container_name: besh-caddy
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      api-gw:
+        condition: service_healthy
+      studio:
+        condition: service_healthy
+      site:
+        condition: service_started
+      admin:
+        condition: service_started
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      PROXY_AUTH_USERNAME: ${DASHBOARD_USERNAME}
+      PROXY_AUTH_PASSWORD: ${DASHBOARD_PASSWORD}
+    # Пароль Studio хэшируется при старте и не хранится в Caddyfile.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        PROXY_AUTH_HASH=$$(caddy hash-password --plaintext "$$PROXY_AUTH_PASSWORD") && \
+        printf '%s %s\n' "$$PROXY_AUTH_USERNAME" "$$PROXY_AUTH_HASH" > /config/dashboard-auth && \
+        unset PROXY_AUTH_PASSWORD && \
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      # Папка, а не файл: после rsync контейнер видит новый Caddyfile.
+      - ../app/deploy/caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+    name: besh_caddy_data   # постоянное имя: в режиме gateway его монтирует шлюз
+  caddy_config:
+    name: besh_caddy_config

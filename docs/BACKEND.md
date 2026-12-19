@@ -186,7 +186,10 @@ npm install && npm run dev     # http://localhost:5173
 ```
 Вход в админку: `+996 700 000 001`, код `123456` (владелец). Ещё: `555 123 456` — «изменение», `777 654 321` — «только просмотр».
 
-### Боевой проект
+### Свой сервер (Docker, одной командой)
+Весь стек — self-hosted Supabase, сайт, админка, HTTPS — поднимается `./deploy/deploy.sh`; частичный деплой: `admin`, `site`, `functions`, `db`… Подробно: [deploy/README.md](../deploy/README.md). Шаги ниже — для варианта с Supabase Cloud.
+
+### Боевой проект (Supabase Cloud)
 1. Создать проект Supabase (регион — ближайший к КР, например Франкфурт). `supabase link`, `supabase db push`. Seed на боевую базу **не** применять.
 2. Создать владельца: войти в приложение своим номером, затем один раз в SQL-редакторе: `insert into staff (user_id, role) select id, 'owner' from profiles where phone = '996…';`
 3. Секреты функций: `supabase secrets set --env-file supabase/functions/.env` (образец — `supabase/functions/.env.example`), `supabase functions deploy`.

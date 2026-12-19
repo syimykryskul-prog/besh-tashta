@@ -28,6 +28,10 @@ flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
 
 Все флаги — в [docs/BACKEND.md](docs/BACKEND.md), раздел 12.
 
+## Деплой на сервер
+
+Всё (Supabase, сайт, админка, HTTPS) — одной командой через Docker: `./deploy/deploy.sh`. Частично: `./deploy/deploy.sh admin | site | functions | db`. Подробно: [deploy/README.md](deploy/README.md).
+
 Тексты лежат в `lib/l10n/app_ru.arb` и `app_ky.arb`. После правки запустите `flutter gen-l10n`.
 
 ## Структура
@@ -57,6 +61,7 @@ flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
 - `test/widget_test.dart`: 27 тестов основных сценариев.
 - `supabase/`: сервер: база, правила, права, файлы, задачи по расписанию, Edge Functions (оплата ELQR, SMS, push, ИИ). Проверка: `supabase/tests/run.sh`.
 - `admin/`: веб-админка для сотрудников фонда (React). Запуск описан в [admin/README.md](admin/README.md).
+- `deploy/`: деплой на свой сервер (Docker, Caddy, скрипты).
 - `docs/BACKEND.md`: как устроен сервер, правила, API для приложения, развёртывание.
 
 ## Что уже сделано в прототипе
