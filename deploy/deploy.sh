@@ -74,6 +74,25 @@ case "$cmd" in
     ssh "${SSH_OPTS[@]}" "$SERVER" "chmod 600 $(printf '%q' "$REMOTE_DIR/supabase/functions.env")"
     ssh_run functions
     ;;
+  apk)
+    # Собрать APK под этот сервер и выложить: https://<SITE_DOMAIN>/download/besh-tashta.apk
+    FLUTTER=${FLUTTER:-$(command -v flutter || echo "$HOME/flutter/bin/flutter")}
+    [ -x "$FLUTTER" ] || die "Нет flutter (задайте FLUTTER=/путь/к/flutter)"
+    anon=$(ssh "${SSH_OPTS[@]}" "$SERVER" "grep -m1 ^ANON_KEY= $(printf '%q' "$REMOTE_DIR/supabase/.env") | cut -d= -f2-")
+    [ -n "$anon" ] || die "Не удалось прочитать ANON_KEY с сервера"
+    [ -f "$ROOT/android/key.properties" ] || log "Нет android/key.properties — APK будет подписан отладочным ключом"
+    log "Собираю APK под https://$API_DOMAIN"
+    (cd "$ROOT" && "$FLUTTER" build apk --release \
+        --dart-define=SUPABASE_URL="https://$API_DOMAIN" \
+        --dart-define=SUPABASE_ANON_KEY="$anon" \
+        --dart-define=ELQR_MOCK="${APK_ELQR_MOCK:-true}" "$@")
+    ver=$(grep -m1 '^version:' "$ROOT/pubspec.yaml" | awk '{print $2}' | tr '+' '-')
+    name="besh-tashta-$ver-$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || date +%s).apk"
+    ssh "${SSH_OPTS[@]}" "$SERVER" "mkdir -p $(printf '%q' "$REMOTE_DIR/downloads")"
+    scp -q -P "${SSH_PORT:-22}" "$ROOT/build/app/outputs/flutter-apk/app-release.apk" "$SERVER:$REMOTE_DIR/downloads/$name"
+    ssh "${SSH_OPTS[@]}" "$SERVER" "cd $(printf '%q' "$REMOTE_DIR/downloads") && cp -f $name besh-tashta.apk && chmod 644 *.apk"
+    log "Готово: https://${SITE_DOMAIN%%,*}/download/besh-tashta.apk  (эта версия: /download/$name)"
+    ;;
   # Команды без заливки кода
   status|ps|logs|restart|backup|cron|owner|psql|info|keys|down|gateway|help|-h|--help)
     ssh_run "$cmd" "$@"

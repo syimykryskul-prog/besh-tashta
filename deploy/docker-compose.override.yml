@@ -66,6 +66,9 @@ services:
     build:
       context: ../app/website
     restart: unless-stopped
+    volumes:
+      # Сборки приложения: ./deploy/deploy.sh apk → https://<сайт>/download/besh-tashta.apk
+      - ../downloads:/usr/share/nginx/html/download:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
       interval: 10s
